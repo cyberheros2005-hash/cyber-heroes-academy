@@ -16308,6 +16308,7 @@ setInterval(() => {
             '<button class="btn ' + (isActive ? 'primary' : 'secondary') + '" data-profile-select="' + esc(profile.id) + '">' +
               (isActive ? 'فعال پروفائل' : 'یہ پروفائل منتخب کریں') +
             '</button>' +
+            '<button class="btn ghost small" style="margin-top:8px;font-size:0.8rem;color:#ff5b5b;border-color:#ff5b5b;" onclick="event.stopPropagation();if(window.deleteChildProfile){window.deleteChildProfile(\'' + esc(profile.id) + '\')}">🗑️ ڈیلیٹ</button>' +
           '</div>';
       }).join('') +
       '<div class="character-card dp-profile-add" style="border:2px dashed rgba(69,224,255,.65);background:rgba(69,224,255,.06);text-align:center;padding:26px;cursor:pointer;" data-profile-new>' +
