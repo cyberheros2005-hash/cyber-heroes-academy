@@ -11548,6 +11548,396 @@ setInterval(() => {
   document.head.appendChild(css);
 })();
 </script>
+<script data-inlined="gesture-game.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== GESTURE QUEST v1 (gesture-game.js) — owner request 2026-11-30 =====
+// Fresh build (the handover's Gesture Quest 3D Python source harmi_gesture_v0_1/main.py
+// was not in the zip). Cybersecurity quiz for kids: 3 big option cards per question.
+// Control: head/hand motion via the front camera (frame differencing + dwell-to-select),
+// or tap/click, or arrow keys + Enter. Zero dependencies, zero network, fully offline.
+// The camera is OPTIONAL: if it is missing or permission is denied, the game still
+// works fully by tap/click. Nothing is recorded or uploaded; the camera feed never
+// leaves the device (it is only drawn to a tiny local canvas for motion detection).
+(function(){
+  "use strict";
+
+  var DWELL_MS = 1200;          // hold the highlight on one card this long to select it
+  var MOTION_THRESH = 24;       // per-pixel brightness change that counts as motion (0-255)
+  var MOTION_MIN_PX = 40;       // changed pixels needed before the cursor moves (of 64x48)
+  var TICK_MS = 100;            // camera + dwell tick
+
+  // ---- Questions: simple Urdu, cybersecurity objects only (passwords, emails, links, locks, shields) ----
+  var EASY = [ // Harmi (3-5): picture/emoji-heavy, 1-2 word options
+    { q:'کونسا تالا محفوظ ہے؟', opts:[{i:'🔒',t:'بند تالا'},{i:'🔓',t:'کھلا تالا'},{i:'🚫',t:'کوئی تالا نہیں'}], a:0, tip:'بند تالا — چیزوں کو لاک کرنا اچھا ہے۔' },
+    { q:'پاس ورڈ کس کو بتانا ہے؟', opts:[{i:'🚫',t:'کسی کو نہیں'},{i:'👦',t:'دوست کو'},{i:'👤',t:'اجنبی کو'}], a:0, tip:'پاس ورڈ کسی کو نہیں بتاتے۔' },
+    { q:'کونسا پاس ورڈ اچھا ہے؟', opts:[{i:'🔢',t:'12345'},{i:'🛡️',t:'لمبا اور مشکل'},{i:'👦',t:'میرا نام'}], a:1, tip:'لمبا اور مشکل پاس ورڈ اچھا ہوتا ہے۔' },
+    { q:'انعام والا پیغام آئے تو کیا کرو؟', opts:[{i:'👪',t:'امی ابو کو بتاؤ'},{i:'👆',t:'کلک کرو'},{i:'🎁',t:'لے لو'}], a:0, tip:'انعام والا پیغام جھوٹا ہو سکتا ہے — بڑوں کو بتاؤ۔' },
+    { q:'کونسی چیز شیئر نہیں کرنی؟', opts:[{i:'🔑',t:'پاس ورڈ'},{i:'🎨',t:'ڈرائنگ'},{i:'⚽',t:'کھلونا'}], a:0, tip:'پاس ورڈ شیئر نہیں کرتے۔' },
+    { q:'کونسی ویب سائٹ محفوظ ہے؟', opts:[{i:'🏫',t:'اسکول والی'},{i:'🎁',t:'انعام والی'},{i:'❓',t:'نامعلوم'}], a:0, tip:'صرف جانی پہچانی ویب سائٹ کھولو۔' },
+    { q:'ٹیبلٹ چھوڑو تو کیا کرو؟', opts:[{i:'🔒',t:'لاک کرو'},{i:'🚶',t:'چلے جاؤ'},{i:'😴',t:'سو جاؤ'}], a:0, tip:'ٹیبلٹ چھوڑنے سے پہلے لاک کرو۔' },
+    { q:'عجیب لگے تو کیا کرو؟', opts:[{i:'👪',t:'بڑوں کو بتاؤ'},{i:'😶',t:'چھپاؤ'},{i:'🏃',t:'بھاگ جاؤ'}], a:0, tip:'عجیب لگے تو بڑوں کو بتانا بہادر کا کام ہے۔' }
+  ];
+  var STANDARD = [ // Noori / Mano (6+): short Urdu, one-line tip each
+    { q:'کونسا پاس ورڈ مضبوط ہے؟', opts:[{i:'🔑',t:'Ali123'},{i:'🛡️',t:'MeraP@ss!2026'},{i:'🔓',t:'password'}], a:1, tip:'مضبوط پاس ورڈ لمبا ہوتا ہے — حرف، نمبر اور نشان ملا کر بنائیں۔' },
+    { q:'کونسی ای میل دھوکہ (فشنگ) ہے؟', opts:[{i:'🎁',t:'آپ نے انعام جیتا! لنک پر کلک کریں'},{i:'📚',t:'لائبریری: کتاب واپس کرنے کا وقت'},{i:'🏫',t:'اسکول: کل چھٹی ہے'}], a:0, tip:'مفت انعام یا جلدی کا دباؤ — یہ فشنگ کی نشانی ہے۔' },
+    { q:'کونسا لنک محفوظ ہے؟', opts:[{i:'🔗',t:'https://www.school.edu'},{i:'🎁',t:'http://free-prize-win.com'},{i:'🔍',t:'https://g00gle-login.xyz'}], a:0, tip:'https اور صحیح نام والی ویب سائٹ محفوظ ہوتی ہے۔' },
+    { q:'اکاؤنٹ کیسے زیادہ محفوظ ہوتا ہے؟', opts:[{i:'🔒',t:'پاس ورڈ + دوسری تصدیق (2FA)'},{i:'📝',t:'صرف اپنا نام'},{i:'🚫',t:'بغیر پاس ورڈ'}], a:0, tip:'دو تہہ کی حفاظت (2FA) اکاؤنٹ کو زیادہ محفوظ بناتی ہے۔' },
+    { q:'اجنبی کو کیا کبھی نہیں دینا؟', opts:[{i:'🔑',t:'اپنا پاس ورڈ'},{i:'🎨',t:'اپنی ڈرائنگ'},{i:'😄',t:'اپنی مسکراہٹ'}], a:0, tip:'پاس ورڈ کبھی کسی کو نہیں بتانا — نہ دوست کو، نہ اجنبی کو۔' },
+    { q:'کونسی ای میل کھولنا محفوظ ہے؟', opts:[{i:'👩‍🏫',t:'ٹیچر کی ای میل'},{i:'📎',t:'اجنبی کی فائل والی ای میل'},{i:'🎁',t:'انعام والی ای میل'}], a:0, tip:'اجنبی کی فائل (attachment) کبھی نہیں کھولنی۔' },
+    { q:'کونسا وائی فائی محفوظ ہے؟', opts:[{i:'🏠',t:'گھر کا وائی فائی (پاس ورڈ والا)'},{i:'🆓',t:'مفت کھلا وائی فائی'},{i:'❓',t:'اجنبی کا ہاٹ اسپاٹ'}], a:0, tip:'کھلے وائی فائی پر بینک یا پاس ورڈ نہیں ڈالنا۔' },
+    { q:'ٹیبلٹ چھوڑنے سے پہلے کیا کرنا چاہیے؟', opts:[{i:'🔒',t:'اسکرین لاک کرنا'},{i:'🔋',t:'بس چھوڑ دینا'},{i:'🎨',t:'رنگ بدلنا'}], a:0, tip:'ٹیبلٹ چھوڑنے سے پہلے لاک کرو، تاکہ کوئی اور نہ کھولے۔' },
+    { q:'عجیب پیغام آئے تو کیا کرنا چاہیے؟', opts:[{i:'👪',t:'والدین کو بتانا'},{i:'👆',t:'لنک پر کلک کرنا'},{i:'🔑',t:'جواب میں پاس ورڈ بھیجنا'}], a:0, tip:'عجیب لگے تو فوراً کسی بڑے کو بتائیں۔' },
+    { q:'مضبوط پاس ورڈ میں کیا ہوتا ہے؟', opts:[{i:'🔤',t:'حرف + نمبر + نشان'},{i:'👦',t:'صرف اپنا نام'},{i:'🔢',t:'12345'}], a:0, tip:'اپنا نام اور 12345 کبھی پاس ورڈ نہیں بنتے۔' },
+    { q:'کمپیوٹر کو کون محفوظ رکھتا ہے؟', opts:[{i:'🛡️',t:'نیا اینٹی وائرس + اپڈیٹس'},{i:'🕰️',t:'پرانا اینٹی وائرس'},{i:'🚫',t:'کچھ بھی نہیں'}], a:0, tip:'اینٹی وائرس اور اپڈیٹس کمپیوٹر کو محفوظ رکھتے ہیں۔' },
+    { q:'اپنی لوکیشن کس کو بتانی چاہیے؟', opts:[{i:'👪',t:'صرف والدین کو'},{i:'👥',t:'ہر اجنبی کو'},{i:'📱',t:'ہر ایپ کو'}], a:0, tip:'اپنی لوکیشن صرف والدین کو بتائیں۔' }
+  ];
+
+  var st = null;          // game state, null when closed
+  var tickTimer = null;   // camera + dwell tick
+  var stream = null;      // camera stream, null when off
+  var video = null, workCv = null, workCtx = null, prevCv = null, prevCtx = null;
+  var prevLum = null;     // previous frame luminance (64x48)
+  var cursorX = null;     // smoothed motion centroid 0..1 (null = no motion yet)
+  var camIndex = -1, dwellStart = 0; // camera highlight + dwell clock
+
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function profileId(){
+    try { var p = JSON.parse(localStorage.getItem('ch_active_dynamic_profile') || 'null'); if (p && p.id) return String(p.id); } catch(e){}
+    try { return String(window.app.getState().selectedHero || 'default'); } catch(e){ return 'default'; }
+  }
+  function activeTrack(){
+    try { var p = JSON.parse(localStorage.getItem('ch_active_dynamic_profile') || 'null'); if (p && p.track) return String(p.track); } catch(e){}
+    try { var a = window.CyberProfiles && window.CyberProfiles.getActiveProfile && window.CyberProfiles.getActiveProfile(); if (a && a.track) return String(a.track); } catch(e){}
+    return 'mano';
+  }
+  function bestKey(){ return 'ch_gesture_' + profileId(); }
+  function loadBest(){ try { return JSON.parse(localStorage.getItem(bestKey()) || 'null') || { bestScore: 0, plays: 0 }; } catch(e){ return { bestScore: 0, plays: 0 }; } }
+  function saveBest(b){ try { localStorage.setItem(bestKey(), JSON.stringify(b)); } catch(e){} }
+
+  // ---- CSS (injected once, same pattern as typing-game.js) ----
+  function ensureCss(){
+    if ($('gq-css')) return;
+    var css = document.createElement('style'); css.id = 'gq-css';
+    css.textContent =
+      '.gq-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#141033,#0b0722);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:14px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.gq-box{width:min(920px,100%);margin:auto}' +
+      '.gq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.gq-head h2{margin:0;font-size:1.5rem;color:#ffd84d}' +
+      '.gq-score{font-size:1.05rem;font-weight:700;color:#6fffd2}' +
+      '.gq-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin:10px 0 4px}' +
+      '.gq-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4fd8,#7c4dff,#45e0ff,#6fffd2);transition:width .3s ease}' +
+      '.gq-round{color:#cfd3ff;font-size:.95rem}' +
+      '.gq-q{font-size:1.5rem;font-weight:800;text-align:center;margin:14px 0 6px;line-height:1.5}' +
+      '.gq-how{text-align:center;color:#aab;font-size:.95rem;margin:0 0 12px}' +
+      '.gq-row{display:flex;gap:12px;direction:ltr;width:100%}' +
+      '.gq-card{flex:1;min-width:0;min-height:170px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.22);border-radius:18px;padding:16px 10px 12px;cursor:pointer;text-align:center;color:#fff;font-family:inherit;position:relative;transition:transform .12s ease,border-color .12s ease,background .12s ease;touch-action:manipulation}' +
+      '.gq-card .gq-ic{font-size:3rem;line-height:1.2;display:block}' +
+      '.gq-card .gq-t{font-size:1.15rem;font-weight:800;line-height:1.45;direction:rtl;display:block;margin-top:6px;word-break:break-word}' +
+      '.gq-card.gq-hl{border-color:#ffd84d;background:rgba(255,216,77,.16);transform:translateY(-3px) scale(1.03)}' +
+      '.gq-card.gq-ok{background:rgba(111,255,210,.25)!important;border-color:#6fffd2!important}' +
+      '.gq-card.gq-no{background:rgba(255,91,91,.25)!important;border-color:#ff5b5b!important}' +
+      '.gq-card.gq-hint{border-color:#45e0ff!important;animation:gqHint 1s ease-in-out infinite}' +
+      '@keyframes gqHint{0%,100%{box-shadow:0 0 0 0 rgba(69,224,255,.6)}50%{box-shadow:0 0 18px 5px rgba(69,224,255,.5)}}' +
+      '.gq-ring{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;opacity:0;transition:opacity .15s}' +
+      '.gq-ring.on{opacity:1}' +
+      '.gq-ring circle{fill:rgba(0,0,0,.45);stroke-width:5}' +
+      '.gq-ring .gq-rb{stroke:rgba(255,255,255,.25);fill:rgba(0,0,0,.45)}' +
+      '.gq-ring .gq-rf{stroke:#ffd84d;fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}' +
+      '.gq-fb{min-height:64px;text-align:center;font-size:1.15rem;font-weight:700;margin:12px 0 4px;line-height:1.5}' +
+      '.gq-fb .gq-tip{display:block;font-size:1rem;font-weight:400;color:#cfd3ff;margin-top:4px}' +
+      '.gq-cam{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px;margin-top:8px}' +
+      '.gq-cam canvas{width:160px;height:120px;border-radius:10px;background:#000;border:2px solid rgba(69,224,255,.5)}' +
+      '.gq-caminfo{max-width:420px;font-size:.95rem;line-height:1.5;color:#cfd3ff}' +
+      '.gq-meter{height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}' +
+      '.gq-meter>i{display:block;height:100%;width:0;background:#45e0ff}' +
+      '.gq-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 20px;font:800 1.05rem/1 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px}' +
+      '.gq-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}' +
+      '.gq-btn.sm{padding:8px 14px;font-size:.95rem}' +
+      '.gq-end{text-align:center}' +
+      '.gq-end .big{font-size:3.4rem;line-height:1}' +
+      '.gq-end h2{color:#ffd84d;margin:8px 0}' +
+      '.gq-stars{font-size:2.4rem;margin:6px 0}.gq-stars .off{filter:grayscale(1);opacity:.35}' +
+      '.gq-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}' +
+      'body.gq-open #clean-byte-fab,body.gq-open #master-hub-fab,body.gq-open .hint-btn-clean,body.gq-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.gq-q{font-size:1.25rem}.gq-card{min-height:150px;padding:12px 6px 10px}.gq-card .gq-ic{font-size:2.2rem}.gq-card .gq-t{font-size:.95rem}.gq-cam canvas{width:120px;height:90px}.gq-ring{width:36px;height:36px}}' +
+      '@media (prefers-reduced-motion:reduce){.gq-card.gq-hint{animation:none}.gq-card{transition:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Camera: front camera -> tiny mirrored canvas -> frame-difference motion centroid ----
+  function camStatus(msg){ var el = $('gqCamMsg'); if (el) el.innerHTML = msg; }
+  function setCamState(s){
+    if (!st) return;
+    st.cam = s;
+    if (s === 'starting') camStatus('📷 کیمرہ چالو ہو رہا ہے…');
+    else if (s === 'on') camStatus('✅ کیمرہ آن ہے — سر یا ہاتھ ہلا کر نشان لگائیں، پھر صحیح کارڈ پر 1 سیکنڈ رکیں!');
+    else if (s === 'denied') camStatus('📷 کیمرہ کی اجازت نہیں ملی — کارڈ پر ٹیپ کر کے کھیلیں۔');
+    else if (s === 'unavailable') camStatus('📷 اس ڈیوائس پر کیمرہ نہیں ملا — کارڈ پر ٹیپ کر کے کھیلیں۔');
+    var b = $('gqCamRetry'); if (b) b.style.display = (s === 'on' || s === 'starting') ? 'none' : '';
+  }
+  function startCamera(){
+    if (!st) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setCamState('unavailable'); return; }
+    setCamState('starting');
+    var p;
+    try {
+      p = navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:'user', width:{ ideal:320 }, height:{ ideal:240 } } });
+    } catch(e){ setCamState('unavailable'); return; }
+    Promise.resolve(p).then(function(s){
+      if (!st) { try { s.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} return; }
+      stream = s;
+      video = document.createElement('video');
+      video.setAttribute('playsinline',''); video.muted = true; video.autoplay = true;
+      video.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+      document.body.appendChild(video);
+      try { video.srcObject = s; } catch(e){ setCamState('unavailable'); return; }
+      var onPlay = function(){
+        if (!st) return;
+        prevLum = null; cursorX = null; camIndex = -1; dwellStart = 0;
+        setCamState('on');
+      };
+      video.addEventListener('playing', onPlay);
+      try { var pr = video.play(); if (pr && pr.catch) pr.catch(function(){ /* play blocked: preview stays black, motion still works once playing */ }); } catch(e){}
+      // Fallback: if 'playing' never fires (some browsers), still mark on after the stream exists.
+      setTimeout(function(){ if (st && st.cam === 'starting' && video && video.readyState >= 2) onPlay(); }, 2500);
+    }).catch(function(err){
+      if (!st) return;
+      setCamState(err && err.name === 'NotAllowedError' ? 'denied' : 'unavailable');
+    });
+  }
+  function stopCamera(){
+    try { if (stream) stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); } catch(e){}
+    stream = null;
+    try { if (video && video.parentNode) video.parentNode.removeChild(video); } catch(e){}
+    video = null; prevLum = null; cursorX = null; camIndex = -1; dwellStart = 0;
+  }
+  function processFrame(){
+    if (!st || !video || video.readyState < 2 || video.videoWidth < 2) return;
+    if (!workCv) {
+      workCv = document.createElement('canvas'); workCv.width = 64; workCv.height = 48;
+      workCtx = workCv.getContext('2d');
+      prevCv = $('gqPrev'); if (prevCv) prevCtx = prevCv.getContext('2d');
+    }
+    try {
+      // Draw MIRRORED (like a mirror): moving right on screen moves the cursor right.
+      workCtx.save(); workCtx.translate(64, 0); workCtx.scale(-1, 1);
+      workCtx.drawImage(video, 0, 0, 64, 48); workCtx.restore();
+      if (prevCtx) { prevCtx.save(); prevCtx.translate(160, 0); prevCtx.scale(-1, 1); prevCtx.drawImage(video, 0, 0, 160, 120); prevCtx.restore(); }
+      var img = workCtx.getImageData(0, 0, 64, 48).data;
+      var lum = new Array(64 * 48), i, px;
+      for (i = 0; i < 64 * 48; i++) { px = i * 4; lum[i] = (img[px] + img[px + 1] + img[px + 2]) / 3; }
+      if (prevLum) {
+        var changed = 0, sumX = 0;
+        for (i = 0; i < 64 * 48; i++) {
+          if (Math.abs(lum[i] - prevLum[i]) > MOTION_THRESH) { changed++; sumX += (i % 64); }
+        }
+        var meter = $('gqMeter'); if (meter) meter.style.width = Math.min(100, Math.round(changed / 8)) + '%';
+        if (changed >= MOTION_MIN_PX) {
+          var rawX = (sumX / changed) / 64; // 0..1 across the mirrored frame
+          if (cursorX === null) cursorX = rawX;
+          else if (Math.abs(rawX - cursorX) > 0.04) cursorX = cursorX * 0.6 + rawX * 0.4; // smooth, ignore tiny noise
+          var idx = Math.max(0, Math.min(2, Math.floor(cursorX * 3)));
+          setCamHighlight(idx);
+        }
+      }
+      prevLum = lum;
+    } catch(e){ /* a bad frame must never break the game; tap still works */ }
+  }
+  function setCamHighlight(idx){
+    if (!st || st.locked || st.finished) return;
+    if (idx !== camIndex) { camIndex = idx; dwellStart = Date.now(); setHighlight(idx, 'cam'); }
+  }
+
+  // ---- Highlight / dwell ----
+  function setHighlight(idx, src){
+    if (!st) return;
+    st.hl = idx; st.hlSrc = src || 'cam';
+    var cards = document.querySelectorAll('#gqOverlay .gq-card');
+    for (var i = 0; i < cards.length; i++) {
+      if (i === idx) cards[i].classList.add('gq-hl'); else cards[i].classList.remove('gq-hl');
+    }
+    updateRing(0);
+  }
+  function updateRing(progress){
+    if (!st) return;
+    var cards = document.querySelectorAll('#gqOverlay .gq-card');
+    for (var i = 0; i < cards.length; i++) {
+      var ring = cards[i].querySelector('.gq-ring');
+      if (!ring) continue;
+      var fg = ring.querySelector('.gq-rf');
+      if (i === st.hl && st.hlSrc === 'cam' && progress > 0) {
+        ring.classList.add('on');
+        if (fg) fg.setAttribute('stroke-dashoffset', String(113 * (1 - progress)));
+      } else {
+        ring.classList.remove('on');
+        if (fg) fg.setAttribute('stroke-dashoffset', '113');
+      }
+    }
+  }
+  function tick(){
+    if (!st) return;
+    if (st.cam === 'on') processFrame();
+    // Dwell: only camera motion accrues dwell; tap / keys select instantly.
+    if (!st.locked && !st.finished && st.hlSrc === 'cam' && camIndex >= 0 && dwellStart) {
+      var p = (Date.now() - dwellStart) / DWELL_MS;
+      if (p >= 1) { updateRing(1); select(camIndex); return; }
+      updateRing(p);
+    }
+  }
+
+  // ---- Rounds ----
+  function renderRound(){
+    if (!st) return;
+    var q = st.questions[st.round];
+    var opts = shuffle(q.opts.map(function(o, i){ return { icon:o.i, text:o.t, correct:(i === q.a) }; }));
+    st.current = { q:q, opts:opts, tries:0 };
+    st.hl = -1; st.hlSrc = 'cam'; camIndex = -1; dwellStart = 0; st.locked = false;
+    var bar = $('gqBar'); if (bar) bar.style.width = Math.round(100 * st.round / st.questions.length) + '%';
+    var rd = $('gqRound'); if (rd) rd.textContent = 'سوال ' + (st.round + 1) + ' / ' + st.questions.length;
+    var qt = $('gqQ'); if (qt) qt.textContent = q.q;
+    var fb = $('gqFb'); if (fb) fb.innerHTML = '';
+    var row = $('gqRow'); if (!row) return;
+    row.innerHTML = opts.map(function(o, i){
+      return '<button type="button" class="gq-card" data-gq="' + i + '">' +
+        '<svg class="gq-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="gq-rb" cx="22" cy="22" r="18"></circle><circle class="gq-rf" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="113"></circle></svg>' +
+        '<span class="gq-ic" aria-hidden="true">' + esc(o.icon) + '</span>' +
+        '<span class="gq-t">' + esc(o.text) + '</span></button>';
+    }).join('');
+    var cards = row.querySelectorAll('.gq-card');
+    for (var i = 0; i < cards.length; i++) {
+      (function(idx, card){
+        card.addEventListener('click', function(){ select(idx); });
+        card.addEventListener('pointerenter', function(){ if (!st.locked && !st.finished) setHighlight(idx, 'hover'); });
+      })(i, cards[i]);
+    }
+  }
+  function select(idx){
+    if (!st || st.locked || st.finished) return;
+    var cur = st.current; if (!cur) return;
+    var card = document.querySelectorAll('#gqOverlay .gq-card')[idx];
+    if (!card) return;
+    var opt = cur.opts[idx];
+    st.locked = true; updateRing(0);
+    var fb = $('gqFb');
+    if (opt.correct) {
+      var pts = cur.tries === 0 ? 10 : 5;
+      st.score += pts;
+      card.classList.add('gq-ok');
+      if (fb) fb.innerHTML = '🎉 شاباش! +' + pts + '<span class="gq-tip">💡 ' + esc(cur.q.tip) + '</span>';
+      var sc = $('gqScore'); if (sc) sc.textContent = '⭐ ' + st.score;
+      try { if (typeof window.burstConfetti === 'function') window.burstConfetti(40); } catch(e){}
+      setTimeout(function(){ if (!st) return; st.round++; if (st.round >= st.questions.length) finish(); else renderRound(); }, 1400);
+    } else {
+      cur.tries++;
+      card.classList.add('gq-no');
+      if (fb) fb.innerHTML = '🤔 دوبارہ کوشش کرو!<span class="gq-tip">💡 ' + esc(cur.q.tip) + '</span>';
+      if (cur.tries >= 2) {
+        // After two wrong tries, gently hint the correct card so little kids are not stuck.
+        var cards = document.querySelectorAll('#gqOverlay .gq-card');
+        for (var i = 0; i < cards.length; i++) if (cur.opts[i].correct) cards[i].classList.add('gq-hint');
+      }
+      setTimeout(function(){
+        if (!st) return;
+        st.locked = false;
+        var c = document.querySelectorAll('#gqOverlay .gq-card')[idx];
+        if (c) c.classList.remove('gq-no');
+      }, 1100);
+    }
+  }
+  function finish(){
+    if (!st) return;
+    st.finished = true; st.locked = true;
+    stopCamera();
+    var max = st.questions.length * 10;
+    var pct = max ? st.score / max : 0;
+    var stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+    var best = loadBest();
+    var record = st.score > best.bestScore;
+    var nb = { bestScore: Math.max(best.bestScore, st.score), plays: (best.plays || 0) + 1 };
+    saveBest(nb);
+    try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', 'gesture-quest', { stage: 'game', passed: true }); } catch(e){}
+    try { if (typeof window.burstConfetti === 'function') window.burstConfetti(80); } catch(e){}
+    var box = $('gqBox'); if (!box) return;
+    box.innerHTML =
+      '<div class="gq-end">' +
+      '<div class="big">🎉</div><h2>شاباش، ہیرو!</h2>' +
+      '<div class="gq-stars" aria-label="' + stars + ' stars">' + '⭐'.repeat(stars) + '<span class="off">' + '⭐'.repeat(3 - stars) + '</span></div>' +
+      '<p>اسکور: <strong style="color:#ffd84d">' + st.score + '</strong> / ' + max + '</p>' +
+      '<p>' + (record ? '🏆 نیا ریکارڈ! ' : '') + 'بہترین اسکور: ' + nb.bestScore + ' • کھیلا گیا: ' + nb.plays + ' بار</p>' +
+      '<p style="color:#cfd3ff">آپ نے سائبر حفاظت کے ' + st.questions.length + ' سوال سیکھ لیے!</p>' +
+      '<div class="gq-actions"><button type="button" class="gq-btn" data-gq-replay="1">🔄 دوبارہ کھیلو</button>' +
+      '<button type="button" class="gq-btn ghost" data-gq-close="1">✖ بند کریں</button></div></div>';
+    box.querySelector('[data-gq-replay]').addEventListener('click', function(){ open(); });
+    box.querySelector('[data-gq-close]').addEventListener('click', function(){ close(); });
+  }
+
+  // ---- Open / close ----
+  function onKey(e){
+    if (!st) return;
+    if (e.key === 'Escape'){ close(); return; }
+    if (st.finished || st.locked) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var dir = e.key === 'ArrowRight' ? 1 : -1;
+      var n = st.hl < 0 ? (dir > 0 ? 0 : 2) : Math.max(0, Math.min(2, st.hl + dir));
+      setHighlight(n, 'key');
+    } else if ((e.key === 'Enter' || e.key === ' ') && st.hl >= 0) {
+      e.preventDefault(); select(st.hl);
+    }
+  }
+  function open(){
+    close();
+    ensureCss();
+    var track = activeTrack();
+    var easy = track === 'harmi';
+    var pool = shuffle(easy ? EASY : STANDARD);
+    var rounds = easy ? EASY.length : 10;
+    var best = loadBest();
+    st = { questions: pool.slice(0, rounds), round: 0, score: 0, hl: -1, hlSrc: 'cam', locked: false, finished: false, cam: 'off', current: null };
+    var ov = document.createElement('div');
+    ov.id = 'gqOverlay'; ov.className = 'gq-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.innerHTML =
+      '<div class="gq-box" id="gqBox">' +
+      '<div class="gq-head"><h2>👋 جیسچر کویسٹ</h2>' +
+      '<span class="gq-score" id="gqScore">⭐ 0</span>' +
+      '<button type="button" class="gq-btn ghost sm" data-gq-close="1">✖ بند کریں</button></div>' +
+      '<div class="gq-bar"><i id="gqBar"></i></div>' +
+      '<div class="gq-round" id="gqRound"></div>' +
+      '<div class="gq-q" id="gqQ"></div>' +
+      '<p class="gq-how">👋 سر یا ہاتھ ہلائیں — صحیح کارڈ پر 1 سیکنڈ رکیں، یا کارڈ پر ٹیپ کریں۔</p>' +
+      '<div class="gq-row" id="gqRow"></div>' +
+      '<div class="gq-fb" id="gqFb"></div>' +
+      '<div class="gq-cam"><canvas id="gqPrev" width="160" height="120"></canvas>' +
+      '<div class="gq-caminfo"><div id="gqCamMsg">📷 کیمرہ چالو ہو رہا ہے…</div>' +
+      '<div class="gq-meter"><i id="gqMeter"></i></div><small>حرکت کی نشاندہی (movement)</small><br>' +
+      '<button type="button" class="gq-btn ghost sm" id="gqCamRetry" style="display:none">📷 کیمرہ دوبارہ آزمائیں</button></div></div>' +
+      '<p style="text-align:center;color:#aab;font-size:.9rem;margin:10px 0 0">کیمرہ صرف اس کھیل میں حرکت دیکھنے کے لیے ہے — کچھ ریکارڈ نہیں ہوتا، کچھ باہر نہیں جاتا۔ بہترین اسکور: ' + best.bestScore + '</p>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('gq-open');
+    ov.querySelector('[data-gq-close]').addEventListener('click', function(){ close(); });
+    var retry = $('gqCamRetry'); if (retry) retry.addEventListener('click', function(){ startCamera(); });
+    document.removeEventListener('keydown', onKey, true);
+    document.addEventListener('keydown', onKey, true);
+    renderRound();
+    tickTimer = setInterval(tick, TICK_MS);
+    startCamera();
+  }
+  function close(){
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    document.removeEventListener('keydown', onKey, true);
+    stopCamera();
+    document.body.classList.remove('gq-open');
+    var ov = $('gqOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  window.openGestureQuest = open;
+  window.closeGestureQuest = close;
+  window.GestureQuest = { state: function(){ return st; }, questions: function(){ return { easy: EASY.length, standard: STANDARD.length }; } };
+})();
+</script>
 <script data-inlined="stories-v4.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
 // ===== STORIES v4 (stories-v4.js): owner request 2026-11-01 =====
 // The owner read the old level stories and the "Computer ki Kahaniyan" book to his children, and they could not follow them.
@@ -24760,6 +25150,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
         '<section class="cha-games-sec"><h3>✨ ' + L('چمکو کے کھیل','Chamku\'s games') + ' <span class="cha-ltr cha-dim">(' + G2.length + ')</span></h3><div class="cha-tiles2 cha-games">' + chm + '</div></section>' +
         (CHA.screens.doctor ? '<section class="cha-games-sec"><h3>🛠️ ' + L('کمپیوٹر ڈاکٹر لیب','Computer Doctor Lab') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="doctor">🛠️ ' + L('فرضی کمپیوٹر ٹھیک کرو','Fix a pretend computer') + '</button></div></section>' : '') +
         (window.openTypingGame ? '<section class="cha-games-sec"><h3>⌨️ ' + L('ٹائپنگ کھیل','Typing game') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-typing="1">⌨️ ' + L('ٹائپنگ شروع کریں','Start typing') + '</button></div></section>' : '') +
+        (window.openGestureQuest ? '<section class="cha-games-sec"><h3>👋 ' + L('جیسچر کویسٹ','Gesture Quest') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-gesture="1">👋 ' + L('سر اور ہاتھ سے کھیلو','Play with head and hands') + '</button></div></section>' : '') +
         '<p class="cha-note">' + L('یہ کھیل 3 سے 5 سال کے بچوں کے لیے بنے ہیں، بڑوں کی نگرانی میں۔ سب کچھ آف لائن؛ کوئی ڈیٹا باہر نہیں جاتا۔','Made for ages 3–5, played with an adult nearby. Fully offline; no data leaves the device.') + '</p>';
       return panel('🎮', 'کھیل گھر', 'Games House', body);
     },
@@ -24768,6 +25159,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       if (d.g2v9){ if (window.HarmiGamesV2) window.HarmiGamesV2.open(d.g2v9, null); return true; }
       if (d.hpmap){ if (window.HarmiPlayBridge) window.HarmiPlayBridge.open(); return true; }
       if (d.typing){ window.openTypingGame(); return true; }
+      if (d.gesture){ window.openGestureQuest(); return true; }
     }
   };
 
