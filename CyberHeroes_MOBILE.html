@@ -1400,10 +1400,6 @@ html:not([data-cha-gfx="low"]) .cha-wbanner svg{ animation:chaIdle 5s ease-in-ou
 .cha-stage2 .curtain{ position:absolute; top:0; bottom:0; width:13%; background:repeating-linear-gradient(90deg,#b0153f 0 14px,#e02f5c 14px 28px); box-shadow:inset 0 0 20px #000; } .curtain.l{ left:0; } .curtain.r{ right:0; }
 .cha-stage2 .screen{ position:relative; background:rgba(5,8,30,.75); border-radius:12px; padding:14px; border:2px solid #c084fc; }
 .cha-stage2 .cast{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); }
-/* advanced wing */
-.cha-castrow{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
-.cha-castm{ margin:0; display:flex; flex-direction:column; align-items:center; gap:4px; } .cha-castm span{ width:64px; height:64px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:1.6em; background:linear-gradient(180deg,#7c4dff,#2a1a80); border:3px solid #c9b8ff; box-shadow:0 0 12px #7c4dff; }
-.cha-castm figcaption{ font-weight:800; }
 @media (max-width:900px){
   .cha-tpl, .cha-mission2, .cha-tutor2, .cha-lib2, .cha-lab2, .cha-rew2{ grid-template-columns:1fr; }
   .cha-whead{ grid-template-columns:1fr; } .cha-wbanner{ max-width:240px; margin:auto; }
@@ -25238,16 +25234,15 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
     }
   };
 
-  /* =============== 13+ Advanced Wing (D-03; cast: Firdous, Aqo, Jabir, Jazbo, Sheli) =============== */
+  /* =============== 13+ Advanced Wing (D-03) =============== */
   REG.advanced = {
     crumb:['ایڈوانس ونگ 13+','Advanced Wing 13+'], parent:'map',
     render: function(){
       var a = act(), G = window.CHGate, ok = !!(G && G.masterAllowed && G.masterAllowed()), s = a ? P().summary(a) : null;
-      var cast = ['firdous','aqo','jabir','jazbo','sheli'].map(function(id){ return '<figure class="cha-castm"><span aria-hidden="true">' + id.charAt(0).toUpperCase() + '</span><figcaption>' + esc(rn(id)) + '</figcaption></figure>'; }).join('');
       var lv = (a && CHA.advancedWing.levels[a.track]) || [];
       var levels = lv.map(function(n){ var l = Content.level(a.track, n), done = s.completed.indexOf(n) !== -1;
         return '<li><span>' + (done ? '✓ ' : '') + '<span class="cha-ltr">L' + n + '</span> · ' + esc(l ? l.urdu : '') + '</span><button class="cha-btn ' + (ok ? 'green' : 'ghost') + '" data-level-play="' + n + '">' + (ok ? L('کھیلیں','Play') : '🔒 ' + L('گیٹ','Gate')) + '</button></li>'; }).join('');
-      var body = '<div class="cha-adv2"><div class="cha-castrow">' + cast + '</div>' +
+      var body = '<div class="cha-adv2">' +
         (lv.length ? '<p>' + (ok ? '<span class="cha-badge ok">' + L('رسائی کھلی','Access open') + '</span>' : '<span class="cha-badge lock">' + L('13+ گیٹ: والدین کی تصدیق اور لیول 12 ضروری','13+ gate: parent confirmation and Level 12 required') + '</span>') + '</p><ul class="cha-mlist">' + levels + '</ul>'
           : '<p class="cha-note">' + L('ایڈوانس ونگ صرف 13+ (ثبوت کھوجی) ہیروز کے لیے ہے، کیپ اسٹون کے بعد۔','The Advanced Wing is for 13+ (Evidence Explorer) heroes only, after the capstone.') + '</p>') +
         '<p class="cha-note">' + L('ماسٹر لیول 13–16 اصل v8 مواد ہیں؛ گیٹ اور حلف وہی پرانے ہیں۔','Master L13–16 are the original v8 content; the gate and pledge are unchanged.') + '</p>' +
