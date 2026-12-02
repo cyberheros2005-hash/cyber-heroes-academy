@@ -12472,6 +12472,254 @@ setInterval(() => {
     }
   };
 })();
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.1.0 Step 1, 2026-12-02).
+   Step 1 of the roadmap restructure: the stage map + Stages 1–5 playable by LINKING to
+   existing screens/labs (nothing duplicated, nothing invented). Stages 6–16 show as
+   previews ("coming soon") with their age rule — no fake lessons.
+   - Map screen: #/roadmap (16 stage cards in order, progress per stage).
+   - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
+   - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
+     shown as "کھولے گئے" — never claimed as lesson completion.
+   - Age gating (handover defaults): stages 1–5 open for all ages; 13+ stages (7–14, 16)
+     show 🔒 for under-13 heroes; offensive content stays 13+ and simulated-only.
+   - 100% original code, zero dependencies, zero network, no camera.
+   Entry points: campus quick grid card (cha-paint.js) + Galaxy World Map button (cha-shell.js).
+   © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+(function(){
+  "use strict";
+  var CHA = window.CHA = window.CHA || {};
+  if (CHA.roadmap) return;
+  var VERSION = 1;
+  var KEY = 'ch_roadmap_v1';
+
+  function S(){ return CHA.shell; }
+  function L(u, e){ try { return CHA.shell.h.L(u, e); } catch(err){ return u; } }
+  function esc(v){ try { return CHA.shell.h.esc(v); } catch(err){ return String(v == null ? '' : v); } }
+  function panel(ic, ur, en, body){ return CHA.v9panel ? CHA.v9panel(ic, ur, en, body) : '<div class="cha-screen"><div class="cha-panel"><div class="cha-panel-head">' + ic + '<h2>' + esc(ur) + '</h2></div>' + body + '</div></div>'; }
+  function act(){ try { return CHA.progress.active(); } catch(err){ return null; } }
+  function isTeen(a){ return !!a && +a.age >= 13; }
+  function masterAllowed(){ try { var g = window.CHGate; return !!(g && g.masterAllowed && g.masterAllowed()); } catch(err){ return false; } }
+
+  /* ---------------- stage data (titles/descriptions from the 16-stage roadmap doc) ---------------- */
+  /* item kinds: 'building' (academy building id, resolved at render time), 'go' (route like 'lab' or 'netlab/6'),
+     'fn' (window function, e.g. 'packet'), 'locked' (13+ item shown locked), 'soon' (coming soon, no link).
+     item.tracks (optional) limits the item to those tracks; item.teen marks a 13+ item. */
+  var STAGES = [
+    { n:1, ic:'💻', ur:'کمپیوٹر کی بنیادیں', en:'Computer Fundamentals', age:'all',
+      desc:['کمپیوٹر کیا ہے؟ اس کے حصے، فائلیں اور سافٹ ویئر سیکھیں۔','What is a computer? Its parts, files and software.'],
+      learn:['کمپیوٹر کے چار کام: Input، Processing، Storage، Output','CPU دماغ ہے، RAM میز ہے، SSD یاد رکھتا ہے','فائلیں اور فولڈر ترتیب سے رکھنا'],
+      items:[
+        { ic:'📖', ur:'سبق: کمپیوٹر کے حصے', note:'اکیڈمی کی عمارت کھولیں', kind:'building', b:'foundations', bHarmi:'little' },
+        { ic:'🖥️', ur:'لیب: ٹرمینل', note:'کمانڈ لکھ کر کمپیوٹر سے بات کریں — کمانڈ گائیڈ ٹیب بھی اسی لیب میں ہے', kind:'go', go:'lab' },
+        { ic:'🛠️', ur:'لیب: کمپیوٹر ڈاکٹر', note:'فرضی کمپیوٹر ٹھیک کریں — تصویری مشن', kind:'go', go:'doctor' },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+    { n:2, ic:'🌐', ur:'نیٹ ورکنگ کی بنیادیں', en:'Networking Fundamentals', age:'all',
+      desc:['کمپیوٹر آپس میں کیسے بات کرتے ہیں؟ IP، DNS، TCP۔','How do computers talk to each other? IP, DNS, TCP.'],
+      learn:['ہر کمپیوٹر کا پتہ (IP) ہوتا ہے','DNS انٹرنیٹ کی فون بک ہے','TCP ہینڈ شیک: پہلے ہیلو، پھر بات'],
+      items:[
+        { ic:'📖', ur:'سبق: IP اور نیٹ ورک', note:'اکیڈمی — نیٹ ورک ٹاور', kind:'building', b:'network', tracks:['noori','mano'] },
+        { ic:'📦', ur:'لیب: پیکٹ ایکسپلورر', note:'پیکٹ کیسے سفر کرتا ہے — دیکھیں اور چلائیں', kind:'fn', fn:'packet' },
+        { ic:'🤝', ur:'سبق: TCP ہینڈ شیک', note:'SYN، SYN-ACK، ACK — تین قدم', kind:'go', go:'netlab/6' },
+        { ic:'🔐', ur:'سبق: TLS اور سرٹیفکیٹ', note:'تالا (🔒) کیسے پہچانیں؟', kind:'go', go:'netlab/8' },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+    { n:3, ic:'🐧', ur:'لینکس اور ونڈوز', en:'Linux & Windows Mastery', age:'mixed',
+      desc:['کمپیوٹر کے اندر کا نظام — کمانڈ، فائلیں، اجازتیں۔','The system inside the computer — commands, files, permissions.'],
+      learn:['ٹرمینل میں کمانڈ لکھنا','فائلیں اور فولڈر','Linux اور Windows کی بنیادیں'],
+      items:[
+        { ic:'📖', ur:'سبق: آپریٹنگ سسٹم اور فائلیں', note:'اکیڈمی — فاؤنڈیشن ہال', kind:'building', b:'foundations', bHarmi:'little' },
+        { ic:'🖥️', ur:'لیب: ٹرمینل', note:'کمانڈ لکھیں اور نتیجہ دیکھیں', kind:'go', go:'lab' },
+        { ic:'🐧', ur:'لیب: لینکس کی بنیادیں', note:'Associate Track — لینکس (13+ گیٹ)', kind:'go', go:'associate', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+    { n:4, ic:'🧑‍💻', ur:'پروگرامنگ اور اسکرپٹنگ', en:'Programming & Scripting', age:'mixed',
+      desc:['کمپیوٹر کو ہدایات دینا — قدم بہ قدم سوچنا۔','Giving the computer instructions — thinking step by step.'],
+      learn:['الگورتھم: کام کو چھوٹے قدموں میں توڑنا','کوڈ میں غلطی (بگ) پکڑنا','Python اور JavaScript کی بنیادیں'],
+      items:[
+        { ic:'📖', ur:'سبق: الگورتھم', note:'اکیڈمی — کوڈ ورکشاپ', kind:'building', b:'code', bHarmi:'little' },
+        { ic:'🐞', ur:'مشن: بگ پکڑو!', note:'کوڈ ورکشاپ — صحیح قدم یا بگ؟', kind:'building', b:'code', bHarmi:'little' },
+        { ic:'🧑‍💻', ur:'لیب: کوڈ ایڈیٹر', note:'ماسٹر اکیڈمی — کوڈ لکھیں اور چلائیں (13+ گیٹ)', kind:'go', go:'master/1', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+    { n:5, ic:'🛡️', ur:'سائبر سیکیورٹی کی بنیادیں', en:'Cybersecurity Fundamentals', age:'all',
+      desc:['محفوظ رہنا سیکھیں — مضبوط پاس ورڈ، فشنگ پہچاننا۔','Learn to stay safe — strong passwords, spotting phishing.'],
+      learn:['CIA: رازداری، درستگی، دستیابی','مضبوط پاس ورڈ کیسے بنائیں','فشنگ لنک کیسے پہچانیں — اور بڑوں کو بتائیں'],
+      items:[
+        { ic:'📖', ur:'سبق: آن لائن حفاظت', note:'اکیڈمی — فاؤنڈیشن ہال (فشنگ پہچاننا)', kind:'building', b:'foundations', bHarmi:'little' },
+        { ic:'💬', ur:'مشن: محفوظ رابطہ', note:'اکیڈمی — سائبر قلعہ', kind:'building', b:'cyber', bHarmi:'little' },
+        { ic:'🛡️', ur:'لیب: سائبر سیکیورٹی لیب', note:'ماسٹر اکیڈمی — حملہ اور دفاع (13+ گیٹ)', kind:'go', go:'master/3', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+    { n:6, ic:'🔍', ur:'معلومات جمع کرنا', en:'Reconnaissance & Information Gathering', age:'mixed',
+      desc:['سیکھیں کہ معلومات کیسے ملتی ہیں — صرف اجازت سے۔','Learn how information is found — only with permission.'],
+      learn:['عوامی معلومات کیا ہوتی ہیں','OSINT کی بنیادیں','ہر جانچ کے لیے اجازت ضروری — بغیر اجازت جرم ہے'] },
+    { n:7, ic:'📡', ur:'اسکیننگ اور گنتی', en:'Scanning & Enumeration', age:'teen',
+      desc:['نیٹ ورک میں کیا کھلا ہے — صرف فرضی لیب میں۔','What is open on a network — only in a simulated lab.'],
+      learn:['Nmap کا تصور','پورٹ کیا ہوتا ہے','اصلی نیٹ ورک اسکین کرنا منع ہے'] },
+    { n:8, ic:'🩹', ur:'کمزوریوں کا جائزہ', en:'Vulnerability Assessment', age:'teen',
+      desc:['کمزوری ڈھونڈنا، درجہ دینا، ٹھیک کرنے کی سفارش۔','Find a weakness, rate it, recommend the fix.'],
+      learn:['CVE اور CVSS کیا ہیں','غلط سیٹنگ پکڑنا','پیچ (patch) کی اہمیت'] },
+    { n:9, ic:'🌐', ur:'ویب ایپلیکیشن ہیکنگ', en:'Web Application Hacking', age:'teen',
+      desc:['ویب سائٹ کی کمزوریاں — صرف فرضی لیب میں۔','Website weaknesses — only in a simulated lab.'],
+      learn:['SQL Injection کا تصور','XSS اور CSRF','ٹوٹا ہوا رسائی کنٹرول'] },
+    { n:10, ic:'🎯', ur:'سسٹم اور نیٹ ورک پین ٹیسٹنگ', en:'System & Network Penetration Testing', age:'teen',
+      desc:['اجازت سے جانچ — صرف اپنی یا اجازت والی مشین۔','Testing with permission — only your own or permitted machines.'],
+      learn:['اجازت کا اصول — سب سے پہلے','پاس ورڈ آڈٹ کا تصور','Metasploit کا تعارف (صرف تصور)'] },
+    { n:11, ic:'📶', ur:'وائرلیس اور موبائل سیکیورٹی', en:'Wireless & Mobile Security', age:'teen',
+      desc:['Wi-Fi اور فون کی حفاظت — WPA2/WPA3۔','Wi-Fi and phone safety — WPA2/WPA3.'],
+      learn:['Wi-Fi پروٹوکول','مضبوط Wi-Fi پاس ورڈ','Bluetooth کی احتیاط'] },
+    { n:12, ic:'💥', ur:'ایکسپلائٹیشن اور اس کے بعد', en:'Exploitation & Post-Exploitation', age:'teen',
+      desc:['کمزوری کا ثبوت، صفائی اور رپورٹ — دفاع پہلے۔','Proof of a weakness, cleanup and report — defence first.'],
+      learn:['ثبوت (PoC) کیا ہوتا ہے','صفائی اور بحالی','شواہد محفوظ رکھنا'] },
+    { n:13, ic:'🧠', ur:'ایڈوانس سیکیورٹی ٹیسٹنگ', en:'Advanced Security Testing', age:'teen',
+      desc:['کلاؤڈ، API اور کوڈ کی گہری جانچ۔','Deep testing of cloud, APIs and code.'],
+      learn:['کلاؤڈ سیکیورٹی کا تصور','API ٹیسٹنگ','سورس کوڈ جائزہ'] },
+    { n:14, ic:'📝', ur:'رپورٹنگ اور پیشہ ورانہ مشق', en:'Reporting & Professional Practice', age:'teen',
+      desc:['جو ملا، صاف لکھیں — ثبوت کے ساتھ۔','Write what you found, clearly — with evidence.'],
+      learn:['رپورٹ کیسے لکھیں','ثبوت دستاویزی کرنا','دوبارہ جانچ (retest)'] },
+    { n:15, ic:'🧪', ur:'عملی لیبز اور پروجیکٹس', en:'Practical Labs & Projects', age:'mixed',
+      desc:['اپنی لیب بنائیں اور پروجیکٹ مکمل کریں۔','Build your own lab and finish a project.'],
+      learn:['فرضی لیب بنانا','اسکیننگ کی مشق (فرضی)','ویب آڈٹ (فرضی ایپ) اور پیشہ ورانہ رپورٹ'] },
+    { n:16, ic:'🎓', ur:'کیریئر اور سرٹیفکیٹس', en:'Career & Certifications', age:'teen',
+      desc:['سائبر سیکیورٹی میں کیریئر — راستہ اور سرٹیفکیٹ۔','A career in cybersecurity — the path and certificates.'],
+      learn:['Security+، eJPT، OSCP، CEH کا تعارف','کیریئر راستے: Pentester، Red Team، AppSec','والدین: بچے کے کیریئر کی رہنمائی Parent Zone میں ملے گی'] }
+  ];
+
+  /* ---------------- progress (honest: counts items OPENED, not lessons completed) ---------------- */
+  function store(){ try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : { v:1, by:{} }; } catch(err){ return { v:1, by:{} }; } }
+  function save(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(err){} }
+  function profState(a){ var st = store(); if (!a) return { visited:{}, done:{} }; if (!st.by[a.id]) st.by[a.id] = { visited:{}, done:{} }; return st.by[a.id]; }
+  function stageItems(st, a){ var t = a ? a.track : null; return (st.items || []).filter(function(it){ return !it.tracks || !t || it.tracks.indexOf(t) !== -1; }); }
+  function playableItems(st, a){ return stageItems(st, a).filter(function(it){ return it.kind === 'go' || it.kind === 'fn' || it.kind === 'building'; }); }
+  function stageProgress(st, a){ var ps = profState(a), items = playableItems(st, a), done = 0;
+    items.forEach(function(it, i){ if (ps.visited[st.n + ':' + stageItems(st, a).indexOf(it)]) done++; });
+    return { done:done, total:items.length, complete: items.length > 0 && done >= items.length }; }
+  function markVisited(st, a, itemIdx){ if (!a) return; var st0 = store(); if (!st0.by[a.id]) st0.by[a.id] = { visited:{}, done:{} };
+    st0.by[a.id].visited[st.n + ':' + itemIdx] = 1;
+    var items = playableItems(st, a), all = stageItems(st, a), ok = true;
+    items.forEach(function(it){ if (!st0.by[a.id].visited[st.n + ':' + all.indexOf(it)]) ok = false; });
+    if (ok && items.length) st0.by[a.id].done[st.n] = 1;
+    save(st0); }
+
+  /* ---------------- helpers ---------------- */
+  function buildingRoute(id, harmiId){ var list = []; try { list = (window.ACADEMY_DATA && window.ACADEMY_DATA.buildings) || []; } catch(err){}
+    var want = id; try { var a = act(); if (a && a.track === 'harmi' && harmiId) want = harmiId; } catch(err){}
+    for (var i = 0; i < list.length; i++){ if (list[i].id === want) return 'academy/' + (i + 1); }
+    return 'academy'; }
+  function ageChip(st, a){ if (st.age === 'teen') return '<span class="cha-badge lock">🔒 13+</span>';
+    if (st.age === 'mixed') return '<span class="cha-badge">13+ گہرائی</span>';
+    return '<span class="cha-badge ok">سب کیلئے</span>'; }
+  function statusOf(st, a){ if (!st.items) return 'soon'; return 'open'; }
+  function statusChip(st, a){ var s = statusOf(st, a);
+    if (s === 'open'){ var p = stageProgress(st, a); return p.complete ? '<span class="cha-badge ok">✓ مکمل</span>' : '<span class="cha-badge ok">▶ کھیلو</span>'; }
+    if (st.age === 'teen' && !isTeen(a)) return '<span class="cha-badge lock">🔒 13+</span>';
+    return '<span class="cha-badge">🕒 جلد آ رہا ہے</span>'; }
+  function injectStyle(){ if (document.getElementById('cha-rm-style')) return; var el = document.createElement('style');
+    el.id = 'cha-rm-style';
+    el.textContent = '.cha-rm-list{display:grid;gap:10px}.cha-rm-card{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;padding:12px 14px;border-radius:16px}.cha-rm-num{font-size:1.5rem;font-weight:800;line-height:1;min-width:2.2rem;text-align:center}.cha-rm-card b{font-size:1.05rem}.cha-rm-card small{display:block;margin-top:2px}.cha-rm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cha-rm-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 2px}.cha-rm-bar>i{display:block;height:100%;border-radius:6px;background:#ffd84d}.cha-rm-chain{list-style:none;margin:0;padding:0;display:grid;gap:10px}.cha-rm-chain li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}.cha-rm-chain .ic{font-size:1.7rem;line-height:1}.cha-rm-chain .tx{flex:1;min-width:0}.cha-rm-chain .tx b{font-size:1rem}.cha-rm-chain .tx small{display:block;margin-top:2px}';
+    document.head.appendChild(el); }
+
+  /* ---------------- map screen #/roadmap ---------------- */
+  function mapHtml(){
+    injectStyle();
+    var a = act();
+    var started = 0, doneCount = 0;
+    STAGES.forEach(function(st){ if (st.items){ var p = stageProgress(st, a); if (p.done > 0) started++; if (p.complete) doneCount++; } });
+    var rows = STAGES.map(function(st){
+      var p = st.items ? stageProgress(st, a) : null;
+      var prog = p ? '<small class="cha-dim">' + (p.complete ? '✓ ' + L('مکمل','Done') : p.done + ' / ' + p.total + ' ' + L('کھولے گئے','opened')) + '</small>' : '';
+      return '<li><span><b class="cha-ltr">' + st.n + '.</b> ' + st.ic + ' <b>' + esc(L(st.ur, st.en)) + '</b><br><small class="cha-dim">' + esc(L(st.desc[0], st.desc[1])) + '</small><br>' + prog +
+        '<span class="cha-rm-chips">' + ageChip(st, a) + statusChip(st, a) + '</span></span>' +
+        '<button type="button" class="cha-btn ' + (statusOf(st, a) === 'open' ? 'green' : 'ghost') + '" data-go="roadmap/' + st.n + '">' + (statusOf(st, a) === 'open' ? L('کھولیں','Open') : L('دیکھیں','Preview')) + '</button></li>';
+    }).join('');
+    var body = '<p class="cha-note">🗺️ ' + L('سائبر سیکیورٹی کا پورا راستہ — 16 مرحلے، ترتیب سے۔ ہر مرحلہ ایک دنیا ہے: سبق، مشن، لیب، کوئز، بیج۔','The full cybersecurity path — 16 stages, in order. Each stage is a world: lesson, mission, lab, quiz, badge.') + '</p>' +
+      '<p class="cha-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>' +
+      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 5</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
+      '<ul class="cha-mlist cha-rm-list">' + rows + '</ul>' +
+      '<p class="cha-note">' + L('مرحلہ 6–16 اگلے قدموں میں بنیں گے — پہلے 1–5 سے شروع کریں۔','Stages 6–16 will be built in later steps — start with 1–5.') + '</p>';
+    return panel('🗺️', '16 مرحلے', '16 Stages', body);
+  }
+
+  /* ---------------- detail screen #/roadmap/<n> ---------------- */
+  function detailHtml(n){
+    injectStyle();
+    var a = act(), st = STAGES[n - 1];
+    if (!st) return panel('🗺️', '16 مرحلے', '16 Stages', '<p class="cha-note">' + L('یہ مرحلہ نہیں ملا۔','Stage not found.') + '</p>');
+    var teen = st.age === 'teen', locked = teen && !isTeen(a);
+    var head = '<p class="cha-note">' + esc(L(st.desc[0], st.desc[1])) + '</p><p>' + ageChip(st, a) + ' ' + statusChip(st, a) + '</p>';
+    if (!st.items){
+      var learn = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+      var body = head + '<h3>📚 ' + L('اس مرحلے میں کیا سیکھیں گے؟','What will you learn in this stage?') + '</h3><ul>' + learn + '</ul>' +
+        (locked ? '<p class="cha-note">🔒 ' + L('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.') + '</p>' : '') +
+        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–5 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–5 first.') + '</p>' +
+        '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="roadmap">🗺️ ' + L('واپس نقشے پر','Back to the map') + '</button></div>';
+      return panel(st.ic, 'مرحلہ ' + st.n + ': ' + st.ur, 'Stage ' + st.n + ': ' + st.en, body);
+    }
+    var items = stageItems(st, a), p = stageProgress(st, a);
+    var pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+    var chain = items.map(function(it, i){
+      var visited = !!profState(a).visited[st.n + ':' + i];
+      var teenItem = !!it.teen && !isTeen(a);
+      var btn, badge = visited ? ' <span class="cha-badge ok">✓</span>' : '';
+      if (teenItem) btn = '<button type="button" class="cha-btn ghost" aria-disabled="true">🔒 13+</button>';
+      else if (it.kind === 'soon') btn = '<button type="button" class="cha-btn ghost" aria-disabled="true">🕒 ' + L('جلد','Soon') + '</button>';
+      else btn = '<button type="button" class="cha-btn green" data-rmitem="' + st.n + ':' + i + '">' + (visited ? L('دوبارہ','Again') : L('کھولیں','Open')) + '</button>';
+      var note = teenItem ? L('13+ گیٹ: والدین کی تصدیق اور لیول 12 ضروری','13+ gate: parent confirmation and Level 12 required') : esc(it.note || '');
+      return '<li><span class="ic" aria-hidden="true">' + it.ic + '</span><span class="tx"><b>' + esc(it.ur) + '</b>' + badge + '<small class="cha-dim">' + note + '</small></span>' + btn + '</li>';
+    }).join('');
+    var doneBanner = p.complete ? '<p class="cha-note">🏅 <b>' + L('مرحلہ مکمل! شاباش!','Stage complete! Well done!') + '</b> ' + L('آپ نے اس مرحلے کی ساری چیزیں کھول لیں۔','You opened everything in this stage.') + '</p>' : '';
+    var learn2 = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    var body2 = head +
+      '<h3>📚 ' + L('کیا سیکھیں گے؟','What will you learn?') + '</h3><ul>' + learn2 + '</ul>' +
+      '<h3>🎯 ' + L('مشن کی زنجیر','Mission chain') + '</h3>' +
+      '<div class="cha-rm-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+      '<p><small class="cha-dim">' + p.done + ' / ' + p.total + ' ' + L('کھولے گئے','opened') + '</small></p>' + doneBanner +
+      '<ol class="cha-rm-chain">' + chain + '</ol>' +
+      '<p class="cha-note">' + L('ہر چیز کھولنے پر مرحلہ مکمل ہوتا ہے۔','Opening every item finishes the stage.') + '</p>' +
+      '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="roadmap">🗺️ ' + L('واپس نقشے پر','Back to the map') + '</button></div>';
+    return panel(st.ic, 'مرحلہ ' + st.n + ': ' + st.ur, 'Stage ' + st.n + ': ' + st.en, body2);
+  }
+
+  /* ---------------- registration (roadmap.js loads before the shell, so defer if needed) ---------------- */
+  function register(){
+    var REG = CHA.screens; if (!REG) return false;
+    if (REG.roadmap) return true;
+    REG.roadmap = {
+      crumb:['16 مرحلے','16 Stages'],
+      parent:function(n){ return n ? 'roadmap' : 'campus'; },
+      render:function(n){ return n ? detailHtml(n) : mapHtml(); },
+      click:function(t, d){
+        if (!d.rmitem) return;
+        var parts = String(d.rmitem).split(':'), sn = +parts[0], ii = +parts[1];
+        var st = STAGES[sn - 1]; if (!st || !st.items) return true;
+        var items = stageItems(st, act()), it = items[ii]; if (!it) return true;
+        if (it.teen && !isTeen(act())) return true;   /* locked: never navigate */
+        markVisited(st, act(), ii);
+        if (it.kind === 'go'){
+          var g = String(it.go).split('/');
+          if (g.length > 1) S().go(g[0], +g[1]); else S().go(g[0]);
+        } else if (it.kind === 'building'){
+          var r = buildingRoute(it.b, it.bHarmi), gp = r.split('/');
+          if (gp.length > 1) S().go(gp[0], +gp[1]); else S().go(gp[0]);
+        } else if (it.kind === 'fn' && it.fn === 'packet'){
+          if (window.openPacketExplorer) window.openPacketExplorer();
+        }
+        return true;
+      }
+    };
+    return true;
+  }
+  if (!register()){
+    document.addEventListener('DOMContentLoaded', register);
+    var tries = 0, iv = setInterval(function(){ if (register() || ++tries > 100) clearInterval(iv); }, 50);
+  }
+
+  /* ---------------- public API ---------------- */
+  window.openRoadmap = function(n){ try { if (S() && S().go) S().go('roadmap', n || null); } catch(err){} };
+  window.Roadmap = {
+    version: VERSION,
+    stages: function(){ return STAGES.map(function(s){ return { n:s.n, ur:s.ur, en:s.en, age:s.age, playable: !!s.items }; }); },
+    state: function(){ var a = act(); return { profile: a ? { id:a.id, track:a.track, age:a.age } : null, store: store() }; },
+    progress: function(n){ var st = STAGES[n - 1]; return st ? stageProgress(st, act()) : null; }
+  };
+  CHA.roadmap = { version: VERSION };
+})();
 </script>
 <script data-inlined="stories-v4.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
 // ===== STORIES v4 (stories-v4.js): owner request 2026-11-01 =====
@@ -24494,7 +24742,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
   /* Arrow-key navigation (owner request 2026-11-22: laptop arrow keys must move between worlds / campus buildings,
      not only Tab and mouse). Spatial: the nearest button/link in the pressed direction. Only on menu-style screens,
      never inside text boxes, terminals, labs or games (they keep their own arrow keys). */
-  var NAV_ROUTES = /^(intro|hero|campus|map|world|library|islamic|progress|rewards|theater|advanced|profile|parent|settings|about)(\/|$)/;
+  var NAV_ROUTES = /^(intro|hero|campus|map|world|library|islamic|progress|rewards|theater|advanced|profile|parent|settings|about|roadmap)(\/|$)/;
   function arrowNav(e){
     var k = e.key, dir = k === 'ArrowLeft' ? 'l' : k === 'ArrowRight' ? 'r' : k === 'ArrowUp' ? 'u' : k === 'ArrowDown' ? 'd' : null;
     if (!dir || !root || root.hidden || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !NAV_ROUTES.test(cur.route || '')) return;
@@ -24718,7 +24966,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       '<div class="cha-map"><div class="cha-galaxy">' + swirl() + '<div class="cha-isles">' + isles + '</div></div>' + worldPanel(a, s, w) + '</div>' +
       wing(a, s) +
       '<p class="cha-note">' + L('ورلڈ ترتیب مالک نے منظور کی (D-13)۔ پہنچی ہوئی ورلڈ کبھی دوبارہ بند نہیں ہوتی (D-04)۔','World order approved by the owner (D-13). A reached world is never locked again (D-04).') + '</p>' +
-      '<div class="cha-actions"><button class="cha-btn ghost" data-go="campus">' + A().icon.back + L('کیمپس','Campus') + '</button></div></div></div>';
+      '<div class="cha-actions"><button class="cha-btn gold" data-go="roadmap">🗺️ ' + L('16 مرحلے','16 Stages') + '</button><button class="cha-btn ghost" data-go="campus">' + A().icon.back + L('کیمپس','Campus') + '</button></div></div></div>';  /* v9.1.0 Step 1: Roadmap entry on the Galaxy World Map */
   }
   function worldHex(id){ return ['#45e0ff','#ffd84d','#7c4dff','#2f80ff','#6fffd2','#3fb950','#ff6bd6','#ff9f43','#a3e635','#c084fc','#38bdf8','#ffd84d'][id - 1]; }
   function stateLabel(st){ return { open:['کھلی','Open'], done:['مکمل','Completed'], locked:['بند','Locked'], planned:['منصوبہ بند','Planned'] }[st]; }
@@ -27435,9 +27683,9 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
         '<button class="cha-galaxy-cta" data-go="map" aria-label="' + LA('گلیکسی ورلڈ میپ','Galaxy World Map') + '"><span class="orb" aria-hidden="true">🌌</span><span class="t"><b>' + L('گلیکسی ورلڈ میپ','Galaxy World Map') + '</b><small>' + L('12 دنیائیں منتظر ہیں!','12 worlds are waiting!') + '</small></span><span class="go" aria-hidden="true">➜</span></button></div>';
       /* v9 2026-11-24: phones show only part of the panning campus, so every building is also a button here (owner: buttons missing on phone) */
       /* v9.0.8: Packet Explorer card — openly on the main campus grid (owner: every child must find it at once) */
-      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.concat([{ id:'packet', ur:'پیکٹ ایکسپلورر', en:'Packet Explorer', c:'#0ea5e9' }]).map(function(d){
-          var at = d.id === 'packet' ? 'data-labpacket="1"' : d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
-          var im = d.id === 'packet' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">📦</span>' : Paint.img(IMG[d.id], 'qimg');
+      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.concat([{ id:'packet', ur:'پیکٹ ایکسپلورر', en:'Packet Explorer', c:'#0ea5e9' }, { id:'roadmap', ur:'16 مرحلے', en:'16 Stages', c:'#f59e0b' }]).map(function(d){  /* v9.1.0 Step 1: Roadmap card — 16 stages (owner: academy rebuilt per the roadmap) */
+          var at = d.id === 'packet' ? 'data-labpacket="1"' : d.id === 'roadmap' ? 'data-go="roadmap"' : d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
+          var im = d.id === 'packet' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">📦</span>' : d.id === 'roadmap' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">🗺️</span>' : Paint.img(IMG[d.id], 'qimg');
           return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + im +
             '<span>' + (d.id === 'advanced' && !wingOpen ? '🔒 ' : '') + L(d.ur, d.en) + '</span></button>'; }).join('') + '</div>';
       setTimeout(centreCampus, 30);
