@@ -30485,7 +30485,7 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
           return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + im +
             '<span>' + (d.id === 'advanced' && !wingOpen ? '🔒 ' : '') + L(d.ur, d.en) + '</span></button>'; }).join('') + '</div>';
       setTimeout(centreCampus, 30);
-      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-spacer" style="flex:1"></span>' +
+      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-dim" style="font-size:.75rem">v9.5.0</span><span class="cha-spacer" style="flex:1"></span>' +  /* v9.5.1: visible version marker — verifiers must be able to tell which copy is running */
           '<!-- v9 2026-11-24: 3D/2D toggle removed (owner: no 2D anywhere) --></div>' +
         (list ? listHtml() : scene + quick) +
         '<div class="cha-actions"><button class="cha-btn ghost" data-go="profile">' + A.icon.back + L('ہیرو پروفائل','Hero Profile') + '</button><button class="cha-btn ghost" data-go="about">ℹ️ ' + L('ہمارے بارے میں','About Us') + '</button></div></div></div>';
