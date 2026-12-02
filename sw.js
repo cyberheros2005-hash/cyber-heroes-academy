@@ -1,5 +1,5 @@
-/* Cyber Heroes Academy — public single-file site service worker (v9.0.6). Caches only the files that exist in the public repo, so the app can install and open offline. It never contacts any other site (same-origin GET only). IMPORTANT: bump the CACHE name on every app update, or browsers keep serving the old cached copy. */
-var CACHE = 'cyberheroes-public-v9.0.6';
+/* Cyber Heroes Academy — public single-file site service worker (v9.0.7). Caches only the files that exist in the public repo, so the app can install and open offline. It never contacts any other site (same-origin GET only). IMPORTANT: bump the CACHE name on every app update, or browsers keep serving the old cached copy. */
+var CACHE = 'cyberheroes-public-v9.0.7';
 var FILES = ['CyberHeroes_MOBILE.html', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));

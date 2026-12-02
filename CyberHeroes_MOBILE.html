@@ -11547,7 +11547,9 @@ setInterval(() => {
 })();
 </script>
 <script data-inlined="gesture-game.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
-// ===== GESTURE QUEST v2 (gesture-game.js) — rebuilt 2026-11-30 on owner request =====
+// ===== GESTURE QUEST v3 (gesture-game.js) — v9.0.7, 2026-12-02, on owner request =====
+// v3: LONGER game (90 s / 30 objects, Harmi 60 s / 25) + a start screen that shows
+// the mission first (good vs bad lists) and only starts falling after "Let's go".
 // Falling-object catcher: cybersecurity objects fall from the sky; the child moves a
 // basket (🧺) left/right to catch the good ones and dodge the bad ones.
 // Control: head/hand motion via the front camera — the camera works HIDDEN in the
@@ -11562,7 +11564,7 @@ setInterval(() => {
   var TICK_MS = 100;            // camera tick
   var MOTION_THRESH = 24;       // per-pixel brightness change that counts as motion (0-255)
   var MOTION_MIN_PX = 40;       // changed pixels needed before the catcher moves (of 64x48)
-  var MAX_OBJECTS = 20;         // round ends after 20 objects are resolved (or time runs out)
+  // Round length lives in st.maxObjects (normal 30, Harmi 25); the timer is a cap.
   var POINTS_GOOD = 10;
 
   // ---- Falling objects: good to catch, bad to dodge (emoji + short Urdu label + tip) ----
@@ -11664,7 +11666,17 @@ setInterval(() => {
       '.gq-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}' +
       'body.gq-open #clean-byte-fab,body.gq-open #master-hub-fab,body.gq-open .hint-btn-clean,body.gq-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
       '@media (max-width:600px){.gq-head h2{font-size:1.3rem}.gq-pill{font-size:.92rem;padding:5px 10px}.gq-obj .gq-ic{font-size:2.3rem}.gq-area.harmi .gq-obj .gq-ic{font-size:2.8rem}.gq-catcher .gq-basket{font-size:3.2rem}.gq-area.harmi .gq-catcher .gq-basket{font-size:4rem}.gq-tip{font-size:.95rem}.gq-end .gq-bigscore{font-size:2rem}}' +
-      '@media (prefers-reduced-motion:reduce){.gq-obj .gq-ic,.gq-catcher .gq-basket,.gq-cloud,.gq-star,.gq-end .big{animation:none}}';
+      '@media (prefers-reduced-motion:reduce){.gq-obj .gq-ic,.gq-catcher .gq-basket,.gq-cloud,.gq-star,.gq-end .big{animation:none}}' +
+      '.gq-start{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:94%;max-width:560px;background:rgba(20,10,50,.93);border:2px solid rgba(255,216,77,.75);border-radius:18px;padding:14px 14px 16px;z-index:10;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}' +
+      '.gq-start-title{font-size:1.5rem;font-weight:800;color:#ffd84d}' +
+      '.gq-start-q{margin:4px 0 0;font-size:1.15rem;font-weight:800;line-height:1.5}' +
+      '.gq-start-lists{display:flex;gap:10px;justify-content:center;margin:10px 0 0}' +
+      '.gq-start-col{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;font-size:1.02rem;line-height:1.9}' +
+      '.gq-start-col.good{border:2px solid #6fffd2}.gq-start-col.bad{border:2px solid #ff8fa3}' +
+      '.gq-start-h{font-weight:800;font-size:1.05rem}' +
+      '.gq-start-how{color:#e6e6ff;font-size:.95rem;margin:10px 0 0;line-height:1.6}' +
+      '.gq-start-btn{font-size:1.3rem!important;padding:14px 30px!important;margin-top:10px}' +
+      '.gq-count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:5rem;font-weight:800;color:#ffd84d;text-shadow:0 4px 0 rgba(0,0,0,.4);z-index:11;pointer-events:none}';
     document.head.appendChild(css);
   }
 
@@ -11754,7 +11766,7 @@ setInterval(() => {
   }
   function updateTime(){
     var el = $('gqTime'); if (el) el.textContent = '⏱️ ' + Math.max(0, Math.ceil(st.timeLeft));
-    var bar = $('gqBar'); if (bar) bar.style.width = Math.round(100 * st.resolved / MAX_OBJECTS) + '%';
+    var bar = $('gqBar'); if (bar) bar.style.width = Math.round(100 * st.resolved / st.maxObjects) + '%';
   }
   function showTip(text, bad){
     var tip = $('gqTip'); if (!tip) return;
@@ -11762,7 +11774,7 @@ setInterval(() => {
     tip.classList.toggle('bad', !!bad);
     tip.classList.add('show');
     if (tipTimer) clearTimeout(tipTimer);
-    tipTimer = setTimeout(function(){ var t = $('gqTip'); if (t) t.classList.remove('show'); }, 1600);
+    tipTimer = setTimeout(function(){ var t = $('gqTip'); if (t) t.classList.remove('show'); }, 3000);
   }
   function burst(x, y){
     var area = $('gqArea'); if (!area) return;
@@ -11785,7 +11797,7 @@ setInterval(() => {
     areaW = area.clientWidth || 300; areaH = area.clientHeight || 300;
   }
   function spawnObject(){
-    if (!st || st.spawned >= MAX_OBJECTS) return;
+    if (!st || st.spawned >= st.maxObjects) return;
     var bad = Math.random() < st.badChance;
     var def = bad ? BAD[Math.floor(Math.random() * BAD.length)] : GOOD[Math.floor(Math.random() * GOOD.length)];
     var rate = st.fallRate * (1 + (st.elapsed / st.duration) * 0.25) * (0.85 + Math.random() * 0.3);
@@ -11833,6 +11845,17 @@ setInterval(() => {
     if (!st || st.finished) { rafId = 0; return; }
     var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
+    // Before "Let's go" is pressed: only glide the catcher, so the child can
+    // practise moving the basket while reading the mission. No timer, no objects.
+    if (!st.started) {
+      if (st.keys.ArrowLeft) st.targetX = clamp(st.targetX - 0.6 * dt, 0.04, 0.96);
+      if (st.keys.ArrowRight) st.targetX = clamp(st.targetX + 0.6 * dt, 0.04, 0.96);
+      st.catcherX += (st.targetX - st.catcherX) * Math.min(1, dt * 12);
+      var cEl0 = $('gqCatcher');
+      if (cEl0) cEl0.style.transform = 'translateX(' + Math.round(st.catcherX * areaW - st.catcherW / 2) + 'px)';
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
     st.elapsed += dt;
     st.timeLeft -= dt;
     // Keyboard: hold an arrow key to glide the catcher.
@@ -11868,7 +11891,7 @@ setInterval(() => {
   }
   function checkEnd(){
     if (!st || st.finished) return;
-    if (st.lives <= 0 || st.timeLeft <= 0 || st.resolved >= MAX_OBJECTS) finish();
+    if (st.lives <= 0 || st.timeLeft <= 0 || st.resolved >= st.maxObjects) finish();
   }
 
   function finish(){
@@ -11939,6 +11962,24 @@ setInterval(() => {
     area.addEventListener('pointercancel', end);
   }
 
+  // "Let's go" countdown: 3-2-1 so the child sees objects coming and is ready.
+  function startCountdown(){
+    var area = $('gqArea'); if (!area || !st) return;
+    var c = document.createElement('div');
+    c.className = 'gq-count'; c.id = 'gqCount'; c.textContent = '3';
+    area.appendChild(c);
+    var n = 3;
+    var iv = setInterval(function(){
+      n--;
+      if (!st || st.started) { clearInterval(iv); if (c.parentNode) c.parentNode.removeChild(c); return; }
+      if (n <= 0) {
+        clearInterval(iv);
+        if (c.parentNode) c.parentNode.removeChild(c);
+        st.started = true; st.spawnIn = 0.8; lastTs = 0;
+      } else { c.textContent = String(n); }
+    }, 500);
+  }
+
   // ---- Open / close ----
   function open(){
     close();
@@ -11947,11 +11988,12 @@ setInterval(() => {
     var easy = track === 'harmi';
     var best = loadBest();
     st = {
-      score: 0, lives: 3, elapsed: 0, timeLeft: easy ? 45 : 60, duration: easy ? 45 : 60,
+      score: 0, lives: 3, elapsed: 0, timeLeft: easy ? 60 : 90, duration: easy ? 60 : 90,
+      maxObjects: easy ? 25 : 30,
       spawned: 0, resolved: 0, caughtGood: 0, caughtBad: 0,
       objects: [], catcherX: 0.5, targetX: 0.5, cursorX: null, manualUntil: 0,
-      keys: {}, cam: 'off', finished: false, easy: easy,
-      fallRate: easy ? 0.16 : 0.24, spawnMs: easy ? 1.25 : 0.95, spawnIn: 0.6,
+      keys: {}, cam: 'off', finished: false, easy: easy, started: false,
+      fallRate: easy ? 0.16 : 0.24, spawnMs: easy ? 2.2 : 1.8, spawnIn: 0.8,
       badChance: easy ? 0.20 : 0.35, catcherW: easy ? 128 : 96,
       shownSec: -1
     };
@@ -11973,6 +12015,16 @@ setInterval(() => {
       '<div class="gq-tip" id="gqTip"></div>' +
       '<div class="gq-flash" id="gqFlash"></div>' +
       '<div class="gq-catcher' + (easy ? ' harmi' : '') + '" id="gqCatcher" style="width:' + st.catcherW + 'px"><span class="gq-basket">🧺</span></div>' +
+      '<div class="gq-start" id="gqStart">' +
+      '<div class="gq-start-title">🎯 مشن</div>' +
+      '<p class="gq-start-q">اچھی چیزیں پکڑو، خراب چیزوں سے بچو!</p>' +
+      '<div class="gq-start-lists">' +
+      '<div class="gq-start-col good"><div class="gq-start-h">✅ پکڑو</div>🛡️ ڈھال 🔒 تالا 🔑 پاس ورڈ<br>✅ ای میل 🖥️ اینٹی وائرس</div>' +
+      '<div class="gq-start-col bad"><div class="gq-start-h">❌ بچو</div>🦠 وائرس 🎣 فشنگ<br>📎 فائل 🎭 جعلی لاگ اِن</div>' +
+      '</div>' +
+      '<p class="gq-start-how">👋 سر یا ہاتھ ہلاؤ • انگیلی سے کھینچو • کی بورڈ ← →</p>' +
+      '<button type="button" class="gq-btn gq-start-btn" id="gqStartBtn">▶ چلو شروع کریں!</button>' +
+      '</div>' +
       '</div>' +
       '<div class="gq-note" id="gqCamNote">📷 کیمرہ نہیں ملا — انگیلی یا کی بورڈ سے کھیلو۔<br><button type="button" class="gq-btn ghost sm" id="gqCamRetry" style="display:none">📷 کیمرہ دوبارہ آزمائیں</button></div>' +
       '<p style="text-align:center;color:#aab;font-size:.9rem;margin:10px 0 0">کیمرہ صرف پس منظر میں حرکت دیکھنے کے لیے ہے — کچھ ریکارڈ نہیں ہوتا، کچھ باہر نہیں جاتا۔ بہترین اسکور: ' + best.bestScore + '</p>' +
@@ -11981,6 +12033,11 @@ setInterval(() => {
     document.body.classList.add('gq-open');
     ov.querySelector('[data-gq-close]').addEventListener('click', function(){ close(); });
     var retry = $('gqCamRetry'); if (retry) retry.addEventListener('click', function(){ showCamNote(false); startCamera(); });
+    var goBtn = $('gqStartBtn');
+    if (goBtn) goBtn.addEventListener('click', function(){
+      var s = $('gqStart'); if (s) s.style.display = 'none';
+      startCountdown();
+    });
     document.removeEventListener('keydown', onKeyDown, true);
     document.removeEventListener('keyup', onKeyUp, true);
     document.addEventListener('keydown', onKeyDown, true);
@@ -12008,7 +12065,7 @@ setInterval(() => {
   }
   window.openGestureQuest = open;
   window.closeGestureQuest = close;
-  window.GestureQuest = { version: 2, state: function(){ return st; } };
+  window.GestureQuest = { version: 3, state: function(){ return st; } };
 })();
 </script>
 <script data-inlined="stories-v4.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
@@ -15684,27 +15741,76 @@ setInterval(() => {
 })();
 </script><!-- v8.2.6: 📘 book «Master of the Masters» on Home, 13+ + parent PIN (CHBook) -->
 <script data-inlined="pwa-register.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
-// ===== PWA REGISTER (pwa-register.js) — v8, owner approval 2026-11-03 11:52 =====
-// Only when the academy is served over http/https (for example a future GitHub Pages copy or a local test server):
+// ===== PWA REGISTER (pwa-register.js) — v9.0.7, 2026-12-02 =====
+// When the academy is served over http/https (GitHub Pages / local test server):
 //   • adds <link rel="manifest" href="manifest.json"> so the browser can offer "Install / Add to Home screen";
-//   • registers sw.js, which keeps a local offline copy of the academy's own files (no CDN, no other site).
-// From file:// or content:// (double-click on a laptop, phone file manager) and in the single-file
-// CyberHeroes_MOBILE.html it does NOTHING, so those keep working exactly as before. Stores nothing itself.
+//   • registers sw.js, which keeps a local offline copy of the academy's own files (no CDN, no other site);
+//   • AUTO-UPDATE: on every launch it asks the server for a newer sw.js, and as soon as a
+//     new version is installed the page reloads once, so the latest version arrives
+//     automatically the next time the device is online. It never reloads while a game
+//     is open — it waits until the game closes.
+// From file:// or content:// (double-click on a laptop, phone file manager, the APK's
+// WebView) it does NOTHING, so offline files keep working exactly as before.
+// (v9.0.7 fix: the old version skipped registration entirely in the single-file build,
+// so the live site had NO service worker — no install prompt and no automatic updates.)
 (function(){
   "use strict";
   if (window.CHPwa) return;
   var http = location.protocol === 'http:' || location.protocol === 'https:';
-  var single = !!document.querySelector('script[data-inlined]'); // CyberHeroes_MOBILE.html build
-  var state = { http: http, single: single, registered: false, error: null };
+  var hadController = false;
+  try { hadController = !!navigator.serviceWorker.controller; } catch(e){}
+  var state = { http: http, registered: false, error: null, updateReady: false };
   window.CHPwa = state;
-  if (!http || single || !('serviceWorker' in navigator)) return;
+  if (!http || !('serviceWorker' in navigator)) return;
   try {
     if (!document.querySelector('link[rel="manifest"]')) {
       var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; (document.head || document.documentElement).appendChild(l);
     }
   } catch(e){}
+  var reloaded = false;
+  function gameOpen(){
+    try { return !!document.querySelector('.gq-overlay'); } catch(e){ return false; }
+  }
+  function reloadForUpdate(){
+    if (reloaded) return;
+    if (gameOpen()) { // never interrupt a child mid-game — wait until the game closes
+      var iv = setInterval(function(){
+        if (!gameOpen()) { clearInterval(iv); reloadForUpdate(); }
+      }, 5000);
+      return;
+    }
+    reloaded = true;
+    try { location.reload(); } catch(e){}
+  }
+  function watchUpdate(reg){
+    try {
+      // A new service worker was found: when it finishes installing, the new
+      // version is ready — reload so the page loads it (only if an older worker
+      // was already controlling the page, i.e. this is an update, not first install).
+      reg.addEventListener('updatefound', function(){
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            state.updateReady = true;
+            reloadForUpdate();
+          }
+        });
+      });
+      // The new worker took control (skipWaiting + claim in sw.js): reload once.
+      // Only when the page was already controlled before — never on first install.
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if (hadController && navigator.serviceWorker.controller) reloadForUpdate();
+      });
+    } catch(e){}
+  }
   function reg(){
-    navigator.serviceWorker.register('sw.js').then(function(){ state.registered = true; }, function(e){ state.error = String(e && e.message || e); });
+    navigator.serviceWorker.register('sw.js').then(function(r){
+      state.registered = true;
+      watchUpdate(r);
+      // Force a fresh check on EVERY launch (browsers otherwise wait up to 24 h).
+      try { if (r && r.update) r.update(); } catch(e){}
+    }, function(e){ state.error = String(e && e.message || e); });
   }
   if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
 })();
@@ -25240,7 +25346,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
         '<section class="cha-games-sec"><h3>✨ ' + L('چمکو کے کھیل','Chamku\'s games') + ' <span class="cha-ltr cha-dim">(' + G2.length + ')</span></h3><div class="cha-tiles2 cha-games">' + chm + '</div></section>' +
         (CHA.screens.doctor ? '<section class="cha-games-sec"><h3>🛠️ ' + L('کمپیوٹر ڈاکٹر لیب','Computer Doctor Lab') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="doctor">🛠️ ' + L('فرضی کمپیوٹر ٹھیک کرو','Fix a pretend computer') + '</button></div></section>' : '') +
         (window.openTypingGame ? '<section class="cha-games-sec"><h3>⌨️ ' + L('ٹائپنگ کھیل','Typing game') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-typing="1">⌨️ ' + L('ٹائپنگ شروع کریں','Start typing') + '</button></div></section>' : '') +
-        (window.openGestureQuest ? '<section class="cha-games-sec"><h3>👋 ' + L('جیسچر کویسٹ','Gesture Quest') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-gesture="1">👋 ' + L('سر اور ہاتھ سے کھیلو','Play with head and hands') + '</button></div></section>' : '') +
+        (window.openGestureQuest ? '<section class="cha-games-sec"><h3>👋 ' + L('جیسچر کویسٹ','Gesture Quest') + '</h3><div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-gesture="1">' + L('سر اور ہاتھ سے کھیلو','Play with head and hands') + '</button></div></section>' : '') +
         '<p class="cha-note">' + L('یہ کھیل 3 سے 5 سال کے بچوں کے لیے بنے ہیں، بڑوں کی نگرانی میں۔ سب کچھ آف لائن؛ کوئی ڈیٹا باہر نہیں جاتا۔','Made for ages 3–5, played with an adult nearby. Fully offline; no data leaves the device.') + '</p>';
       return panel('🎮', 'کھیل گھر', 'Games House', body);
     },
