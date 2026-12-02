@@ -12172,9 +12172,33 @@ setInterval(() => {
         { from: 1, to: 0, icon: '📄', text: 'روٹر نے صفحہ کمپیوٹر کو دیا — صفحہ کھل گیا! 🎉',
           head: [['قسم', '200 OK'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['پورٹ', '80 → 49152'], ['صفحہ', '1,240 بائٹ'], ['لمبائی', '1,240 بائٹ']] }
       ]
+    },
+    // v9.5.0 Step 5: Packet Journey — hop-by-hop, TTL at each hop (Stage 2 depth).
+    journey: {
+      icon: '🗺️', title: 'پیکٹ کا سفر', sub: 'ایک ایک سٹاپ پر — TTL دیکھو', steps: 6,
+      nodes: [
+        { i: '💻', n: 'میرا کمپیوٹر', ip: '192.168.1.5' },
+        { i: '🔀', n: 'سوئچ', ip: '192.168.1.2' },
+        { i: '📡', n: 'روٹر', ip: '192.168.1.1' },
+        { i: '🖥️', n: 'ویب سرور', ip: '93.184.216.34' }
+      ],
+      list: [
+        { from: 0, to: 1, icon: '📦', text: 'کمپیوٹر نے پیکٹ سوئچ کو دیا — منزل: ویب سرور',
+          head: [['قسم', 'پیکٹ'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['TTL', '64'], ['لمبائی', '220 بائٹ']] },
+        { from: 1, to: 2, icon: '📦', text: 'سوئچ نے پیکٹ روٹر کو دیا — سوئچ TTL نہیں بدلتا',
+          head: [['قسم', 'پیکٹ'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['TTL', '64'], ['لمبائی', '220 بائٹ']] },
+        { from: 2, to: 3, icon: '📦', text: 'روٹر نے پیکٹ انٹرنیٹ پر بھیجا — TTL 63 ہو گیا!',
+          head: [['قسم', 'پیکٹ'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['TTL', '63'], ['لمبائی', '220 بائٹ']] },
+        { from: 3, to: 2, icon: '✅', text: 'سرور نے جواب بھیجا — نیا پیکٹ، تازہ TTL 64',
+          head: [['قسم', 'جواب'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['TTL', '64'], ['لمبائی', '180 بائٹ']] },
+        { from: 2, to: 1, icon: '✅', text: 'روٹر نے جواب سوئچ کو دیا — TTL پھر 1 کم: 63',
+          head: [['قسم', 'جواب'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['TTL', '63'], ['لمبائی', '180 بائٹ']] },
+        { from: 1, to: 0, icon: '🎉', text: 'جواب کمپیوٹر تک پہنچا! پیکٹ کا سفر مکمل',
+          head: [['قسم', 'جواب'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['TTL', '63'], ['لمبائی', '180 بائٹ']] }
+      ]
     }
   };
-  var LESSON_ORDER = ['tcp', 'dns', 'dhcp', 'http'];
+  var LESSON_ORDER = ['tcp', 'dns', 'dhcp', 'http', 'journey'];
 
   var st = null;          // lab state, null when closed
   var rafId = 0, lastTs = 0;
@@ -12478,10 +12502,12 @@ setInterval(() => {
     }
   };
 })();
-</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.4.0 Step 4, 2026-12-02).
-   Step 4 of the roadmap restructure — the FINAL step: Stages 14–16 playable
-   (new simulated labs in roadmap-stages14-16.js: Report, Capstone, Career).
-   All 16 stages are now playable — no stage remains "coming soon".
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.5.0 Step 5, 2026-12-02).
+   Step 5 of the roadmap restructure — depth round: Stages 2–5 gain extra chain
+   items (new simulated labs in roadmap-stages2-5-depth.js: Routing, Firewall,
+   Hex, Troubleshooting, Kali tour, Scripting puzzles, Automation, CIA, Crypto,
+   CVE; plus a Packet Journey lesson inside packet-explorer.js). Stages 6–16
+   untouched. All 16 stages are playable — no stage remains "coming soon".
    - Map screen: #/roadmap (16 stage cards in order, progress per stage).
    - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
    - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
@@ -12496,7 +12522,7 @@ setInterval(() => {
   "use strict";
   var CHA = window.CHA = window.CHA || {};
   if (CHA.roadmap) return;
-  var VERSION = 4;
+  var VERSION = 5;
   var KEY = 'ch_roadmap_v1';
 
   function S(){ return CHA.shell; }
@@ -12523,37 +12549,52 @@ setInterval(() => {
         { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
     { n:2, ic:'🌐', ur:'نیٹ ورکنگ کی بنیادیں', en:'Networking Fundamentals', age:'all',
       desc:['کمپیوٹر آپس میں کیسے بات کرتے ہیں؟ IP، DNS، TCP۔','How do computers talk to each other? IP, DNS, TCP.'],
-      learn:['ہر کمپیوٹر کا پتہ (IP) ہوتا ہے','DNS انٹرنیٹ کی فون بک ہے','TCP ہینڈ شیک: پہلے ہیلو، پھر بات'],
+      learn:['ہر کمپیوٹر کا پتہ (IP) ہوتا ہے','DNS انٹرنیٹ کی فون بک ہے','TCP ہینڈ شیک: پہلے ہیلو، پھر بات','روٹر راستہ بتاتا ہے، فائر وال دروازہ دیکھتا ہے'],
       items:[
         { ic:'📖', ur:'سبق: IP اور نیٹ ورک', note:'اکیڈمی — نیٹ ورک ٹاور', kind:'building', b:'network', tracks:['noori','mano'] },
         { ic:'📦', ur:'لیب: پیکٹ ایکسپلورر', note:'پیکٹ کیسے سفر کرتا ہے — دیکھیں اور چلائیں', kind:'fn', fn:'packet' },
         { ic:'🤝', ur:'سبق: TCP ہینڈ شیک', note:'SYN، SYN-ACK، ACK — تین قدم', kind:'go', go:'netlab/6' },
         { ic:'🔐', ur:'سبق: TLS اور سرٹیفکیٹ', note:'تالا (🔒) کیسے پہچانیں؟', kind:'go', go:'netlab/8' },
-        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' },
+        // v9.5.0 Step 5 depth items (appended — existing items untouched):
+        { ic:'🧭', ur:'لیب: روٹنگ — پیکٹ کا راستہ', note:'روٹر/سوئچ سے منزل تک پہنچاؤ (فرضی)', kind:'fn', fn:'route' },
+        { ic:'🧱', ur:'لیب: فائر وال — دروازہ کون کھولے؟', note:'اندر آنے دو یا روک دو (فرضی)', kind:'fn', fn:'firewall' },
+        { ic:'🔢', ur:'لیب: ہیکس پیکٹ — چھپا لفظ', note:'ہیکس نمبر پڑھو، لفظ ڈھونڈو (فرضی)', kind:'fn', fn:'hex' },
+        { ic:'🔧', ur:'لیب: نیٹ ورک ٹھیک کرو', note:'خرابی ڈھونڈو — قدم بہ قدم (فرضی)', kind:'fn', fn:'troubleshoot' },
+        { ic:'🗺️', ur:'سبق: پیکٹ کا سفر — ایک ایک سٹاپ', note:'ہر سٹاپ پر ہیڈر اور TTL دیکھو (فرضی)', kind:'fn', fn:'packet-journey' } ] },
     { n:3, ic:'🐧', ur:'لینکس اور ونڈوز', en:'Linux & Windows Mastery', age:'mixed',
       desc:['کمپیوٹر کے اندر کا نظام — کمانڈ، فائلیں، اجازتیں۔','The system inside the computer — commands, files, permissions.'],
-      learn:['ٹرمینل میں کمانڈ لکھنا','فائلیں اور فولڈر','Linux اور Windows کی بنیادیں'],
+      learn:['ٹرمینل میں کمانڈ لکھنا','فائلیں اور فولڈر','Linux اور Windows کی بنیادیں','کالی لینکس — سیکیورٹی ماہرین کا ٹول باکس (صرف تصور)'],
       items:[
         { ic:'📖', ur:'سبق: آپریٹنگ سسٹم اور فائلیں', note:'اکیڈمی — فاؤنڈیشن ہال', kind:'building', b:'foundations', bHarmi:'little' },
         { ic:'🖥️', ur:'لیب: ٹرمینل', note:'کمانڈ لکھیں اور نتیجہ دیکھیں', kind:'go', go:'lab' },
         { ic:'🐧', ur:'لیب: لینکس کی بنیادیں', note:'Associate Track — لینکس (13+ گیٹ)', kind:'go', go:'associate', teen:true },
-        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' },
+        // v9.5.0 Step 5 depth item (appended — existing items untouched):
+        { ic:'🐉', ur:'لیب: کالی کا دورہ — فرضی ڈیسک ٹاپ', note:'اوزار دیکھو، فرضی ٹرمینل آزماؤ', kind:'fn', fn:'kali' } ] },
     { n:4, ic:'🧑‍💻', ur:'پروگرامنگ اور اسکرپٹنگ', en:'Programming & Scripting', age:'mixed',
       desc:['کمپیوٹر کو ہدایات دینا — قدم بہ قدم سوچنا۔','Giving the computer instructions — thinking step by step.'],
-      learn:['الگورتھم: کام کو چھوٹے قدموں میں توڑنا','کوڈ میں غلطی (بگ) پکڑنا','Python اور JavaScript کی بنیادیں'],
+      learn:['الگورتھم: کام کو چھوٹے قدموں میں توڑنا','کوڈ میں غلطی (بگ) پکڑنا','Python اور JavaScript کی بنیادیں','اسکرپٹ: کام کی فہرست جو کمپیوٹر خود چلاتا ہے'],
       items:[
         { ic:'📖', ur:'سبق: الگورتھم', note:'اکیڈمی — کوڈ ورکشاپ', kind:'building', b:'code', bHarmi:'little' },
         { ic:'🐞', ur:'مشن: بگ پکڑو!', note:'کوڈ ورکشاپ — صحیح قدم یا بگ؟', kind:'building', b:'code', bHarmi:'little' },
         { ic:'🧑‍💻', ur:'لیب: کوڈ ایڈیٹر', note:'ماسٹر اکیڈمی — کوڈ لکھیں اور چلائیں (13+ گیٹ)', kind:'go', go:'master/1', teen:true },
-        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' },
+        // v9.5.0 Step 5 depth items (appended — existing items untouched):
+        { ic:'🧩', ur:'لیب: اسکرپٹنگ پہیلیاں', note:'Bash، PowerShell، SQL، Regex (فرضی)', kind:'fn', fn:'script' },
+        { ic:'🤖', ur:'لیب: آٹومیشن — بورنگ کام خودکار کرو', note:'قدم ترتیب دو، کمپیوٹر چلائے (فرضی)', kind:'fn', fn:'automation' } ] },
     { n:5, ic:'🛡️', ur:'سائبر سیکیورٹی کی بنیادیں', en:'Cybersecurity Fundamentals', age:'all',
       desc:['محفوظ رہنا سیکھیں — مضبوط پاس ورڈ، فشنگ پہچاننا۔','Learn to stay safe — strong passwords, spotting phishing.'],
-      learn:['CIA: رازداری، درستگی، دستیابی','مضبوط پاس ورڈ کیسے بنائیں','فشنگ لنک کیسے پہچانیں — اور بڑوں کو بتائیں'],
+      learn:['CIA: رازداری، درستگی، دستیابی','مضبوط پاس ورڈ کیسے بنائیں','فشنگ لنک کیسے پہچانیں — اور بڑوں کو بتائیں','CVE: مشہور کمزوریوں کی فہرست اور ان کا درجہ'],
       items:[
         { ic:'📖', ur:'سبق: آن لائن حفاظت', note:'اکیڈمی — فاؤنڈیشن ہال (فشنگ پہچاننا)', kind:'building', b:'foundations', bHarmi:'little' },
         { ic:'💬', ur:'مشن: محفوظ رابطہ', note:'اکیڈمی — سائبر قلعہ', kind:'building', b:'cyber', bHarmi:'little' },
         { ic:'🛡️', ur:'لیب: سائبر سیکیورٹی لیب', note:'ماسٹر اکیڈمی — حملہ اور دفاع (13+ گیٹ)', kind:'go', go:'master/3', teen:true },
-        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' },
+        // v9.5.0 Step 5 depth items (appended — existing items untouched):
+        { ic:'🔺', ur:'لیب: CIA — چھانٹو', note:'رازداری، درستگی، دستیابی (فرضی)', kind:'fn', fn:'cia' },
+        { ic:'🔐', ur:'لیب: خفیہ کاری — تالا اور ہیش', note:'سائفر کھولو، ہیش دیکھو (فرضی)', kind:'fn', fn:'crypto' },
+        { ic:'📋', ur:'لیب: CVE — کمزوری پڑھو، درجہ دو', note:'فرضی CVE، CVSS اور پیچ (فرضی)', kind:'fn', fn:'cve' } ] },
     { n:6, ic:'🔍', ur:'معلومات جمع کرنا', en:'Reconnaissance & Information Gathering', age:'mixed',
       desc:['سیکھیں کہ معلومات کیسے ملتی ہیں — صرف اجازت سے۔','Learn how information is found — only with permission.'],
       learn:['عوامی معلومات کیا ہوتی ہیں','OSINT کی بنیادیں','ہر جانچ کے لیے اجازت ضروری — بغیر اجازت جرم ہے'],
@@ -12773,6 +12814,8 @@ setInterval(() => {
           if (window.RoadmapLabs && window.RoadmapLabs.open(it.fn)) return true;
           if (window.RoadmapLabs10 && window.RoadmapLabs10.open(it.fn)) return true;
           if (window.RoadmapLabs14 && window.RoadmapLabs14.open(it.fn)) return true;
+          if (window.RoadmapLabs25 && window.RoadmapLabs25.open(it.fn)) return true; /* v9.5.0 Step 5 */
+          if (it.fn === 'packet-journey' && window.openPacketExplorer) { window.openPacketExplorer('journey'); return true; } /* v9.5.0 Step 5 */
           if (it.fn === 'packet' && window.openPacketExplorer) window.openPacketExplorer();
         }
         return true;
@@ -14494,6 +14537,975 @@ setInterval(() => {
         capstone: { fixed: Object.keys(st.capstone.fixed), risk: shopRisk(), reported: st.capstone.reported, done: shopDone() && st.capstone.reported },
         career: { picked: st.career.picked } };
     }
+  };
+})();
+</script>
+<script data-inlined="roadmap-stages2-5-depth.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== ROADMAP STAGES 2–5 DEPTH LABS v1 (roadmap-stages2-5-depth.js) — v9.5.0 Step 5, 2026-12-02 =====
+// Depth round: fills the content gaps Steps 1–4 explicitly deferred, inside the
+// already-playable Stages 2–5. 100% original code, zero dependencies, zero
+// network, no camera. EVERYTHING is fake and in-app. Defence first, permission
+// first, simulated only. All labs here are CONCEPTS — open to all ages (no 13+
+// gate inside these labs; the roadmap's own teen items stay gated as before).
+// Labs (one shared overlay shell, tabs per lab — same pattern as
+// roadmap-stages6-9.js / 10-13 / 14-16):
+//   Stage 2 (NET-LAB's 5 missing topics):
+//   • Routing Lab — a packet finds its way through fake routers/switches.
+//   • Firewall Lab — decide ALLOW or BLOCK for fake traffic.
+//   • Hex Packet Lab — read a fake packet's hex bytes, find the hidden word.
+//   • Troubleshooting Lab — a fake network is broken; find the fault step by step.
+//   • Packet Journey — NEW lesson inside packet-explorer.js (hop-by-hop, TTL).
+//   Stage 3: Kali Lab — Kali Linux intro, concept level: a fake desktop tour +
+//   fake terminal (help / ls only, canned answers, nothing real runs).
+//   Stage 4: Scripting Puzzles (Bash / PowerShell / SQL / Regex concepts) +
+//   Automation Lab (order the steps, run the fake automation).
+//   Stage 5: CIA Triad Lab (sort scenarios), Crypto Lab (shift cipher + hashing),
+//   CVE Lab (read a fake CVE entry, rate severity, pick the fix).
+// Public API mirrors roadmap-stages6-9.js / 10-13 / 14-16:
+// window.RoadmapLabs25.open(name) / .close() / .state().
+// Open names: route, firewall, hex, troubleshoot, kali, script, automation,
+// cia, crypto, cve.
+(function(){
+  "use strict";
+  if (window.RoadmapLabs25) return;
+
+  var VERSION = 1;
+  var st = null; // { lab, tab, route:{hop}, firewall:{decided:{}}, hex:{revealed:{}}, troubleshoot:{checked:{}, fault}, kali:{viewed:{}, tried}, script:{solved:{}}, automation:{picked:[], ran}, cia:{sorted:{}}, crypto:{cipher, hashSeen:{}}, cve:{rated, fixed} }
+  // persist: lab progress survives closing/reopening (each chain item opens a fresh
+  // overlay). Page reload resets it (fresh module load).
+  var persist = {
+    route: { hop: 0 }, firewall: { decided: {} }, hex: { revealed: {} },
+    troubleshoot: { checked: {}, fault: null },
+    kali: { viewed: {}, tried: false }, script: { solved: {} },
+    automation: { picked: [], ran: false }, cia: { sorted: {} },
+    crypto: { cipher: false, hashSeen: {} }, cve: { rated: false, fixed: false }
+  };
+  function persistFromSt(){
+    persist.route.hop = st.route.hop;
+    persist.firewall.decided = Object.assign({}, st.firewall.decided);
+    persist.hex.revealed = Object.assign({}, st.hex.revealed);
+    persist.troubleshoot.checked = Object.assign({}, st.troubleshoot.checked);
+    persist.troubleshoot.fault = st.troubleshoot.fault;
+    persist.kali.viewed = Object.assign({}, st.kali.viewed);
+    persist.kali.tried = st.kali.tried;
+    persist.script.solved = Object.assign({}, st.script.solved);
+    persist.automation.picked = st.automation.picked.slice();
+    persist.automation.ran = st.automation.ran;
+    persist.cia.sorted = Object.assign({}, st.cia.sorted);
+    persist.crypto.cipher = st.crypto.cipher;
+    persist.crypto.hashSeen = Object.assign({}, st.crypto.hashSeen);
+    persist.cve.rated = st.cve.rated;
+    persist.cve.fixed = st.cve.fixed;
+  }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function recordPractical(id){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', id, { stage: 'lab', passed: true }); } catch(e){} }
+  function confetti(n){ try { if (typeof window.burstConfetti === 'function') window.burstConfetti(n || 40); } catch(e){} }
+
+  // ---- CSS (injected once) ----
+  function ensureCss(){
+    var old = $('r25-css'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var css = document.createElement('style'); css.id = 'r25-css';
+    css.textContent =
+      '.r25-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.r25-box{width:min(920px,100%);margin:0 auto}' +
+      '.r25-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.r25-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.r25-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.r25-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.r25-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.r25-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.r25-btn.sm{padding:8px 14px;font-size:.95rem;min-height:40px}' +
+      '.r25-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.r25-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
+      '.r25-tab{min-height:44px;padding:8px 14px;border-radius:12px 12px 0 0;border:2px solid rgba(255,255,255,.25);border-bottom:0;background:rgba(255,255,255,.06);color:#fff;font:800 1rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer}' +
+      '.r25-tab[aria-selected="true"]{background:#45e0ff;color:#0a0620}' +
+      '.r25-panel{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.18);border-radius:0 14px 14px 14px;padding:14px;line-height:1.9}' +
+      '.r25-panel h3{margin:0 0 8px;color:#ffd84d;font-size:1.2rem}' +
+      '.r25-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r25-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r25-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.r25-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;font:inherit;cursor:pointer;min-height:110px;line-height:1.8}' +
+      '.r25-card:hover,.r25-card:focus{border-color:#ffd84d}' +
+      '.r25-card.done{border-color:#6fffd2}' +
+      '.r25-card .ic{font-size:2rem;line-height:1.2}' +
+      '.r25-card .t{font-weight:800;margin:6px 0}' +
+      '.r25-card .s{font-size:.9rem;opacity:.9}' +
+      '.r25-table{width:100%;border-collapse:collapse;margin-top:10px;line-height:1.8}' +
+      '.r25-table th,.r25-table td{border:1px solid rgba(255,255,255,.2);padding:8px 10px;text-align:right;vertical-align:top}' +
+      '.r25-table th{background:rgba(255,255,255,.12)}' +
+      '.r25-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem}' +
+      '.r25-badge.ok{background:#22c55e;color:#06281a}.r25-badge.lock{background:#475569}.r25-badge.warn{background:#ca8a04}' +
+      '.r25-hex{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate;font-size:1.25rem;letter-spacing:2px;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px;display:inline-block}' +
+      '.r25-term{background:#0b1220;border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;line-height:1.7;margin:10px 0}' +
+      '.r25-term .in{color:#6fffd2}.r25-term .out{color:#cfe6ff}' +
+      '.r25-term input{background:#1e293b;color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 10px;font:inherit;direction:ltr;width:min(220px,60%)}' +
+      '.r25-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.12rem;font-weight:800;line-height:1.8}' +
+      '.r25-quiz{margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}' +
+      '.r25-quiz p{margin:0 0 8px;font-weight:800}' +
+      '.r25-opt{display:block;width:100%;text-align:right;margin:5px 0;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}' +
+      '.r25-opt.right{background:#1b5e20;border-color:#6fffd2}.r25-opt.wrong{background:#5d1b1b;border-color:#ff8a8a}' +
+      '.r25-meter{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0}' +
+      '.r25-meter>i{display:block;height:100%;border-radius:6px;background:#22c55e}' +
+      'body.r25-open #clean-byte-fab,body.r25-open #master-hub-fab,body.r25-open .hint-btn-clean,body.r25-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.r25-head h2{font-size:1.3rem}.r25-grid{grid-template-columns:1fr}}' +
+      '@media (prefers-reduced-motion:reduce){.r25-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Lab definitions ----
+  var LABS = {
+    route: { icon: '🧭', title: 'روٹنگ لیب — پیکٹ کا راستہ', stage: '2', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🗺️', t: 'راستہ ڈھونڈو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    firewall: { icon: '🧱', title: 'فائر وال لیب — دروازہ کون کھولے؟', stage: '2', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🚪', t: 'فیصلہ کرو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    hex: { icon: '🔢', title: 'ہیکس پیکٹ لیب — چھپا لفظ', stage: '2', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🔍', t: 'ڈی کوڈ کرو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    troubleshoot: { icon: '🔧', title: 'نیٹ ورک ٹھیک کرو — خرابی ڈھونڈو', stage: '2', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🩺', t: 'جانچ کرو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    kali: { icon: '🐉', title: 'کالی لیب — سیکیورٹی ٹول باکس کا دورہ', stage: '3', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'tour', ic: '🖥️', t: 'دورہ' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    script: { icon: '⌨️', title: 'اسکرپٹنگ لیب — پہیلیاں', stage: '4', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'puzzles', ic: '🧩', t: 'پہیلیاں' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    automation: { icon: '🤖', title: 'آٹومیشن لیب — بورنگ کام خودکار کرو', stage: '4', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🔁', t: 'ترتیب دو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    cia: { icon: '🔺', title: 'CIA لیب — رازداری، درستگی، دستیابی', stage: '5', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🗂️', t: 'چھانٹو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    crypto: { icon: '🔐', title: 'خفیہ کاری لیب — تالا اور انگلی کا نشان', stage: '5', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🔑', t: 'خفیہ کرو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    cve: { icon: '📋', title: 'CVE لیب — کمزوری پڑھو، درجہ دو', stage: '5', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '📊', t: 'درجہ دو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] }
+  };
+
+  // ---- Stage 2 data (all fake) ----
+  // Routing: 3 hops. At each hop the child reads a tiny routing table and picks
+  // the correct next router. Destination: the fake school server 192.168.10.20.
+  var ROUTE_HOPS = [
+    { from: 'میرا کمپیوٹر (192.168.1.5)', q: 'پیکٹ کو اسکول سرور (192.168.10.20) تک جانا ہے۔ روٹنگ ٹیبل کہتی ہے: 192.168.10.x → روٹر B۔ کون سا روٹر چنو؟',
+      opts: ['روٹر A — 192.168.2.1 (گھر کا نیٹ ورک)', 'روٹر B — 192.168.10.1 (اسکول کا نیٹ ورک)', 'روٹر C — 192.168.99.1 (کھیلوں کا نیٹ ورک)'], right: 1,
+      why: 'صحیح! روٹنگ ٹیبل نے بتایا — اسکول کا نیٹ ورک روٹر B سے جاتا ہے۔' },
+    { from: 'روٹر B (192.168.10.1)', q: 'اب پیکٹ اسکول کے نیٹ ورک میں ہے۔ منزل 192.168.10.20 ہے — سوئچ کہتا ہے: .20 کمپیوٹر لیب میں ہے۔ کہاں بھیجو؟',
+      opts: ['پرنٹر کی طرف', 'کمپیوٹر لیب کے سوئچ کی طرف', 'واپس گھر کی طرف'], right: 1,
+      why: 'صحیح! سوئچ جانتا ہے کہ .20 کمپیوٹر لیب میں ہے۔' },
+    { from: 'کمپیوٹر لیب کا سوئچ', q: 'آخری قدم! سوئچ کے پاس 3 تار ہیں — منزل 192.168.10.20 (اسکول سرور)۔ کون سی تار؟',
+      opts: ['تار 1 — استاد کا کمپیوٹر (.10)', 'تار 2 — اسکول سرور (.20)', 'تار 3 — پرنٹر (.30)'], right: 1,
+      why: 'صحیح! پیکٹ منزل پر پہنچ گیا — اسکول سرور کو مل گیا! 🎉' }
+  ];
+  // Firewall: 6 fake traffic requests. Child decides ALLOW or BLOCK.
+  var FW_ITEMS = [
+    { id: 'w1', ic: '🌐', t: 'دوست کی ویب سائٹ', d: 'تمہارے دوست کی فرضی ویب سائٹ — example.com، پورٹ 443 (محفوظ)۔', ok: 'allow',
+      why: 'صحیح! محفوظ ویب سائٹ (443) اور جانا پہچانا پتہ — اندر آنے دو۔' },
+    { id: 'w2', ic: '🕷️', t: 'اجنبی اسکین', d: 'کوئی اجنبی تمہارے کمپیوٹر کے سارے پورٹ کھٹکھٹا رہا ہے — اسکین کر رہا ہے۔', ok: 'block',
+      why: 'صحیح! پورٹ اسکین کرنے والا اجنبی — دروازہ بند رکھو۔' },
+    { id: 'w3', ic: '🎮', t: 'کھیل کا اپڈیٹ', d: 'تمہارا پسندیدہ کھیل اپڈیٹ مانگ رہا ہے — سرکاری سرور سے، پورٹ 443۔', ok: 'allow',
+      why: 'صحیح! سرکاری سرور سے اپڈیٹ — اندر آنے دو۔' },
+    { id: 'w4', ic: '📎', t: 'مشکوک فائل', d: 'اجنبی ای میل میں فائل بھیجی ہے — «free-game.exe» چلانا چاہتی ہے۔', ok: 'block',
+      why: 'صحیح! اجنبی کی exe فائل — کبھی مت چلاؤ، دروازہ بند۔' },
+    { id: 'w5', ic: '🏫', t: 'اسکول کا سرور', d: 'اسکول کا سرور تمہارے ہوم ورک کی فائل بھیج رہا ہے — استاد نے کہا تھا۔', ok: 'allow',
+      why: 'صحیح! استاد نے بتایا تھا — اسکول کا سرور محفوظ ہے۔' },
+    { id: 'w6', ic: '🔓', t: 'پرانا غیر محفوظ پورٹ', d: 'کوئی پرانے پورٹ 23 (Telnet — بغیر تالے کے) سے اندر آنا چاہتا ہے۔', ok: 'block',
+      why: 'صحیح! پرانا غیر محفوظ پورٹ — تالا ہی نہیں، دروازہ بند رکھو۔' }
+  ];
+  // Hex: the word BILLI — 42 49 4C 4C 49. Each byte has 3 letter options.
+  var HEX_WORD = [
+    { hex: '42', letter: 'B', opts: ['B', 'D', 'F'] },
+    { hex: '49', letter: 'I', opts: ['E', 'I', 'O'] },
+    { hex: '4C', letter: 'L', opts: ['K', 'L', 'M'] },
+    { hex: '4C', letter: 'L', opts: ['K', 'L', 'M'] },
+    { hex: '49', letter: 'I', opts: ['E', 'I', 'O'] }
+  ];
+  // Troubleshooting: 4 checks; only the IP is wrong (192.168.1.999 is impossible).
+  var TROUBLE_CHECKS = [
+    { id: 'cable', ic: '🔌', t: 'تار چیک کرو', ok: true, res: 'تار ٹھیک ہے — دونوں سرے لگے ہوئے ہیں۔ ✅' },
+    { id: 'ip', ic: '🏷️', t: 'IP پتہ چیک کرو', ok: false, res: 'IP غلط ہے! 192.168.1.999 — آخری نمبر 999 نہیں ہو سکتا (0–255 ہوتا ہے)۔ ❌' },
+    { id: 'dns', ic: '📖', t: 'DNS چیک کرو', ok: true, res: 'DNS ٹھیک ہے — example.com کا پتہ مل گیا۔ ✅' },
+    { id: 'router', ic: '📡', t: 'روٹر چیک کرو', ok: true, res: 'روٹر چل رہا ہے — بتیاں جل رہی ہیں۔ ✅' }
+  ];
+  function routeDone(){ return st.route.hop >= ROUTE_HOPS.length; }
+  function fwDecided(){ return Object.keys(st.firewall.decided).length; }
+  function fwCorrect(){ return FW_ITEMS.filter(function(w){ return st.firewall.decided[w.id] === w.ok; }).length; }
+  function fwDone(){ return fwDecided() === FW_ITEMS.length && fwCorrect() === FW_ITEMS.length; }
+  function hexRevealed(){ return Object.keys(st.hex.revealed).length; }
+  function hexDone(){ return hexRevealed() === HEX_WORD.length; }
+  function troubleChecked(){ return Object.keys(st.troubleshoot.checked).length; }
+  function troubleDone(){ return st.troubleshoot.fault === 'ip'; }
+
+  // ---- Stage 3 data: Kali tour (concepts only — a fake desktop, nothing real) ----
+  var KALI_TOOLS = [
+    { id: 'nmap', ic: '📡', t: 'Nmap — نیٹ ورک اسکینر', d: 'بتاتا ہے کہ نیٹ ورک میں کیا کھلا ہے۔ صرف اپنی یا اجازت والی مشین پر — کبھی دوسروں کا نیٹ ورک اسکین مت کرو۔' },
+    { id: 'wireshark', ic: '🦈', t: 'Wireshark — پیکٹ دیکھنے والا', d: 'پیکٹ کے اندر کیا ہے، دکھاتا ہے۔ تم نے پیکٹ ایکسپلورر میں یہی دیکھا تھا — صرف اپنا پیکٹ۔' },
+    { id: 'metasploit', ic: '🧰', t: 'Metasploit — جانچ کا ٹول باکس', d: 'پیشہ ور لوگ اس سے کمزوری کی جانچ کرتے ہیں — صرف اجازت سے، صرف فرضی لیب میں۔ کبھی اصلی نظام پر نہیں۔' },
+    { id: 'terminal', ic: '⌨️', t: 'ٹرمینل — کمانڈ لکھو', d: 'کالی میں زیادہ تر کام ٹرمینل سے ہوتا ہے — کمانڈ لکھو، نتیجہ دیکھو۔ نیچے فرضی ٹرمینل آزماؤ: help یا ls لکھو۔' }
+  ];
+  function kaliViewed(){ return Object.keys(st.kali.viewed).length; }
+  function kaliDone(){ return kaliViewed() === KALI_TOOLS.length && st.kali.tried; }
+
+  // ---- Stage 4 data: scripting puzzles (concepts — complete the line / spot the bug) ----
+  var SCRIPT_PUZZLES = [
+    { id: 'bash', lang: 'Bash', code: 'echo "salam"', q: 'یہ لائن چلانے پر کمپیوٹر کیا دکھائے گا؟',
+      opts: ['salam', 'hello', 'غلطی (error)'], right: 0,
+      why: 'صحیح! echo کا مطلب ہے «کہو» — یہ «salam» لکھ دے گا۔' },
+    { id: 'ps', lang: 'PowerShell', code: 'Get-Date', q: 'یہ کمانڈ کیا کرتی ہے؟',
+      opts: ['آج کی تاریخ اور وقت دکھاتی ہے', 'فائلیں حذف کرتی ہے', 'کچھ نہیں کرتی'], right: 0,
+      why: 'صحیح! Get-Date کا مطلب ہے «تاریخ لو» — آج کی تاریخ اور وقت ملتا ہے۔' },
+    { id: 'sql', lang: 'SQL', code: 'SELECT name FROM billi;', q: 'یہ لائن billi والی فہرست سے کیا لائے گی؟',
+      opts: ['صرف نام (name) والی کالم', 'سارے کمپیوٹر', 'کچھ نہیں'], right: 0,
+      why: 'صحیح! SELECT کا مطلب ہے «چنو» — صرف name والی کالم ملے گی۔' },
+    { id: 'regex', lang: 'Regex', code: 'billi[0-9]+', q: 'کون سا نمونہ (pattern) صرف «billi123» کو پکڑے گا، «billi» کو نہیں؟',
+      opts: ['billi[0-9]+', 'billi', '[a-z]+'], right: 0,
+      why: 'صحیح! [0-9]+ کا مطلب ہے «ایک یا زیادہ نمبر» — billi کے بعد نمبر ہونا ضروری ہے۔' }
+  ];
+  function scriptSolved(){ return Object.keys(st.script.solved).length; }
+  function scriptDone(){ return scriptSolved() === SCRIPT_PUZZLES.length; }
+
+  // ---- Stage 4 data: automation — order 3 steps, then run ----
+  var AUTO_STEPS = [
+    { id: 'a1', t: '1) فائلوں کی فہرست بناؤ', d: 'پہلے دیکھو — کن فائلوں کا نام بدلنا ہے۔' },
+    { id: 'a2', t: '2) نام بدلنے کا اصول لکھو', d: 'اصول: ہر نام کے شروع میں «billi-» لگا دو۔' },
+    { id: 'a3', t: '3) چلاؤ — کمپیوٹر خود کرے گا', d: 'ایک کلک — 5 فائلوں کے نام ایک ساتھ بدل جائیں گے۔' }
+  ];
+  var AUTO_FILES = ['photo1.png', 'photo2.png', 'photo3.png', 'photo4.png', 'photo5.png'];
+  function autoOrdered(){ return st.automation.picked.length === AUTO_STEPS.length && st.automation.picked.every(function(id, i){ return id === AUTO_STEPS[i].id; }); }
+  function autoDone(){ return st.automation.ran; }
+
+  // ---- Stage 5 data: CIA triad — sort 6 fake scenarios ----
+  var CIA_ITEMS = [
+    { id: 'c1', t: 'کسی نے تمہاری ڈائری پڑھ لی', kind: 'C', why: 'رازداری (Confidentiality) — نجی بات کسی اور نے پڑھ لی۔' },
+    { id: 'c2', t: 'کسی نے تمہارے ہوم ورک میں جواب بدل دیا', kind: 'I', why: 'درستگی (Integrity) — کام بدل دیا گیا، اب وہ سچا نہیں رہا۔' },
+    { id: 'c3', t: 'اسکول کی ویب سائٹ کھل ہی نہیں رہی', kind: 'A', why: 'دستیابی (Availability) — چیز موجود ہی نہیں جب چاہیے۔' },
+    { id: 'c4', t: 'تمہارا پاس ورڈ دوست کو بتا دیا', kind: 'C', why: 'رازداری — پاس ورڈ نجی ہوتا ہے، کسی کو مت بتاؤ۔' },
+    { id: 'c5', t: 'کھیل کا اسکور کسی نے غلط کر دیا', kind: 'I', why: 'درستگی — اسکور بدل دیا گیا، اب وہ سچا نہیں۔' },
+    { id: 'c6', t: 'انٹرنیٹ بند ہو گیا — کچھ بھی نہیں کھل رہا', kind: 'A', why: 'دستیابی — انٹرنیٹ موجود ہی نہیں جب چاہیے۔' }
+  ];
+  function ciaSorted(){ return Object.keys(st.cia.sorted).length; }
+  function ciaDone(){ return ciaSorted() === CIA_ITEMS.length; }
+
+  // ---- Stage 5 data: crypto — shift cipher + hashing ----
+  // Shift cipher: ELOOL with shift 3 back = BILLI. Fake hash: deterministic sum-based hex.
+  function fakeHash(s){ var h = 0; for (var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) % 16777215; } var x = h.toString(16); while (x.length < 6) x = '0' + x; return x; }
+  function cryptoDone(){ return st.crypto.cipher && !!st.crypto.hashSeen.same && !!st.crypto.hashSeen.diff; }
+
+  // ---- Stage 5 data: CVE — one fake entry, rate severity, pick the fix ----
+  var CVE_ENTRY = { id: 'CVE-2026-0001', app: 'بلیوں والی فرضی ایپ', cvss: '9.1',
+    d: 'فرضی ایپ «بلیوں والی ایپ» میں خامی ملی: لاگ اِن کے بغیر کوئی بھی ایڈمن صفحہ کھول سکتا ہے۔ پیچ تیار ہے — ورژن 2.1 میں۔',
+    sevOpts: ['نازک', 'زیادہ', 'درمیانی', 'کم'], sevRight: 'نازک',
+    fixOpts: ['پیچ لگاؤ — ورژن 2.1 پر اپڈیٹ کرو', 'ایپ ہٹا دو', 'کچھ مت کرو — خامی چھوٹی ہے'], fixRight: 0 };
+  function cveDone(){ return st.cve.rated && st.cve.fixed; }
+
+  // ---- Rendering: shared shell ----
+  function labDef(){ return LABS[st.lab]; }
+  function tabList(){ return labDef().tabs; }
+  function renderTabs(){
+    var host = $('r25Tabs'); if (!host) return;
+    host.innerHTML = tabList().map(function(t){
+      return '<button type="button" class="r25-tab" data-r25="tab" data-t="' + t.id + '" aria-selected="' + (st.tab === t.id) + '">' + t.ic + ' ' + esc(t.t) + '</button>';
+    }).join('');
+  }
+  function renderBody(){
+    var host = $('r25Body'); if (!host) return;
+    var fn = { route: renderRoute, firewall: renderFirewall, hex: renderHex, troubleshoot: renderTroubleshoot,
+      kali: renderKali, script: renderScript, automation: renderAutomation, cia: renderCia, crypto: renderCrypto, cve: renderCve }[st.lab];
+    host.innerHTML = fn ? fn() : '';
+  }
+  function renderAll(){ renderTabs(); renderBody(); }
+  function switchTab(tabId){
+    if (!tabList().some(function(t){ return t.id === tabId; })) return;
+    st.tab = tabId;
+    renderAll();
+  }
+  function safeBanner(){
+    return '<div class="r25-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ لیب، اس کے کمپیوٹر اور اس کے پیکٹ صرف سیکھنے کے لیے بنائے گئے ہیں۔ اصلی نیٹ ورک یا اصلی کمپیوٹر پر کچھ آزمانا منع ہے۔</div>';
+  }
+
+  // ---- Stage 2: Routing lab ----
+  function renderRoute(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: روٹر اور سوئچ — راستہ بتانے والے</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔀</div><div class="t">سوئچ — گھر کے اندر</div><div class="s">سوئچ ایک ہی گھر/اسکول کے اندر پیکٹ صحیح کمپیوٹر تک پہنچاتا ہے — جیسے ڈاکیا گلی میں خط بانٹتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📡</div><div class="t">روٹر — نیٹ ورکوں کے درمیان</div><div class="s">روٹر ایک نیٹ ورک سے دوسرے نیٹ ورک تک پیکٹ بھیجتا ہے — جیسے ڈاکخانہ شہر سے شہر خط بھیجتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🗺️</div><div class="t">روٹنگ ٹیبل — نقشہ</div><div class="s">ہر روٹر کے پاس ایک نقشہ (روٹنگ ٹیبل) ہوتا ہے: کون سا نیٹ ورک کس طرف ہے۔ پیکٹ اسی نقشے سے راستہ ڈھونڈتا ہے۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> پیکٹ خود راستہ نہیں جانتا — ہر روٹر/سوئچ اسے اگلا قدم بتاتا ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🗺️ راستہ ڈھونڈو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🗺️ مشن: پیکٹ کو اسکول سرور تک پہنچاؤ</h3><p>منزل: <b>اسکول سرور 192.168.10.20</b> — ہر قدم پر روٹنگ ٹیبل پڑھو اور صحیح راستہ چنو۔ ' + st.route.hop + ' / ' + ROUTE_HOPS.length + ' قدم مکمل۔</p>';
+      if (routeDone()){
+        h += '<div class="r25-done">🎉 پیکٹ منزل پر پہنچ گیا! تم نے 3 قدموں میں صحیح راستہ ڈھونڈا۔</div>';
+        return h;
+      }
+      var hop = ROUTE_HOPS[st.route.hop];
+      h += '<div class="r25-note"><b>اب پیکٹ کہاں ہے؟</b> ' + esc(hop.from) + '</div>';
+      h += '<div class="r25-quiz"><p>' + esc(hop.q) + '</p>';
+      h += hop.opts.map(function(o, i){
+        return '<button type="button" class="r25-opt" data-r25="route-pick" data-i="' + i + '">' + esc(o) + '</button>';
+      }).join('');
+      if (st.route.fb) h += '<div style="font-weight:800;margin-top:6px">' + esc(st.route.fb) + '</div>';
+      h += '</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (routeDone()
+        ? '<div class="r25-done">🏆 <b>روٹنگ مکمل!</b><br>پیکٹ: کمپیوٹر → روٹر B → سوئچ → اسکول سرور (192.168.10.20)۔<br>روٹر نقشہ دیکھتا ہے، سوئچ گھر کے اندر پہنچاتا ہے۔</div>'
+        : '<p>ابھی راستہ مکمل نہیں ہوا — «راستہ ڈھونڈو» ٹیب پر ' + st.route.hop + ' / ' + ROUTE_HOPS.length + ' قدم مکمل ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> روٹر = نیٹ ورکوں کے درمیان، سوئچ = ایک نیٹ ورک کے اندر۔</div>';
+  }
+
+  // ---- Stage 2: Firewall lab ----
+  function renderFirewall(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: فائر وال — دروازے کا چوکیدار</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🧱</div><div class="t">فائر وال کیا ہے؟</div><div class="s">فائر وال ایک چوکیدار ہے — ہر آنے جانے والی چیز کو دیکھتا ہے اور اصولوں (rules) کے حساب سے فیصلہ کرتا ہے: اندر آنے دو یا روک دو۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">✅</div><div class="t">اجازت (Allow)</div><div class="s">جانا پہچانا، محفوظ — جیسے اسکول کا سرور یا دوست کی ویب سائٹ۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🚫</div><div class="t">روک دو (Block)</div><div class="s">اجنبی، مشکوک، یا پرانا غیر محفوظ راستہ — دروازہ بند رکھو۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> فائر وال حملہ نہیں کرتا — وہ صرف دروازہ دیکھتا ہے اور غلط چیز کو روکتا ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🚪 فیصلہ کرو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🚪 مشن: فیصلہ کرو — اندر آنے دو یا روک دو؟</h3><p>6 چیزیں دروازے پر ہیں۔ ہر ایک کے لیے صحیح فیصلہ چنو۔ ' + fwCorrect() + ' / ' + FW_ITEMS.length + ' صحیح۔</p>';
+      h += FW_ITEMS.map(function(w){
+        var d = st.firewall.decided[w.id];
+        var x = '<div class="r25-card' + (d === w.ok ? ' done' : '') + '" style="cursor:default"><div class="t">' + w.ic + ' ' + esc(w.t) + (d === w.ok ? ' ✅' : '') + '</div><div class="s">' + esc(w.d) + '</div>';
+        if (d === w.ok){
+          x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">' + esc(w.why) + '</div>';
+        } else {
+          x += '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
+            '<button type="button" class="r25-btn sm green" data-r25="fw-decide" data-id="' + w.id + '" data-v="allow">✅ اندر آنے دو</button>' +
+            '<button type="button" class="r25-btn sm ghost" data-r25="fw-decide" data-id="' + w.id + '" data-v="block">🚫 روک دو</button></div>';
+          if (st.firewall.fb && st.firewall.fbId === w.id) x += '<div style="font-weight:800;margin-top:6px">' + esc(st.firewall.fb) + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (fwDone()) h += '<div class="r25-done">🎉 سارے فیصلے درست! تم ایک اچھے چوکیدار ہو — محفوظ چیز اندر، مشکوک باہر۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (fwDone()
+        ? '<div class="r25-done">🏆 <b>فائر وال مکمل!</b><br>6 / 6 فیصلے درست — تم نے محفوظ ٹریفک اندر آنے دی اور مشکوک کو روکا۔</div>'
+        : '<p>ابھی فیصلے مکمل نہیں ہوئے — «فیصلہ کرو» ٹیب پر ' + fwCorrect() + ' / ' + FW_ITEMS.length + ' صحیح ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> شک ہو تو روک دو — اور بڑوں کو بتاؤ۔</div>';
+  }
+
+  // ---- Stage 2: Hex packet lab ----
+  function renderHex(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: ہیکس — کمپیوٹر کی خفیہ گنتی</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔢</div><div class="t">ہیکس کیا ہے؟</div><div class="s">کمپیوٹر نمبر 16 کی گنتی (ہیکس) میں بھی لکھتا ہے: 0–9 اور A–F۔ ہر حرف کا ایک ہیکس نمبر ہوتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔤</div><div class="t">حرف = نمبر</div><div class="s">جیسے: A = 41، B = 42، I = 49، L = 4C۔ ہیکس پڑھنا سیکھو تو پیکٹ کے اندر کیا ہے، دیکھ سکتے ہو۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔍</div><div class="t">Wireshark بھی یہی کرتا ہے</div><div class="s">پیکٹ دیکھنے والے اوزار (Wireshark) پیکٹ کو ہیکس میں دکھاتے ہیں — صرف اپنا پیکٹ دیکھنا جائز ہے۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> ہیکس کوئی جادو نہیں — بس حروف کو نمبروں میں لکھنے کا طریقہ ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🔍 ڈی کوڈ کرو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🔍 مشن: ہیکس میں چھپا لفظ ڈھونڈو</h3><p>فرضی پیکٹ کے اندر 5 ہیکس نمبر ہیں — ہر نمبر ایک حرف ہے۔ صحیح حرف چنو اور لفظ بناؤ۔ ' + hexRevealed() + ' / ' + HEX_WORD.length + ' حرف ملے۔</p>';
+      h += '<div style="margin:12px 0"><span class="r25-hex">' + HEX_WORD.map(function(b, i){ return st.hex.revealed[i] ? b.letter : b.hex; }).join(' ') + '</span></div>';
+      h += HEX_WORD.map(function(b, i){
+        var got = st.hex.revealed[i];
+        var x = '<div class="r25-quiz"><p>نمبر <span class="r25-hex" style="font-size:1rem;padding:4px 8px">' + b.hex + '</span> = کون سا حرف؟ ' + (got ? '<b style="color:#6fffd2">✅ ' + b.letter + '</b>' : '') + '</p>';
+        if (!got){
+          x += b.opts.map(function(o){
+            return '<button type="button" class="r25-opt" data-r25="hex-pick" data-i="' + i + '" data-v="' + o + '">' + o + '</button>';
+          }).join('');
+          if (st.hex.fb && st.hex.fbI === i) x += '<div style="font-weight:800;margin-top:6px">' + esc(st.hex.fb) + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (hexDone()) h += '<div class="r25-done">🎉 لفظ مل گیا: <b>BILLI</b> — تم نے ہیکس پڑھ لیا!</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (hexDone()
+        ? '<div class="r25-done">🏆 <b>ہیکس مکمل!</b><br>42 49 4C 4C 49 = <b>BILLI</b> — ہیکس نمبر حروف ہوتے ہیں۔</div>'
+        : '<p>ابھی لفظ مکمل نہیں ہوا — «ڈی کوڈ کرو» ٹیب پر ' + hexRevealed() + ' / ' + HEX_WORD.length + ' حرف ملے ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> پیکٹ کے اندر دیکھنا صرف اپنے پیکٹ پر جائز ہے۔</div>';
+  }
+
+  // ---- Stage 2: Troubleshooting lab ----
+  function renderTroubleshoot(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: خرابی ڈھونڈنا — قدم بہ قدم</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔌</div><div class="t">1) تار</div><div class="s">پہلے تار دیکھو — لگی ہوئی ہے؟ ٹوٹی تو نہیں؟</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🏷️</div><div class="t">2) IP پتہ</div><div class="s">پھر IP دیکھو — کیا پتہ صحیح ہے؟ آخری نمبر 0–255 ہوتا ہے، 999 نہیں ہو سکتا۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📖</div><div class="t">3) DNS</div><div class="s">پھر DNS دیکھو — کیا نام کا پتہ مل رہا ہے؟</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📡</div><div class="t">4) روٹر</div><div class="s">آخر میں روٹر دیکھو — کیا وہ چل رہا ہے؟</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>طریقہ:</b> ایک وقت میں ایک چیز چیک کرو — اندازہ مت لگاؤ، جانچ کرو۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🩺 جانچ کرو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🩺 مشن: فرضی نیٹ ورک خراب ہے — خرابی ڈھونڈو</h3><p>بلیوں والی فرضی دکان کا انٹرنیٹ نہیں چل رہا۔ 4 چیزیں چیک کرو (' + troubleChecked() + ' / 4)، پھر خرابی بتاؤ۔</p>';
+      h += TROUBLE_CHECKS.map(function(c){
+        var done = !!st.troubleshoot.checked[c.id];
+        var x = '<div class="r25-card' + (done ? ' done' : '') + '" style="cursor:default"><div class="t">' + c.ic + ' ' + esc(c.t) + (done ? ' ✅' : '') + '</div>';
+        if (done){
+          x += '<div class="s">' + esc(c.res) + '</div>';
+        } else {
+          x += '<button type="button" class="r25-btn sm" data-r25="trouble-check" data-id="' + c.id + '">🔍 چیک کرو</button>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (troubleChecked() === TROUBLE_CHECKS.length && !troubleDone()){
+        h += '<div class="r25-quiz"><p>خرابی کہاں ہے؟</p>' +
+          TROUBLE_CHECKS.map(function(c){
+            return '<button type="button" class="r25-opt" data-r25="trouble-fault" data-id="' + c.id + '">' + esc(c.t) + '</button>';
+          }).join('') +
+          (st.troubleshoot.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.troubleshoot.fb) + '</div>' : '') + '</div>';
+      }
+      if (troubleDone()) h += '<div class="r25-done">🎉 خرابی مل گئی — IP پتہ غلط تھا (192.168.1.999)! صحیح IP لگا دو: 192.168.1.5۔ نیٹ ورک پھر چل پڑا! ✅</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (troubleDone()
+        ? '<div class="r25-done">🏆 <b>خرابی ٹھیک!</b><br>IP پتہ 192.168.1.999 غلط تھا — صحیح پتہ 192.168.1.5 لگا دیا۔</div>'
+        : '<p>ابھی خرابی نہیں ملی — «جانچ کرو» ٹیب پر ' + troubleChecked() + ' / 4 چیزیں چیک ہوئی ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> اندازہ مت لگاؤ — ایک ایک چیز چیک کرو۔</div>';
+  }
+
+  // ---- Stage 3: Kali lab ----
+  function renderKali(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: کالی لینکس کیا ہے؟</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🐉</div><div class="t">کالی = ٹول باکس</div><div class="s">کالی لینکس سیکیورٹی ماہرین کا کمپیوٹر نظام ہے — اس میں نیٹ ورک اور سیکیورٹی چیک کرنے کے بہت سے اوزار پہلے سے لگے ہوتے ہیں۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">⚖️</div><div class="t">صرف اجازت سے</div><div class="s">کالی کے اوزار صرف اپنی یا اجازت والی مشین پر استعمال ہوتے ہیں۔ دوسروں کا نظام چیک کرنا بغیر اجازت — غلط اور غیر قانونی ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🧒</div><div class="t">تمہارے لیے: صرف تصور</div><div class="s">اس لیب میں کالی صرف تصویر اور فرضی ٹرمینل ہے — کچھ اصلی نہیں چلتا، کچھ ڈاؤن لوڈ نہیں ہوتا۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> اوزار اچھے یا برے نہیں ہوتے — ان کا استعمال اچھا یا برا ہوتا ہے۔ سیکیورٹی ماہر حفاظت کے لیے اوزار استعمال کرتا ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="tour">آگے: 🖥️ دورہ کرو</button>';
+    }
+    if (st.tab === 'tour'){
+      var h = safe + '<h3>🖥️ دورہ: فرضی کالی ڈیسک ٹاپ</h3><p>ہر اوزار پر کلک کرو اور پڑھو کہ وہ کس کام آتا ہے۔ ' + kaliViewed() + ' / ' + KALI_TOOLS.length + ' اوزار دیکھے۔' + (st.kali.tried ? ' ٹرمینل آزما لیا ✅' : ' ٹرمینل ابھی آزمانا ہے۔') + '</p>';
+      h += '<div class="r25-grid">' + KALI_TOOLS.map(function(t){
+        var seen = !!st.kali.viewed[t.id];
+        var x = '<div class="r25-card' + (seen ? ' done' : '') + '" data-r25="kali-tool" data-id="' + t.id + '" role="button" tabindex="0"><div class="ic">' + t.ic + '</div><div class="t">' + esc(t.t) + (seen ? ' ✅' : '') + '</div>' + (seen ? '<div class="s">' + esc(t.d) + '</div>' : '<div class="s">کلک کرو — یہ اوزار کس کام آتا ہے؟</div>') + '</div>';
+        return x;
+      }).join('') + '</div>';
+      h += '<div class="r25-term"><div class="out">kali@fake:~$ <span class="in">فرضی ٹرمینل — صرف سیکھنے کے لیے، کچھ اصلی نہیں چلتا</span></div>' +
+        '<div class="out">' + esc(st.kali.termOut || 'کمانڈ لکھو: help یا ls — پھر Enter یا «چلاؤ» دباؤ۔') + '</div>' +
+        '<div style="margin-top:8px"><input id="r25KaliInput" type="text" placeholder="help یا ls لکھو…" value="" aria-label="فرضی ٹرمینل کمانڈ"> ' +
+        '<button type="button" class="r25-btn sm green" data-r25="kali-run">▶ چلاؤ</button></div></div>';
+      if (kaliDone()) h += '<div class="r25-done">🎉 دورہ مکمل! تم نے 4 اوزار دیکھے اور فرضی ٹرمینل چلایا۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (kaliDone()
+        ? '<div class="r25-done">🏆 <b>کالی دورہ مکمل!</b><br>کالی = سیکیورٹی ماہرین کا ٹول باکس۔ اوزار صرف اجازت سے، صرف حفاظت کے لیے۔</div>'
+        : '<p>ابھی دورہ مکمل نہیں ہوا — «دورہ» ٹیب پر ' + kaliViewed() + ' / ' + KALI_TOOLS.length + ' اوزار دیکھے ہیں' + (st.kali.tried ? ' اور ٹرمینل آزما لیا ہے' : '، ٹرمینل ابھی آزمانا ہے') + '۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> اصلی کالی ڈاؤن لوڈ یا استعمال کرنے سے پہلے بڑوں سے پوچھو — اور کبھی دوسروں کے نظام پر نہیں۔</div>';
+  }
+  function kaliTerm(cmd){
+    var c = String(cmd || '').trim().toLowerCase();
+    if (c === 'help') return 'help: فرضی کمانڈ — ls (فائلیں دیکھو) یا help لکھو۔';
+    if (c === 'ls') return 'ls: billa.txt  khel.sh  seekh.md  tasveer.png';
+    if (!c) return 'پہلے کوئی کمانڈ لکھو — help یا ls۔';
+    return c + ': یہ فرضی ٹرمینل ہے — صرف help اور ls چلتے ہیں۔';
+  }
+
+  // ---- Stage 4: Scripting puzzles ----
+  function renderScript(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: اسکرپٹ کیا ہے؟</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📜</div><div class="t">اسکرپٹ = ہدایات کی فہرست</div><div class="s">اسکرپٹ ایک فہرست ہوتی ہے: «پہلے یہ کرو، پھر وہ کرو»۔ کمپیوٹر فہرست کو ایک ایک کر کے چلاتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">⌨️</div><div class="t">Bash / PowerShell</div><div class="s">یہ کمپیوٹر کو کمانڈ دینے کی زبانیں ہیں — Bash لینکس میں، PowerShell ونڈوز میں۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🗄️</div><div class="t">SQL / Regex</div><div class="s">SQL ڈیٹا (فہرستوں) سے سوال پوچھتا ہے۔ Regex نمونے (pattern) سے لفظ ڈھونڈتا ہے۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> اسکرپٹ لکھنا سیکھنا — کمپیوٹر کو اپنے لیے کام کرانا سیکھنا ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="puzzles">آگے: 🧩 پہیلیاں کھیلو</button>';
+    }
+    if (st.tab === 'puzzles'){
+      var h = safe + '<h3>🧩 مشن: 4 پہیلیاں — ہر زبان کی ایک</h3><p>' + scriptSolved() + ' / ' + SCRIPT_PUZZLES.length + ' پہیلیاں حل ہوئیں۔ غلط جواب پر اشارہ ملے گا — دوبارہ کوشش کرو۔</p>';
+      h += SCRIPT_PUZZLES.map(function(p){
+        var solved = !!st.script.solved[p.id];
+        var x = '<div class="r25-quiz"><p>' + esc(p.lang) + ': <span class="r25-hex" style="font-size:1rem;padding:4px 8px">' + esc(p.code) + '</span><br>' + esc(p.q) + ' ' + (solved ? '<b style="color:#6fffd2">✅ حل ہو گئی</b>' : '') + '</p>';
+        if (solved){
+          x += '<div style="font-weight:800;color:#6fffd2">' + esc(p.why) + '</div>';
+        } else {
+          x += p.opts.map(function(o, i){
+            return '<button type="button" class="r25-opt" data-r25="script-pick" data-id="' + p.id + '" data-i="' + i + '">' + esc(o) + '</button>';
+          }).join('');
+          if (st.script.fb && st.script.fbId === p.id) x += '<div style="font-weight:800;margin-top:6px">' + esc(st.script.fb) + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (scriptDone()) h += '<div class="r25-done">🎉 چاروں پہیلیاں حل! تم نے Bash، PowerShell، SQL اور Regex کا تصور سیکھ لیا۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (scriptDone()
+        ? '<div class="r25-done">🏆 <b>اسکرپٹنگ مکمل!</b><br>Bash: echo — PowerShell: Get-Date — SQL: SELECT — Regex: pattern۔</div>'
+        : '<p>ابھی پہیلیاں مکمل نہیں ہوئیں — «پہیلیاں» ٹیب پر ' + scriptSolved() + ' / ' + SCRIPT_PUZZLES.length + ' حل ہوئی ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> اسکرپٹ صرف اپنے کمپیوٹر اور اپنی فائلوں پر چلاؤ — کبھی اجنبی اسکرپٹ مت چلاؤ۔</div>';
+  }
+
+  // ---- Stage 4: Automation lab ----
+  function renderAutomation(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: آٹومیشن — بورنگ کام کمپیوٹر کرے</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔁</div><div class="t">آٹومیشن کیا ہے؟</div><div class="s">ایک کام بار بار کرنا ہو تو اصول ایک بار لکھو — پھر کمپیوٹر خود ہزار بار کر دے گا۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📋</div><div class="t">مثال: 100 فائلوں کا نام</div><div class="s">ہاتھ سے 100 نام بدلنا — گھنٹوں کا کام۔ اصول لکھو — ایک سیکنڈ میں سب بدل جائیں۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🧑‍💻</div><div class="t">سیکیورٹی میں بھی</div><div class="s">ماہرین آٹومیشن سے بار بار چیک چلاتے ہیں — جیسے ہر روز پاس ورڈ کی جانچ۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> آٹومیشن وقت بچاتی ہے — لیکن اصول لکھنے سے پہلے سوچو کہ اصول صحیح ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🔁 ترتیب دو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🔁 مشن: 5 فائلوں کا نام بدلنا ہے</h3><p>فائلیں: <span class="r25-hex" style="font-size:.95rem;padding:4px 8px">' + AUTO_FILES.join(' · ') + '</span><br>اصول: ہر نام کے شروع میں «billi-» لگا دو۔ 3 قدم صحیح ترتیب میں چنو، پھر چلاؤ۔</p>';
+      h += '<div class="r25-grid">' + AUTO_STEPS.map(function(s, i){
+        var picked = st.automation.picked.indexOf(s.id);
+        var x = '<div class="r25-card' + (picked >= 0 ? ' done' : '') + '" data-r25="auto-pick" data-id="' + s.id + '" role="button" tabindex="0"><div class="t">' + esc(s.t) + (picked >= 0 ? ' ✅ (' + (picked + 1) + ')' : '') + '</div><div class="s">' + esc(s.d) + '</div></div>';
+        return x;
+      }).join('') + '</div>';
+      if (st.automation.fb) h += '<div style="font-weight:800;margin:8px 0">' + esc(st.automation.fb) + '</div>';
+      if (autoOrdered() && !st.automation.ran){
+        h += '<button type="button" class="r25-btn green" data-r25="auto-run">▶ چلاؤ — کمپیوٹر خود کرے گا</button>';
+      }
+      if (st.automation.ran){
+        h += '<div class="r25-note">✅ <b>ہو گیا!</b> 5 فائلوں کے نام ایک ساتھ بدل گئے:<br><span class="r25-hex" style="font-size:.95rem;padding:4px 8px">billi-photo1.png · billi-photo2.png · billi-photo3.png · billi-photo4.png · billi-photo5.png</span></div>';
+        h += '<div class="r25-done">🎉 آٹومیشن مکمل — ہاتھ سے 5 نام بدلنے کی بجائے ایک اصول سے سب بدل گئے!</div>';
+      }
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (autoDone()
+        ? '<div class="r25-done">🏆 <b>آٹومیشن مکمل!</b><br>قدم: فہرست → اصول → چلاؤ۔ 5 فائلوں کے نام ایک ساتھ بدل گئے۔</div>'
+        : '<p>ابھی آٹومیشن مکمل نہیں ہوئی — «ترتیب دو» ٹیب پر ' + st.automation.picked.length + ' / 3 قدم چنے ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> پہلے اصول سوچو، پھر چلاؤ — غلط اصول غلطی بھی تیز کر دیتا ہے۔</div>';
+  }
+
+  // ---- Stage 5: CIA triad lab ----
+  function renderCia(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: CIA — سیکیورٹی کے تین اصول</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🤫</div><div class="t">C — رازداری (Confidentiality)</div><div class="s">نجی چیز صرف وہی دیکھے جسے اجازت ہے — جیسے ڈائری، پاس ورڈ، ذاتی تصویر۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">✅</div><div class="t">I — درستگی (Integrity)</div><div class="s">چیز وہی رہے جو تھی — کوئی اسے چپکے سے بدل نہ دے۔ جیسے ہوم ورک کے جواب۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🟢</div><div class="t">A — دستیابی (Availability)</div><div class="s">چیز موجود رہے جب چاہیے — جیسے اسکول کی ویب سائٹ کھلے، انٹرنیٹ چلے۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> ہر سیکیورٹی فیصلہ ان تینوں میں سے کسی ایک کی حفاظت کرتا ہے — کبھی تینوں کی۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🗂️ چھانٹو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🗂️ مشن: 6 باتیں چھانٹو — C، I یا A؟</h3><p>' + ciaSorted() + ' / ' + CIA_ITEMS.length + ' چھانٹی گئیں۔ غلط جواب پر اشارہ ملے گا — دوبارہ کوشش کرو۔</p>';
+      h += CIA_ITEMS.map(function(it){
+        var got = st.cia.sorted[it.id];
+        var x = '<div class="r25-quiz"><p>' + esc(it.t) + ' ' + (got ? '<b style="color:#6fffd2">✅ ' + (got === 'C' ? 'رازداری' : got === 'I' ? 'درستگی' : 'دستیابی') + '</b>' : '') + '</p>';
+        if (got){
+          x += '<div style="font-weight:800;color:#6fffd2">' + esc(it.why) + '</div>';
+        } else {
+          x += ['C', 'I', 'A'].map(function(k){
+            var lbl = k === 'C' ? '🤫 رازداری' : k === 'I' ? '✅ درستگی' : '🟢 دستیابی';
+            return '<button type="button" class="r25-opt" data-r25="cia-pick" data-id="' + it.id + '" data-v="' + k + '">' + lbl + '</button>';
+          }).join('');
+          if (st.cia.fb && st.cia.fbId === it.id) x += '<div style="font-weight:800;margin-top:6px">' + esc(st.cia.fb) + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (ciaDone()) h += '<div class="r25-done">🎉 چھانٹ مکمل! رازداری، درستگی اور دستیابی — تینوں اصول تمہیں یاد ہیں۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (ciaDone()
+        ? '<div class="r25-done">🏆 <b>CIA مکمل!</b><br>رازداری = نجی رہے، درستگی = بدلا نہ جائے، دستیابی = موجود رہے۔</div>'
+        : '<p>ابھی چھانٹ مکمل نہیں ہوئی — «چھانٹو» ٹیب پر ' + ciaSorted() + ' / ' + CIA_ITEMS.length + ' چھانٹی گئی ہیں۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> جب بھی کچھ غلط لگے — پوچھو: کیا راز ٹوٹا؟ کیا چیز بدلی؟ کیا چیز غائب ہے؟</div>';
+  }
+
+  // ---- Stage 5: Crypto lab ----
+  function renderCrypto(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: تالا اور انگلی کا نشان</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔐</div><div class="t">خفیہ کاری (Encryption) = تالا</div><div class="s">پیغام کو تالا لگا دو — صرف جس کے پاس چابی ہے، وہی پڑھ سکتا ہے۔ چابی کے بغیر پیغام بے معنی حروف لگتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">👆</div><div class="t">ہیش (Hash) = انگلی کا نشان</div><div class="s">ہیش کسی چیز کا چھوٹا سا نشان ہوتا ہے — جیسے انگلی کا نشان۔ ایک ہی چیز کا نشان ہمیشہ ایک جیسا ہوتا ہے، ذرا سی تبدیلی سے نشان بدل جاتا ہے۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🔑</div><div class="t">پاس ورڈ کیسے محفوظ ہوتے ہیں؟</div><div class="s">اچھی ویب سائٹیں پاس ورڈ خود نہیں رکھتیں — ان کا ہیش رکھتی ہیں۔ چور ہیش چوری کرے تو پاس ورڈ پھر بھی محفوظ رہتا ہے۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> خفیہ کاری واپس کھلتی ہے (چابی سے) — ہیش واپس نہیں کھلتا، وہ صرف جانچ کے لیے ہوتا ہے۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 🔑 خفیہ کرو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>🔑 مشن: خفیہ پیغام پڑھو + ہیش دیکھو</h3>';
+      h += '<div class="r25-quiz"><p><b>حصہ 1 — شفٹ سائفر:</b> ہر حرف 3 آگے بڑھا دیا گیا۔ خفیہ لفظ: <span class="r25-hex" style="font-size:1rem;padding:4px 8px">ELOOL</span><br>3 پیچھے جا کر اصل لفظ کیا بنے گا؟ ' + (st.crypto.cipher ? '<b style="color:#6fffd2">✅ BILLI</b>' : '') + '</p>';
+      if (!st.crypto.cipher){
+        h += ['BILLI', 'SALAM', 'KALI'].map(function(o){
+          return '<button type="button" class="r25-opt" data-r25="crypto-cipher" data-v="' + o + '">' + o + '</button>';
+        }).join('');
+        if (st.crypto.fb) h += '<div style="font-weight:800;margin-top:6px">' + esc(st.crypto.fb) + '</div>';
+      } else {
+        h += '<div style="font-weight:800;color:#6fffd2">صحیح! E → B، L → I، O → L — لفظ ہے BILLI۔</div>';
+      }
+      h += '</div>';
+      h += '<div class="r25-quiz"><p><b>حصہ 2 — ہیش:</b> فرضی پاس ورڈ کا ہیش دیکھو۔ ایک ہی پاس ورڈ کا ہیش ہمیشہ ایک جیسا ہوتا ہے — ذرا سا بدلاؤ، ہیش بدل جاتا ہے۔</p>';
+      h += '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="r25-btn sm" data-r25="crypto-hash" data-v="billi123" data-k="a">ہیش: billi123</button>' +
+        '<button type="button" class="r25-btn sm" data-r25="crypto-hash" data-v="billi123" data-k="b">دوبارہ: billi123</button>' +
+        '<button type="button" class="r25-btn sm" data-r25="crypto-hash" data-v="billi124" data-k="c">ہیش: billi124</button></div>';
+      if (st.crypto.hashOut) h += '<div style="margin-top:8px"><span class="r25-hex" style="font-size:1rem;padding:6px 10px">' + esc(st.crypto.hashOut) + '</span></div>';
+      if (st.crypto.hashSeen.same) h += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ایک ہی پاس ورڈ — ایک ہی ہیش!</div>';
+      if (st.crypto.hashSeen.diff) h += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ایک حرف بدلا — ہیش بالکل بدل گیا!</div>';
+      h += '</div>';
+      if (cryptoDone()) h += '<div class="r25-done">🎉 خفیہ کاری مکمل! سائفر کھل گیا اور ہیش سمجھ آ گیا۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (cryptoDone()
+        ? '<div class="r25-done">🏆 <b>خفیہ کاری مکمل!</b><br>ELOOL = BILLI (شفٹ 3) — اور ایک ہی پاس ورڈ کا ہیش ہمیشہ ایک جیسا۔</div>'
+        : '<p>ابھی مشن مکمل نہیں ہوا — «خفیہ کرو» ٹیب پر حصہ 1 ' + (st.crypto.cipher ? 'مکمل ✅' : 'باقی') + '، حصہ 2: ' + (st.crypto.hashSeen.same ? 'ایک جیسا ہیش ✅' : 'ایک جیسا ہیش دیکھنا باقی') + '، ' + (st.crypto.hashSeen.diff ? 'بدلا ہوا ہیش ✅' : 'بدلا ہوا ہیش دیکھنا باقی') + '۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> اپنا پاس ورڈ کسی کو مت بتاؤ — اور ہر جگہ الگ پاس ورڈ رکھو۔</div>';
+  }
+
+  // ---- Stage 5: CVE lab ----
+  function renderCve(){
+    var safe = safeBanner();
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: CVE — کمزوریوں کی عوامی فہرست</h3>' +
+        '<div class="r25-grid">' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📋</div><div class="t">CVE کیا ہے؟</div><div class="s">جب کسی پروگرام میں کمزوری ملتی ہے تو اسے ایک نمبر ملتا ہے — CVE نمبر — تاکہ سب اسی نام سے اس کی بات کریں۔ جیسے کتاب کا نمبر۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">📊</div><div class="t">CVSS — خطرے کا درجہ</div><div class="s">ہر کمزوری کو 0–10 کا درجہ ملتا ہے: 9–10 نازک، 7–8.9 زیادہ، 4–6.9 درمیانی، 0–3.9 کم۔</div></div>' +
+        '<div class="r25-card" style="cursor:default"><div class="ic">🩹</div><div class="t">پیچ — علاج</div><div class="s">کمزوری کا علاج «پیچ» (اپڈیٹ) ہوتا ہے۔ نازک کمزوری ملے تو اپڈیٹ فوراً لگاؤ۔</div></div>' +
+        '</div>' +
+        '<div class="r25-note">💡 <b>یاد رکھو:</b> CVE پڑھنا سیکھو — یہ بتاتا ہے کہ کمزوری کتنی خطرناک ہے اور اسے کیسے ٹھیک کریں۔</div>' +
+        '<button type="button" class="r25-btn green" data-r25="tab" data-t="mission">آگے: 📊 درجہ دو</button>';
+    }
+    if (st.tab === 'mission'){
+      var h = safe + '<h3>📊 مشن: فرضی CVE پڑھو اور درجہ دو</h3>';
+      h += '<table class="r25-table"><tr><th>CVE نمبر</th><td style="direction:ltr;text-align:left">' + esc(CVE_ENTRY.id) + '</td></tr>' +
+        '<tr><th>ایپ</th><td>' + esc(CVE_ENTRY.app) + '</td></tr>' +
+        '<tr><th>کمزوری</th><td>' + esc(CVE_ENTRY.d) + '</td></tr>' +
+        '<tr><th>CVSS درجہ</th><td style="direction:ltr;text-align:left">' + esc(CVE_ENTRY.cvss) + ' / 10</td></tr></table>';
+      h += '<div class="r25-quiz"><p>سوال 1: CVSS 9.1 کا مطلب کیا ہے — کمزوری کتنی خطرناک ہے؟ ' + (st.cve.rated ? '<b style="color:#6fffd2">✅ نازک</b>' : '') + '</p>';
+      if (!st.cve.rated){
+        h += CVE_ENTRY.sevOpts.map(function(o){
+          return '<button type="button" class="r25-opt" data-r25="cve-sev" data-v="' + o + '">' + o + '</button>';
+        }).join('');
+        if (st.cve.fb) h += '<div style="font-weight:800;margin-top:6px">' + esc(st.cve.fb) + '</div>';
+      } else {
+        h += '<div style="font-weight:800;color:#6fffd2">صحیح! 9–10 کا مطلب نازک — یہ کمزوری بہت خطرناک ہے۔</div>';
+      }
+      h += '</div>';
+      if (st.cve.rated){
+        h += '<div class="r25-quiz"><p>سوال 2: اس کمزوری کا صحیح علاج کیا ہے؟ ' + (st.cve.fixed ? '<b style="color:#6fffd2">✅ پیچ لگاؤ</b>' : '') + '</p>';
+        if (!st.cve.fixed){
+          h += CVE_ENTRY.fixOpts.map(function(o, i){
+            return '<button type="button" class="r25-opt" data-r25="cve-fix" data-i="' + i + '">' + esc(o) + '</button>';
+          }).join('');
+          if (st.cve.fb2) h += '<div style="font-weight:800;margin-top:6px">' + esc(st.cve.fb2) + '</div>';
+        } else {
+          h += '<div style="font-weight:800;color:#6fffd2">صحیح! ورژن 2.1 پر اپڈیٹ کرو — پیچ لگانا ہی علاج ہے۔</div>';
+        }
+        h += '</div>';
+      }
+      if (cveDone()) h += '<div class="r25-done">🎉 CVE مکمل! تم نے کمزوری پڑھی، درجہ دیا اور علاج چنا۔</div>';
+      return h;
+    }
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (cveDone()
+        ? '<div class="r25-done">🏆 <b>CVE مکمل!</b><br>' + esc(CVE_ENTRY.id) + ' — CVSS 9.1 (نازک) — علاج: ورژن 2.1 کا پیچ لگاؤ۔</div>'
+        : '<p>ابھی مشن مکمل نہیں ہوا — «درجہ دو» ٹیب پر سوال 1 ' + (st.cve.rated ? 'مکمل ✅' : 'باقی') + '، سوال 2 ' + (st.cve.fixed ? 'مکمل ✅' : 'باقی') + '۔</p>') +
+      '<div class="r25-note">📌 <b>یاد رکھو:</b> اپڈیٹ مت چھوڑو — نازک کمزوری کا پیچ فوراً لگاؤ۔</div>';
+  }
+
+  // ---- Open / close / events ----
+  function openOverlay(){
+    var old = $('r25Overlay'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var ov = document.createElement('div');
+    ov.id = 'r25Overlay'; ov.className = 'r25-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<div class="r25-box">' +
+      '<div class="r25-head"><h2 id="r25Title"></h2>' +
+      '<button type="button" class="r25-btn ghost" data-r25="close" aria-label="بند کریں">✕ بند کریں</button></div>' +
+      '<div class="r25-tabs" id="r25Tabs"></div>' +
+      '<div class="r25-panel" id="r25Body" style="margin-top:0"></div>' +
+      '<div style="text-align:center;padding:12px 0 8px"><button type="button" class="r25-btn ghost" data-r25="close">⬅ واپس — روڈ میپ</button></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('r25-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('hashchange', onHashChange);
+    setTitle();
+    renderAll();
+    ov.scrollTop = 0;
+  }
+  function setTitle(){
+    var h = $('r25Title'); if (h) h.textContent = labDef().icon + ' ' + labDef().title;
+  }
+  function onHashChange(){ close(); }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape'){ close(); return; }
+    if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-r25') === 'kali-tool'){
+      e.target.click();
+    }
+  }
+  function close(){
+    var ov = $('r25Overlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    document.body.classList.remove('r25-open');
+    document.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('hashchange', onHashChange);
+    if (st) persistFromSt();
+    st = null;
+  }
+  function freshSt(lab){
+    return {
+      lab: lab, tab: 'lesson', route: { hop: persist.route.hop, fb: '' },
+      firewall: { decided: Object.assign({}, persist.firewall.decided), fb: '', fbId: '' },
+      hex: { revealed: Object.assign({}, persist.hex.revealed), fb: '', fbI: -1 },
+      troubleshoot: { checked: Object.assign({}, persist.troubleshoot.checked), fault: persist.troubleshoot.fault, fb: '' },
+      kali: { viewed: Object.assign({}, persist.kali.viewed), tried: persist.kali.tried, termOut: '' },
+      script: { solved: Object.assign({}, persist.script.solved), fb: '', fbId: '' },
+      automation: { picked: persist.automation.picked.slice(), ran: persist.automation.ran, fb: '' },
+      cia: { sorted: Object.assign({}, persist.cia.sorted), fb: '', fbId: '' },
+      crypto: { cipher: persist.crypto.cipher, hashSeen: Object.assign({}, persist.crypto.hashSeen), hashOut: '', fb: '' },
+      cve: { rated: persist.cve.rated, fixed: persist.cve.fixed, fb: '', fb2: '' }
+    };
+  }
+  function open(name){
+    if (!LABS[name]) return false;
+    if (st && st.lab === name){ return true; }
+    if (st) persistFromSt();
+    st = freshSt(name);
+    ensureCss();
+    openOverlay();
+    return true;
+  }
+  function onClick(e){
+    if (!st) return;
+    var el = e.target && e.target.closest ? e.target.closest('[data-r25]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-r25');
+    var doneBefore;
+    switch (act){
+      case 'close':
+        close(); break;
+      case 'tab':
+        switchTab(el.getAttribute('data-t')); break;
+      case 'route-pick': {
+        var hop = ROUTE_HOPS[st.route.hop];
+        var i = parseInt(el.getAttribute('data-i'), 10);
+        if (i === hop.right){
+          st.route.fb = hop.why;
+          st.route.hop++;
+          if (routeDone()){
+            confetti(50); recordPractical('roadmap25-route');
+            st.tab = 'result';
+          }
+        } else {
+          st.route.fb = '❌ غلط راستہ — روٹنگ ٹیبل دوبارہ پڑھو: منزل کس نیٹ ورک میں ہے؟';
+        }
+        renderAll(); break;
+      }
+      case 'fw-decide': {
+        var id = el.getAttribute('data-id');
+        var v = el.getAttribute('data-v');
+        var item = null; FW_ITEMS.forEach(function(w){ if (w.id === id) item = w; });
+        if (!item) break;
+        if (v === item.ok){
+          st.firewall.decided[id] = v; st.firewall.fb = ''; st.firewall.fbId = '';
+          if (fwDone()){ confetti(50); recordPractical('roadmap25-firewall'); st.tab = 'result'; }
+        } else {
+          st.firewall.fb = '❌ سوچو — یہ چیز محفوظ ہے یا مشکوک؟';
+          st.firewall.fbId = id;
+        }
+        renderAll(); break;
+      }
+      case 'hex-pick': {
+        var hi = parseInt(el.getAttribute('data-i'), 10);
+        var lv = el.getAttribute('data-v');
+        var b = HEX_WORD[hi];
+        if (lv === b.letter){
+          st.hex.revealed[hi] = true; st.hex.fb = ''; st.hex.fbI = -1;
+          if (hexDone()){ confetti(50); recordPractical('roadmap25-hex'); st.tab = 'result'; }
+        } else {
+          st.hex.fb = '❌ یہ حرف نہیں — اشارہ: ' + b.hex + ' کا حرف ' + b.letter.charCodeAt(0) + ' نمبر پر ہے۔';
+          st.hex.fbI = hi;
+        }
+        renderAll(); break;
+      }
+      case 'trouble-check': {
+        st.troubleshoot.checked[el.getAttribute('data-id')] = true;
+        renderAll(); break;
+      }
+      case 'trouble-fault': {
+        if (el.getAttribute('data-id') === 'ip'){
+          st.troubleshoot.fault = 'ip'; st.troubleshoot.fb = '';
+          confetti(50); recordPractical('roadmap25-troubleshoot'); st.tab = 'result';
+        } else {
+          st.troubleshoot.fb = '❌ یہ چیز ٹھیک تھی — چیک کے نتائج دوبارہ دیکھو: کون سا چیک ❌ تھا؟';
+        }
+        renderAll(); break;
+      }
+      case 'kali-tool': {
+        st.kali.viewed[el.getAttribute('data-id')] = true;
+        if (kaliDone()){ confetti(50); recordPractical('roadmap25-kali'); }
+        renderAll(); break;
+      }
+      case 'kali-run': {
+        var inp = $('r25KaliInput');
+        var cmd = inp ? inp.value : '';
+        st.kali.termOut = 'kali@fake:~$ ' + (cmd || '') + '\n' + kaliTerm(cmd);
+        st.kali.tried = true;
+        if (kaliDone()){ confetti(50); recordPractical('roadmap25-kali'); }
+        renderAll(); break;
+      }
+      case 'script-pick': {
+        var pid = el.getAttribute('data-id');
+        var pi = parseInt(el.getAttribute('data-i'), 10);
+        var pz = null; SCRIPT_PUZZLES.forEach(function(p){ if (p.id === pid) pz = p; });
+        if (!pz) break;
+        if (pi === pz.right){
+          st.script.solved[pid] = true; st.script.fb = ''; st.script.fbId = '';
+          if (scriptDone()){ confetti(50); recordPractical('roadmap25-script'); st.tab = 'result'; }
+        } else {
+          st.script.fb = '❌ دوبارہ سوچو — ' + pz.lang + ' میں یہ لائن کیا کہتی ہے؟';
+          st.script.fbId = pid;
+        }
+        renderAll(); break;
+      }
+      case 'auto-pick': {
+        var aid = el.getAttribute('data-id');
+        var expected = AUTO_STEPS[st.automation.picked.length].id;
+        if (aid === expected){
+          st.automation.picked.push(aid); st.automation.fb = '';
+        } else if (st.automation.picked.indexOf(aid) < 0){
+          st.automation.fb = '❌ پہلے والا قدم چھوٹ گیا — ترتیب سوچو: پہلے فہرست، پھر اصول، پھر چلاؤ۔';
+        }
+        renderAll(); break;
+      }
+      case 'auto-run': {
+        if (!autoOrdered()) break;
+        st.automation.ran = true;
+        confetti(50); recordPractical('roadmap25-automation'); st.tab = 'result';
+        renderAll(); break;
+      }
+      case 'cia-pick': {
+        var cid = el.getAttribute('data-id');
+        var cv = el.getAttribute('data-v');
+        var cit = null; CIA_ITEMS.forEach(function(c){ if (c.id === cid) cit = c; });
+        if (!cit) break;
+        if (cv === cit.kind){
+          st.cia.sorted[cid] = cv; st.cia.fb = ''; st.cia.fbId = '';
+          if (ciaDone()){ confetti(50); recordPractical('roadmap25-cia'); st.tab = 'result'; }
+        } else {
+          st.cia.fb = '❌ دوبارہ سوچو — کیا راز ٹوٹا؟ کیا چیز بدلی؟ یا کیا چیز غائب ہے؟';
+          st.cia.fbId = cid;
+        }
+        renderAll(); break;
+      }
+      case 'crypto-cipher': {
+        if (el.getAttribute('data-v') === 'BILLI'){
+          st.crypto.cipher = true; st.crypto.fb = '';
+          if (cryptoDone()){ confetti(50); recordPractical('roadmap25-crypto'); st.tab = 'result'; }
+        } else {
+          st.crypto.fb = '❌ غلط — ہر حرف 3 پیچھے جاؤ: E → B، L → I، O → L…';
+        }
+        renderAll(); break;
+      }
+      case 'crypto-hash': {
+        var hv = el.getAttribute('data-v');
+        var hk = el.getAttribute('data-k');
+        st.crypto.hashOut = 'hash(' + hv + ') = #' + fakeHash(hv);
+        if (hk === 'b' && st.crypto.hashSeen.a) st.crypto.hashSeen.same = true;
+        if (hk === 'a') st.crypto.hashSeen.a = true;
+        if (hk === 'c') st.crypto.hashSeen.diff = true;
+        if (cryptoDone()){ confetti(50); recordPractical('roadmap25-crypto'); st.tab = 'result'; }
+        renderAll(); break;
+      }
+      case 'cve-sev': {
+        if (el.getAttribute('data-v') === CVE_ENTRY.sevRight){
+          st.cve.rated = true; st.cve.fb = '';
+        } else {
+          st.cve.fb = '❌ سوچو — CVSS 9.1 / 10 کا مطلب کیا ہے؟ (9–10 = نازک)';
+        }
+        renderAll(); break;
+      }
+      case 'cve-fix': {
+        var fi = parseInt(el.getAttribute('data-i'), 10);
+        if (fi === CVE_ENTRY.fixRight){
+          st.cve.fixed = true; st.cve.fb2 = '';
+          confetti(50); recordPractical('roadmap25-cve'); st.tab = 'result';
+        } else {
+          st.cve.fb2 = '❌ کمزوری کا علاج اپڈیٹ (پیچ) ہوتا ہے — ایپ ہٹانا یا کچھ نہ کرنا علاج نہیں۔';
+        }
+        renderAll(); break;
+      }
+    }
+  }
+  function state(){
+    if (st) persistFromSt(); // tests read state() while the lab is still open
+    return {
+      version: VERSION,
+      open: !!st,
+      lab: st ? st.lab : null,
+      tab: st ? st.tab : null,
+      route: { hop: persist.route.hop, done: persist.route.hop >= ROUTE_HOPS.length },
+      firewall: { decided: fwCount(persist.firewall.decided), correct: fwCorrectPersist(), done: fwDonePersist() },
+      hex: { revealed: Object.keys(persist.hex.revealed).length, done: Object.keys(persist.hex.revealed).length === HEX_WORD.length },
+      troubleshoot: { checked: Object.keys(persist.troubleshoot.checked).length, fault: persist.troubleshoot.fault, done: persist.troubleshoot.fault === 'ip' },
+      kali: { viewed: Object.keys(persist.kali.viewed).length, tried: persist.kali.tried, done: Object.keys(persist.kali.viewed).length === KALI_TOOLS.length && persist.kali.tried },
+      script: { solved: Object.keys(persist.script.solved).length, done: Object.keys(persist.script.solved).length === SCRIPT_PUZZLES.length },
+      automation: { picked: persist.automation.picked.length, ran: persist.automation.ran, done: persist.automation.ran },
+      cia: { sorted: Object.keys(persist.cia.sorted).length, done: Object.keys(persist.cia.sorted).length === CIA_ITEMS.length },
+      crypto: { cipher: persist.crypto.cipher, hashSame: !!persist.crypto.hashSeen.same, hashDiff: !!persist.crypto.hashSeen.diff, done: persist.crypto.cipher && !!persist.crypto.hashSeen.same && !!persist.crypto.hashSeen.diff },
+      cve: { rated: persist.cve.rated, fixed: persist.cve.fixed, done: persist.cve.rated && persist.cve.fixed }
+    };
+  }
+  function fwCount(d){ return Object.keys(d).length; }
+  function fwCorrectPersist(){ return FW_ITEMS.filter(function(w){ return persist.firewall.decided[w.id] === w.ok; }).length; }
+  function fwDonePersist(){ return fwCount(persist.firewall.decided) === FW_ITEMS.length && fwCorrectPersist() === FW_ITEMS.length; }
+
+  window.RoadmapLabs25 = {
+    version: VERSION,
+    open: open,
+    close: close,
+    labs: function(){ return Object.keys(LABS); },
+    state: state
   };
 })();
 </script>
