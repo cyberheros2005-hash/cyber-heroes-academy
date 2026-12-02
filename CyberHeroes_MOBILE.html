@@ -13198,7 +13198,7 @@ setInterval(() => {
     '<ul><li><strong>اینڈرائیڈ / لیپ ٹاپ (Chrome):</strong> لنک کھولیں → مینو ⋮ → «Install app» یا «Add to Home screen»۔</li>' +
     '<li><strong>آئی فون / آئی پیڈ (Safari):</strong> لنک کھولیں → شیئر ⬆️ → «Add to Home Screen»۔</li>' +
     '<li>ایک بار کھلنے کے بعد ایپ بغیر انٹرنیٹ بھی چلتی ہے۔ Incognito / Guest موڈ استعمال نہ کریں، ورنہ پیش رفت مٹ جاتی ہے۔</li></ul>' +
-    '<p><button type="button" id="cha-install-btn" class="cha-btn green">📲 ایپ انسٹال کریں</button> <small id="cha-install-note" hidden>اگر بٹن کام نہ کرے تو Chrome مینیو ⋮ → «Install app» چنیں۔</small></p>' +
+    '<p><button type="button" class="cha-btn green cha-install-btn" data-install="1">📲 ایپ انسٹال کریں</button> <small class="cha-install-note" hidden>اگر بٹن کام نہ کرے تو Chrome مینیو ⋮ → «Install app» چنیں۔</small></p>' +
     '<h3>💾 بیک اپ (ضروری)</h3>' +
     '<ul><li>پیش رفت صرف اسی ڈیوائس پر رہتی ہے۔ «والدین / ٹیچر» میں نیچے «💾 ڈیٹا بیک اپ اور بحالی» → «📥 بیک اپ ڈاؤن لوڈ کریں»۔</li>' +
     '<li>فائل (Downloads میں) سنبھال کر رکھیں۔ نئی ڈیوائس پر «📤 بیک اپ بحال کریں» → فائل چنیں → OK۔</li></ul>' +
@@ -13257,15 +13257,15 @@ setInterval(() => {
   function apply(){ try { addCss(); ensureAbout(); ensureSettings(); ensureHome(); removeOld(); } catch(e){} }
 
   window.CHAboutUs = { email: EMAIL, emails: EMAILS.slice(), aboutHtml: ABOUT,  /* v9 #/about reuses this exact text */ disclaimerUr: DISC_UR, disclaimerUr2: DISC_UR2, disclaimerEn: DISC_EN, apply: apply };
-  /* v9.0.3: one-tap install — Chrome fires beforeinstallprompt when the PWA is installable; the About button triggers it. */
+  /* v9.0.3: one-tap install — Chrome fires beforeinstallprompt when the PWA is installable; the install buttons (intro + About) trigger it. */
   (function(){
     var deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
-    window.addEventListener('appinstalled', function(){ deferredPrompt = null; var b = document.getElementById('cha-install-btn'); if (b) b.hidden = true; });
+    window.addEventListener('appinstalled', function(){ deferredPrompt = null; var bs = document.querySelectorAll('.cha-install-btn'); for (var i = 0; i < bs.length; i++) bs[i].hidden = true; });
     document.addEventListener('click', function(e){
-      var b = e.target && e.target.closest ? e.target.closest('#cha-install-btn') : null; if (!b) return;
-      if (deferredPrompt){ var p = deferredPrompt; deferredPrompt = null; p.prompt(); if (p.userChoice) p.userChoice.then(function(){ var bb = document.getElementById('cha-install-btn'); if (bb) bb.hidden = true; }); }
-      else { var n = document.getElementById('cha-install-note'); if (n) n.hidden = false; }
+      var b = e.target && e.target.closest ? e.target.closest('.cha-install-btn') : null; if (!b) return;
+      if (deferredPrompt){ var p = deferredPrompt; deferredPrompt = null; p.prompt(); if (p.userChoice) p.userChoice.then(function(){ var bs = document.querySelectorAll('.cha-install-btn'); for (var i = 0; i < bs.length; i++) bs[i].hidden = true; }); }
+      else { var ns = document.querySelectorAll('.cha-install-note'); for (var j = 0; j < ns.length; j++) ns[j].hidden = false; }
     });
   })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
@@ -24069,6 +24069,8 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       '<div class="cha-intro-cta">' +
         '<div class="cha-ribbon">' + A().star().replace('class="cha-star"', '') + '<span>Learn • Play • Grow<br>Become a Cyber Hero!</span></div>' +
         '<button class="cha-btn gold big" data-go="hero" id="cha-enter">' + A().icon.play + '<span>ENTER ACADEMY</span></button>' +
+        '<button class="cha-btn green cha-install-btn" data-install="1">📲 ایپ انسٹال کریں</button>' +
+        '<small class="cha-install-note" hidden>اگر بٹن کام نہ کرے تو Chrome مینیو ⋮ → «Install app» چنیں۔</small>' +
         '<div class="cha-intro-tools" dir="rtl">' +
           '<button class="cha-btn ghost" data-act="lang" aria-label="زبان بدلیں / Change language">🌐 ' + (lang() === 'roman' ? 'اردو' : 'Roman Urdu') + '</button>' +
           '<button class="cha-btn ghost" data-go="settings" aria-label="رسائی کی ترتیبات / Accessibility">♿ ' + L('رسائی','Accessibility') + '</button>' +

@@ -9,6 +9,7 @@ Bachon ke liye **offline** cybersecurity seekhne ki academy — gaming style mei
 ## Download karein
 
 - **Android / Chromebook — APK (v9.0.1, Latest):** [CyberHeroesAcademy-v9.0.1.apk download karein](https://github.com/cyberheros2005-hash/cyber-heroes-academy/releases/download/v9.0.1/CyberHeroesAcademy-v9.0.1.apk) (87.6 MB — install karke bina internet ke chalti hai)
+- **💻 Laptop — Install karein:** [Live app kholain](https://cyberheros2005-hash.github.io/cyber-heroes-academy/) → pehli screen par **"📲 ایپ انسٹال کریں"** dabayein (ya Chrome menu ⋮ → "Install app") — app laptop par install ho jayegi, bina internet ke chalegi
 - **Web (iPad / laptop):** upar wala live link kholain
 - **Offline file:** [CyberHeroes_MOBILE.html](https://raw.githubusercontent.com/cyberheros2005-hash/cyber-heroes-academy/main/CyberHeroes_MOBILE.html) download karke Chrome mein kholain — internet ke baghair chalti hai
 
