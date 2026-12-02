@@ -15916,10 +15916,18 @@ setInterval(() => {
         return true; } } catch(e){ quizNote = 'soon'; render(); return false; }
     quizNote = 'soon'; render(); return false; }
   function openCapstone(weekN){ var w = WEEKS[weekN - 1]; if (!w || !w.capstone) return false;
-    if (!isTeen()){ capNote = 'teen'; render(); return false; }
+    /* v9.6.1 FIX: gate by the CAPSTONE's own age flag, not a blanket teen gate.
+       junior-defender + network-scout are all-ages (teen:false in
+       journey-capstones.js, which already gates per capstone); the old blanket
+       isTeen() check locked young heroes out of their OWN capstones. */
+    var capTeen = false;
+    try { var caps = window.JourneyCapstones && window.JourneyCapstones.CAPSTONES;
+      for (var i = 0; caps && i < caps.length; i++) if (caps[i].id === w.capstone) capTeen = !!caps[i].teen; } catch(e){}
+    if (capTeen && !isTeen()){ capNote = 'teen'; render(); return false; }
     try { if (window.JourneyCapstones && typeof window.JourneyCapstones.open === 'function'){
         if (window.JourneyCapstones.open(w.capstone) !== false) return true; } } catch(e){}
-    /* Fallback: the real Stage 15 capstone lab (always exists). */
+    /* Fallback: the real Stage 15 capstone lab (13+ only). */
+    if (!isTeen()){ capNote = 'soon'; render(); return false; }
     var r = resolveMission({ kind:'roadmap', stage:15, item:'fn:capstone' });
     if (r.ok && !r.locked && dispatchViaRoadmap(r)) return true;
     capNote = 'soon'; render(); return false; }
@@ -31948,7 +31956,7 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
           return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + im +
             '<span>' + (d.id === 'advanced' && !wingOpen ? '🔒 ' : '') + L(d.ur, d.en) + '</span></button>'; }).join('') + '</div>';
       setTimeout(centreCampus, 30);
-      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-dim" style="font-size:.75rem">v9.6.0</span><span class="cha-spacer" style="flex:1"></span>' +  /* v9.6.0: visible version marker — verifiers must be able to tell which copy is running */
+      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-dim" style="font-size:.75rem">v9.6.1</span><span class="cha-spacer" style="flex:1"></span>' +  /* v9.6.1: visible version marker — verifiers must be able to tell which copy is running */
           '<!-- v9 2026-11-24: 3D/2D toggle removed (owner: no 2D anywhere) --></div>' +
         (list ? listHtml() : scene + quick) +
         '<div class="cha-actions"><button class="cha-btn ghost" data-go="profile">' + A.icon.back + L('ہیرو پروفائل','Hero Profile') + '</button><button class="cha-btn ghost" data-go="about">ℹ️ ' + L('ہمارے بارے میں','About Us') + '</button></div></div></div>';
