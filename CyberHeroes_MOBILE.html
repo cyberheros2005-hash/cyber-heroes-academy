@@ -12472,10 +12472,10 @@ setInterval(() => {
     }
   };
 })();
-</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.1.0 Step 1, 2026-12-02).
-   Step 1 of the roadmap restructure: the stage map + Stages 1–5 playable by LINKING to
-   existing screens/labs (nothing duplicated, nothing invented). Stages 6–16 show as
-   previews ("coming soon") with their age rule — no fake lessons.
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.2.0 Step 2, 2026-12-02).
+   Step 2 of the roadmap restructure: Stages 6–9 playable (new simulated labs in
+   roadmap-stages6-9.js + links to Master Classroom / SQLi / Attack & Defence labs).
+   Stages 10–16 show as previews ("coming soon") with their age rule — no fake lessons.
    - Map screen: #/roadmap (16 stage cards in order, progress per stage).
    - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
    - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
@@ -12489,7 +12489,7 @@ setInterval(() => {
   "use strict";
   var CHA = window.CHA = window.CHA || {};
   if (CHA.roadmap) return;
-  var VERSION = 1;
+  var VERSION = 2;
   var KEY = 'ch_roadmap_v1';
 
   function S(){ return CHA.shell; }
@@ -12549,16 +12549,38 @@ setInterval(() => {
         { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
     { n:6, ic:'🔍', ur:'معلومات جمع کرنا', en:'Reconnaissance & Information Gathering', age:'mixed',
       desc:['سیکھیں کہ معلومات کیسے ملتی ہیں — صرف اجازت سے۔','Learn how information is found — only with permission.'],
-      learn:['عوامی معلومات کیا ہوتی ہیں','OSINT کی بنیادیں','ہر جانچ کے لیے اجازت ضروری — بغیر اجازت جرم ہے'] },
+      learn:['عوامی معلومات کیا ہوتی ہیں','OSINT کی بنیادیں','ہر جانچ کے لیے اجازت ضروری — بغیر اجازت جرم ہے'],
+      items:[
+        { ic:'📖', ur:'سبق: عوامی بمقابلہ نجی', note:'جاسوس لیب — سبق', kind:'fn', fn:'osint-lesson' },
+        { ic:'🔍', ur:'مشن: سراغ ڈھونڈو', note:'فرضی پروفائل میں 4 سراغ', kind:'fn', fn:'osint' },
+        { ic:'🛠️', ur:'ٹولز کے تصورات: WHOIS / میٹا ڈیٹا / ڈورکنگ', note:'صرف تصور — 13+ گیٹ', kind:'fn', fn:'osint-tools', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
     { n:7, ic:'📡', ur:'اسکیننگ اور گنتی', en:'Scanning & Enumeration', age:'teen',
       desc:['نیٹ ورک میں کیا کھلا ہے — صرف فرضی لیب میں۔','What is open on a network — only in a simulated lab.'],
-      learn:['Nmap کا تصور','پورٹ کیا ہوتا ہے','اصلی نیٹ ورک اسکین کرنا منع ہے'] },
+      learn:['Nmap کا تصور','پورٹ کیا ہوتا ہے','اصلی نیٹ ورک اسکین کرنا منع ہے'],
+      items:[
+        { ic:'📖', ur:'سبق: پورٹ نقشہ', note:'اسکین لیب — پورٹ اور خدمت', kind:'fn', fn:'ports', teen:true },
+        { ic:'🔍', ur:'لیب: فرضی اسکینر', note:'فرضی نیٹ ورک اسکین کرو', kind:'fn', fn:'simscan', teen:true },
+        { ic:'🖥️', ur:'لیب: nmap ٹرمینل', note:'ماسٹر اکیڈمی — nmap (13+ گیٹ)', kind:'go', go:'master/4', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:8, ic:'🩹', ur:'کمزوریوں کا جائزہ', en:'Vulnerability Assessment', age:'teen',
       desc:['کمزوری ڈھونڈنا، درجہ دینا، ٹھیک کرنے کی سفارش۔','Find a weakness, rate it, recommend the fix.'],
-      learn:['CVE اور CVSS کیا ہیں','غلط سیٹنگ پکڑنا','پیچ (patch) کی اہمیت'] },
+      learn:['CVE اور CVSS کیا ہیں','غلط سیٹنگ پکڑنا','پیچ (patch) کی اہمیت'],
+      items:[
+        { ic:'📖', ur:'سبق: CVE اور CVSS', note:'کمزوری اسکینر لیب — سبق', kind:'fn', fn:'vuln-lesson', teen:true },
+        { ic:'🔍', ur:'لیب: کمزوری اسکین', note:'فرضی سرور اسکین کرو', kind:'fn', fn:'vuln', teen:true },
+        { ic:'🛠️', ur:'مشن: ٹھیک کرو', note:'خطرے کے حساب سے ترتیب دو', kind:'fn', fn:'vuln-fix', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:9, ic:'🌐', ur:'ویب ایپلیکیشن ہیکنگ', en:'Web Application Hacking', age:'teen',
       desc:['ویب سائٹ کی کمزوریاں — صرف فرضی لیب میں۔','Website weaknesses — only in a simulated lab.'],
-      learn:['SQL Injection کا تصور','XSS اور CSRF','ٹوٹا ہوا رسائی کنٹرول'] },
+      learn:['SQL Injection کا تصور','XSS اور CSRF','ٹوٹا ہوا رسائی کنٹرول'],
+      items:[
+        { ic:'📖', ur:'سبق: XSS / CSRF / SSRF', note:'ویب خامی شکار لیب — سبق', kind:'fn', fn:'webhunt-lesson', teen:true },
+        { ic:'🕷️', ur:'لیب: خامی ڈھونڈو اور ٹھیک کرو', note:'فرضی لائبریری صفحہ', kind:'fn', fn:'webhunt', teen:true },
+        { ic:'💉', ur:'لیب: SQL Injection', note:'ماسٹر اکیڈمی — SQLi (13+ گیٹ)', kind:'go', go:'sqli', teen:true },
+        { ic:'🛡️', ur:'لیب: حملہ اور دفاع', note:'Attack & Defence — حملہ، دفاع، دوبارہ حملہ ناکام', kind:'go', go:'adlab', teen:true },
+        { ic:'🔍', ur:'لیب: پراکسی کا منظر', note:'Burp / ZAP کا تصور', kind:'fn', fn:'webhunt-proxy', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:10, ic:'🎯', ur:'سسٹم اور نیٹ ورک پین ٹیسٹنگ', en:'System & Network Penetration Testing', age:'teen',
       desc:['اجازت سے جانچ — صرف اپنی یا اجازت والی مشین۔','Testing with permission — only your own or permitted machines.'],
       learn:['اجازت کا اصول — سب سے پہلے','پاس ورڈ آڈٹ کا تصور','Metasploit کا تعارف (صرف تصور)'] },
@@ -12608,7 +12630,11 @@ setInterval(() => {
     return '<span class="cha-badge ok">سب کیلئے</span>'; }
   function statusOf(st, a){ if (!st.items) return 'soon'; return 'open'; }
   function statusChip(st, a){ var s = statusOf(st, a);
-    if (s === 'open'){ var p = stageProgress(st, a); return p.complete ? '<span class="cha-badge ok">✓ مکمل</span>' : '<span class="cha-badge ok">▶ کھیلو</span>'; }
+    if (s === 'open'){ var p = stageProgress(st, a);
+      if (p.complete) return '<span class="cha-badge ok">✓ مکمل</span>';
+      var pl = playableItems(st, a);
+      if (pl.length && pl.every(function(it){ return !!it.teen; }) && !isTeen(a)) return '<span class="cha-badge lock">🔒 13+</span>';
+      return '<span class="cha-badge ok">▶ کھیلو</span>'; }
     if (st.age === 'teen' && !isTeen(a)) return '<span class="cha-badge lock">🔒 13+</span>';
     return '<span class="cha-badge">🕒 جلد آ رہا ہے</span>'; }
   function injectStyle(){ if (document.getElementById('cha-rm-style')) return; var el = document.createElement('style');
@@ -12631,9 +12657,9 @@ setInterval(() => {
     }).join('');
     var body = '<p class="cha-note">🗺️ ' + L('سائبر سیکیورٹی کا پورا راستہ — 16 مرحلے، ترتیب سے۔ ہر مرحلہ ایک دنیا ہے: سبق، مشن، لیب، کوئز، بیج۔','The full cybersecurity path — 16 stages, in order. Each stage is a world: lesson, mission, lab, quiz, badge.') + '</p>' +
       '<p class="cha-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>' +
-      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 5</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
+      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 9</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
       '<ul class="cha-mlist cha-rm-list">' + rows + '</ul>' +
-      '<p class="cha-note">' + L('مرحلہ 6–16 اگلے قدموں میں بنیں گے — پہلے 1–5 سے شروع کریں۔','Stages 6–16 will be built in later steps — start with 1–5.') + '</p>';
+      '<p class="cha-note">' + L('مرحلہ 10–16 اگلے قدموں میں بنیں گے — پہلے 1–9 سے شروع کریں۔','Stages 10–16 will be built in later steps — start with 1–9.') + '</p>';
     return panel('🗺️', '16 مرحلے', '16 Stages', body);
   }
 
@@ -12648,11 +12674,12 @@ setInterval(() => {
       var learn = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
       var body = head + '<h3>📚 ' + L('اس مرحلے میں کیا سیکھیں گے؟','What will you learn in this stage?') + '</h3><ul>' + learn + '</ul>' +
         (locked ? '<p class="cha-note">🔒 ' + L('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.') + '</p>' : '') +
-        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–5 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–5 first.') + '</p>' +
+        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–9 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–9 first.') + '</p>' +
         '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="roadmap">🗺️ ' + L('واپس نقشے پر','Back to the map') + '</button></div>';
       return panel(st.ic, 'مرحلہ ' + st.n + ': ' + st.ur, 'Stage ' + st.n + ': ' + st.en, body);
     }
     var items = stageItems(st, a), p = stageProgress(st, a);
+    var plAll = playableItems(st, a), allTeenLocked = plAll.length && plAll.every(function(it){ return !!it.teen; }) && !isTeen(a);
     var pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
     var chain = items.map(function(it, i){
       var visited = !!profState(a).visited[st.n + ':' + i];
@@ -12667,6 +12694,7 @@ setInterval(() => {
     var doneBanner = p.complete ? '<p class="cha-note">🏅 <b>' + L('مرحلہ مکمل! شاباش!','Stage complete! Well done!') + '</b> ' + L('آپ نے اس مرحلے کی ساری چیزیں کھول لیں۔','You opened everything in this stage.') + '</p>' : '';
     var learn2 = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
     var body2 = head +
+      (allTeenLocked ? '<p class="cha-note">🔒 ' + L('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.') + '</p>' : '') +
       '<h3>📚 ' + L('کیا سیکھیں گے؟','What will you learn?') + '</h3><ul>' + learn2 + '</ul>' +
       '<h3>🎯 ' + L('مشن کی زنجیر','Mission chain') + '</h3>' +
       '<div class="cha-rm-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
@@ -12698,8 +12726,9 @@ setInterval(() => {
         } else if (it.kind === 'building'){
           var r = buildingRoute(it.b, it.bHarmi), gp = r.split('/');
           if (gp.length > 1) S().go(gp[0], +gp[1]); else S().go(gp[0]);
-        } else if (it.kind === 'fn' && it.fn === 'packet'){
-          if (window.openPacketExplorer) window.openPacketExplorer();
+        } else if (it.kind === 'fn'){
+          if (window.RoadmapLabs && window.RoadmapLabs.open(it.fn)) return true;
+          if (it.fn === 'packet' && window.openPacketExplorer) window.openPacketExplorer();
         }
         return true;
       }
@@ -12720,6 +12749,534 @@ setInterval(() => {
     progress: function(n){ var st = STAGES[n - 1]; return st ? stageProgress(st, act()) : null; }
   };
   CHA.roadmap = { version: VERSION };
+})();
+</script>
+<script data-inlined="roadmap-stages6-9.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== ROADMAP STAGES 6–9 LABS v1 (roadmap-stages6-9.js) — v9.2.0 Step 2, 2026-12-02 =====
+// Simulated labs for the 16-stage roadmap, Stages 6–9. 100% original code, zero
+// dependencies, zero network, no camera. EVERYTHING is fake and in-app: pretend
+// profiles, pretend networks, pretend servers, pretend web pages. Nothing here
+// touches a real computer, a real website or a real network — defence first,
+// permission first, simulated only. Age rules (handover defaults): Stage 6
+// concepts open for all ages, its tool concepts 13+; Stages 7–9 are 13+ only
+// (the roadmap's own teen gate blocks navigation for under-13 heroes; the labs
+// also check the active profile's age before showing 13+ tabs).
+// Labs (one shared overlay shell, tabs per lab):
+//   • OSINT Lab — fake profile clue hunt: public vs private info (Stage 6).
+//   • Scan Lab — port map lesson + fake network scanner (Stage 7).
+//   • Vuln Lab — simulated vulnerability scanner: CVE-style IDs + CVSS, fix them (Stage 8).
+//   • Web Hunt Lab — spot XSS / CSRF / SSRF on a fake page and fix them + a
+//     simulated proxy (Burp/ZAP concept) view (Stage 9).
+// Public API mirrors packet-explorer.js: window.RoadmapLabs.open(name) / .close() /
+// .state(). Open names: osint, osint-lesson, osint-tools, ports, simscan, vuln,
+// vuln-lesson, vuln-fix, webhunt, webhunt-lesson, webhunt-proxy.
+(function(){
+  "use strict";
+  if (window.RoadmapLabs) return;
+
+  var VERSION = 1;
+  var st = null; // { lab, tab, osint:{found:{}}, scan:{scanned:{}}, vuln:{scanned:false,fixed:{}}, web:{fixed:{}} }
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function act(){ try { return window.CHA && CHA.progress ? CHA.progress.active() : null; } catch(e){ return null; } }
+  function isTeen(){ var a = act(); return !!a && +a.age >= 13; }
+  function recordPractical(id){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', id, { stage: 'lab', passed: true }); } catch(e){} }
+  function confetti(n){ try { if (typeof window.burstConfetti === 'function') window.burstConfetti(n || 40); } catch(e){} }
+
+  // ---- CSS (injected once) ----
+  function ensureCss(){
+    var old = $('r69-css'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var css = document.createElement('style'); css.id = 'r69-css';
+    css.textContent =
+      '.r69-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.r69-box{width:min(920px,100%);margin:0 auto}' +
+      '.r69-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.r69-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.r69-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.r69-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.r69-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.r69-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.r69-btn.sm{padding:8px 14px;font-size:.95rem;min-height:40px}' +
+      '.r69-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.r69-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
+      '.r69-tab{min-height:44px;padding:8px 14px;border-radius:12px 12px 0 0;border:2px solid rgba(255,255,255,.25);border-bottom:0;background:rgba(255,255,255,.06);color:#fff;font:800 1rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer}' +
+      '.r69-tab[aria-selected="true"]{background:#45e0ff;color:#0a0620}' +
+      '.r69-tab.locked{opacity:.55}' +
+      '.r69-panel{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.18);border-radius:0 14px 14px 14px;padding:14px;line-height:1.9}' +
+      '.r69-panel h3{margin:0 0 8px;color:#ffd84d;font-size:1.2rem}' +
+      '.r69-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r69-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r69-lock{background:rgba(255,138,138,.10);border:1px solid rgba(255,138,138,.4);border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}' +
+      '.r69-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.r69-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;font:inherit;cursor:pointer;min-height:110px;line-height:1.8}' +
+      '.r69-card:hover,.r69-card:focus{border-color:#ffd84d}' +
+      '.r69-card.done{border-color:#6fffd2}' +
+      '.r69-card .ic{font-size:2rem;line-height:1.2}' +
+      '.r69-card .t{font-weight:800;margin:6px 0}' +
+      '.r69-card .s{font-size:.9rem;opacity:.9}' +
+      '.r69-table{width:100%;border-collapse:collapse;margin-top:10px;line-height:1.8}' +
+      '.r69-table th,.r69-table td{border:1px solid rgba(255,255,255,.2);padding:8px 10px;text-align:right;vertical-align:top}' +
+      '.r69-table th{background:rgba(255,255,255,.12)}' +
+      '.r69-table td.code{direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:.85rem;color:#6fffd2;unicode-bidi:plaintext}' +
+      '.r69-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem}' +
+      '.r69-badge.crit{background:#dc2626}.r69-badge.high{background:#ea580c}.r69-badge.med{background:#ca8a04}.r69-badge.low{background:#16a34a}.r69-badge.ok{background:#22c55e;color:#06281a}.r69-badge.lock{background:#475569}' +
+      '.r69-meter{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0}' +
+      '.r69-meter>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#eab308,#ea580c,#dc2626)}' +
+      '.r69-term{background:#050912;color:#cfe;font-family:Consolas,"Courier New",monospace;font-size:.85rem;border-radius:12px;padding:12px;min-height:120px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;border:1px solid #2b3a5c;unicode-bidi:plaintext;line-height:1.7}' +
+      '.r69-term .ok{color:#6fffd2}.r69-term .bad{color:#ff8a8a}.r69-term .warn{color:#ffd84d}' +
+      '.r69-fakepage{background:#f8fafc;color:#1e293b;border-radius:16px;padding:14px;margin-top:10px;line-height:1.8}' +
+      '.r69-fakepage h4{margin:0 0 6px;color:#0b2a4a}' +
+      '.r69-spot{display:block;width:100%;text-align:right;background:#fff;border:2px dashed #94a3b8;border-radius:12px;padding:10px 12px;margin:8px 0;color:#1e293b;font:inherit;cursor:pointer;line-height:1.8}' +
+      '.r69-spot:hover{border-color:#f59e0b}' +
+      '.r69-spot.fixed{border-style:solid;border-color:#22c55e;background:#f0fdf4}' +
+      '.r69-spot code{direction:ltr;unicode-bidi:isolate;background:#0f172a;color:#6fffd2;border-radius:6px;padding:1px 6px;font-size:.85rem}' +
+      '.r69-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.12rem;font-weight:800;line-height:1.8}' +
+      '.r69-quiz{margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}' +
+      '.r69-quiz p{margin:0 0 8px;font-weight:800}' +
+      '.r69-opt{display:block;width:100%;text-align:right;margin:5px 0;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}' +
+      '.r69-opt.right{background:#1b5e20;border-color:#6fffd2}.r69-opt.wrong{background:#5d1b1b;border-color:#ff8a8a}' +
+      'body.r69-open #clean-byte-fab,body.r69-open #master-hub-fab,body.r69-open .hint-btn-clean,body.r69-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.r69-head h2{font-size:1.3rem}.r69-grid{grid-template-columns:1fr}}' +
+      '@media (prefers-reduced-motion:reduce){.r69-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Lab definitions ----
+  var LABS = {
+    osint: { icon: '🔍', title: 'جاسوس لیب — عوامی بمقابلہ نجی', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'mission', ic: '🔍', t: 'مشن' },
+      { id: 'tools', ic: '🛠️', t: 'ٹولز (13+)' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    scan: { icon: '📡', title: 'اسکین لیب — پورٹ اور نیٹ ورک', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'scanner', ic: '🔍', t: 'اسکینر' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    vuln: { icon: '🩹', title: 'کمزوری اسکینر لیب', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'scan', ic: '🔍', t: 'اسکین' },
+      { id: 'fix', ic: '🛠️', t: 'ٹھیک کرو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    webhunt: { icon: '🕷️', title: 'ویب خامی شکار لیب', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'hunt', ic: '🕷️', t: 'شکار' },
+      { id: 'proxy', ic: '🔍', t: 'پراکسی منظر' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] }
+  };
+
+  // ---- OSINT lab data (all fake) ----
+  var OSINT_CLUES = [
+    { id: 'name', ic: '👤', t: 'نام اور شہر', d: 'پروفائل پر لکھا ہے: «میاؤ — بلیوں کا کلب، لاہور» (فرضی نام، فرضی شہر)۔',
+      q: 'یہ معلومات عوامی ہیں یا نجی؟', opts: ['عوامی — پروفائل پر سب کو دکھ رہی ہیں', 'نجی — صرف مالک کو پتا ہیں'], right: 0,
+      why: 'صحیح! جو چیز پروفائل پر کھلے عام لکھی ہو، وہ عوامی ہے — اسے ہر کوئی دیکھ سکتا ہے۔' },
+    { id: 'photo', ic: '📸', t: 'تصویر کا پس منظر', d: 'بلی کی تصویر کے پیچھے اسکول کا بورڈ نظر آ رہا ہے جس پر اسکول کا نام لکھا ہے۔',
+      q: 'تصویر میں پس منظر دیکھنا کیوں ضروری ہے؟', opts: ['پس منظر سے جگہ کا پتا چل سکتا ہے', 'پس منظر سے کچھ نہیں پتا چلتا'], right: 0,
+      why: 'صحیح! تصویر پوسٹ کرنے سے پہلے پس منظر دیکھو — اسکول، گھر یا بورڈ نظر آ جائے تو جگہ پتا چل جاتی ہے۔' },
+    { id: 'post', ic: '📍', t: 'پوسٹ کا مقام ٹیگ', d: 'ایک پوسٹ پر مقام لگا ہے: «پارک، آج دوپہر 3 بجے» (فرضی پوسٹ)۔',
+      q: 'مقام ٹیگ لگانا کیسا ہے؟', opts: ['خطرناک ہو سکتا ہے — لوگ جان جاتے ہیں تم کہاں ہو', 'بالکل محفوظ ہے، کچھ نہیں ہوتا'], right: 0,
+      why: 'صحیح! مقام ٹیگ بتاتا ہے تم کہاں ہو اور کب وہاں ہو — یہ بات اجنبیوں کو نہیں بتانی چاہیے۔' },
+    { id: 'bio', ic: '🐱', t: 'پسندیدہ کھیل', d: 'بائیو میں لکھا ہے: «مجھے فٹ بال پسند ہے» — یہ عام سی بات ہے۔',
+      q: 'یہ معلومات کیسی ہیں؟', opts: ['عوامی اور بے ضرر — اس سے کوئی نقصان نہیں', 'نجی — اسے کبھی نہیں بتانا چاہیے'], right: 0,
+      why: 'صحیح! پسندیدہ کھیل جیسی عام باتیں عوامی ہوتی ہیں — ان سے کوئی تم تک نہیں پہنچ سکتا۔' }
+  ];
+  var OSINT_TOOLS = [
+    { ic: '🌐', t: 'WHOIS — ڈومین کا مالک کون؟', d: 'ہر ویب سائٹ کے نام (ڈومین) کا ایک ریکارڈ ہوتا ہے۔ WHOIS سے پتا چلتا ہے ڈومین کس نے اور کب لیا — مثال: example.test کا ریکارڈ «مالک: فرضی کلب، 2025» دکھاتا ہے۔ یہ صرف عوامی ریکارڈ دیکھنا ہے، کسی کا ذاتی ڈیٹا نہیں۔' },
+    { ic: '📷', t: 'میٹا ڈیٹا — تصویر کے اندر چھپی باتیں', d: 'ہر تصویر کے اندر چھوٹی معلومات ہوتی ہیں: کب لی گئی، کس کیمرے سے، اور کبھی مقام بھی! مثال: فرضی تصویر کا میٹا ڈیٹا کہتا ہے «12 مئی، دوپہر — کیمرہ: فرضی فون»۔ اسی لیے تصویر بھیجنے سے پہلے میٹا ڈیٹا ہٹانا اچھا ہے۔' },
+    { ic: '🔎', t: 'گوگل ڈورکنگ — ہوشیار تلاش', d: 'تلاش میں خاص الفاظ سے صرف وہی ملتا ہے جو چاہیے — مثال: site:example.test «بلیوں کا کلب» صرف اس فرضی سائٹ کے صفحے ڈھونڈتا ہے۔ یہ صرف عوامی صفحے ڈھونڈنے کا طریقہ ہے؛ کسی کا نجی ڈیٹا تلاش کرنا منع ہے۔' }
+  ];
+
+  // ---- Scan lab data (fake network) ----
+  var SCAN_HOSTS = [
+    { id: 'laptop', ip: '192.168.1.5', name: 'فرضی لیپ ٹاپ', os: 'Linux (اندازہ)', ports: [
+      { p: 80, s: 'ویب (HTTP)', st: 'کھلا' }, { p: 443, s: 'محفوظ ویب (HTTPS)', st: 'کھلا' }, { p: 22, s: 'SSH (دور سے کنٹرول)', st: 'بند' } ] },
+    { id: 'printer', ip: '192.168.1.10', name: 'فرضی پرنٹر', os: 'پرنٹر سافٹ ویئر (اندازہ)', ports: [
+      { p: 9100, s: 'پرنٹنگ', st: 'کھلا' }, { p: 80, s: 'ویب (HTTP)', st: 'بند' }, { p: 443, s: 'محفوظ ویب (HTTPS)', st: 'بند' } ] },
+    { id: 'server', ip: '192.168.1.20', name: 'فرضی اسکول سرور', os: 'Linux سرور (اندازہ)', ports: [
+      { p: 22, s: 'SSH (دور سے کنٹرول)', st: 'کھلا' }, { p: 80, s: 'ویب (HTTP)', st: 'کھلا' }, { p: 443, s: 'محفوظ ویب (HTTPS)', st: 'کھلا' } ] }
+  ];
+  var PORT_MAP = [
+    { p: 80, s: 'ویب صفحہ (HTTP)', d: 'عام ویب سائٹ کھلتی ہے' },
+    { p: 443, s: 'محفوظ ویب (HTTPS)', d: 'تالے والی محفوظ ویب سائٹ' },
+    { p: 22, s: 'SSH', d: 'کمپیوٹر کو دور سے چلانا' },
+    { p: 53, s: 'DNS', d: 'نام سے پتہ ڈھونڈنا' },
+    { p: 25, s: 'ای میل (SMTP)', d: 'ای میل بھیجنا' }
+  ];
+
+  // ---- Vuln lab data (fake findings; CVE-style IDs are invented for teaching) ----
+  var VULN_FINDINGS = [
+    { id: 'v1', cve: 'CVE-2026-1001', t: 'پرانا سافٹ ویئر', cvss: 9.8, sev: 'crit', sevT: 'نازک', d: 'فرضی سرور پر سافٹ ویئر ورژن 2.1 چل رہا ہے — اس میں جانی پہچانی کمزوری ہے۔',
+      fixes: ['سافٹ ویئر کو نئے ورژن 2.4 پر اپڈیٹ کرو (پیچ لگاؤ)', 'سافٹ ویئر کو ویسے ہی چھوڑ دو', 'سرور کا نام بدل دو'], right: 0,
+      why: 'صحیح! پرانے سافٹ ویئر کا پیچ لگانا سب سے پہلا کام ہے — نازک کمزوری پہلے ٹھیک ہوتی ہے۔' },
+    { id: 'v2', cve: 'CVE-2026-1002', t: 'کمزور پاس ورڈ پالیسی', cvss: 7.5, sev: 'high', sevT: 'زیادہ', d: 'فرضی سرور پر 4 حرف کا پاس ورڈ بھی چل جاتا ہے — اندازہ لگانا آسان ہے۔',
+      fixes: ['لمبا پاس ورڈ + MFA لازمی کرو', 'پاس ورڈ ہٹا دو', 'پاس ورڈ سب کو بتا دو'], right: 0,
+      why: 'صحیح! لمبا منفرد پاس ورڈ اور دوسرا تالا (MFA) کمزور پاس ورڈ کا علاج ہے۔' },
+    { id: 'v3', cve: 'CVE-2026-1003', t: 'غلط سیٹنگ: ایڈمن صفحہ سب کے لیے کھلا', cvss: 5.3, sev: 'med', sevT: 'درمیانی', d: 'فرضی سرور کا ایڈمن صفحہ (/admin) ہر کوئی کھول سکتا ہے — صرف استاد کو کھلنا چاہیے۔',
+      fixes: ['ایڈمن صفحے تک رسائی صرف استاد تک محدود کرو', 'ایڈمن صفحہ ہٹا دو', 'ایڈمن صفحے کا لنک سب کو بھیج دو'], right: 0,
+      why: 'صحیح! حساس صفحے تک رسائی محدود کرنا غلط سیٹنگ کا علاج ہے۔' },
+    { id: 'v4', cve: 'CVE-2026-1004', t: 'پرانی لاگ فائلیں', cvss: 2.1, sev: 'low', sevT: 'کم', d: 'فرضی سرور پر 2 سال پرانی لاگ فائلیں پڑی ہیں — ان میں پرانی باتیں ہو سکتی ہیں۔',
+      fixes: ['پرانی لاگز صاف کرو اور نیا اصول بناؤ', 'لاگز کو سب کے ساتھ شیئر کرو', 'لاگز کو نظر انداز کرو'], right: 0,
+      why: 'صحیح! پرانی لاگز صاف کرنا اور صفائی کا اصول بنانا اچھا ہے — یہ کم خطرہ ہے، اس لیے آخر میں۔' }
+  ];
+  function sevBadge(f){ return '<span class="r69-badge ' + f.sev + '">' + f.cvss + ' · ' + f.sevT + '</span>'; }
+
+  // ---- Web hunt data (fake page) ----
+  var WEB_FLAWS = [
+    { id: 'xss', ic: '💬', t: 'تبصرے میں چھپی اسکرپٹ (XSS)', spot: 'تبصرہ: «بہت اچھی کتاب ہے! <code>&lt;script&gt;…&lt;/script&gt;</code>»',
+      d: 'کسی نے تبصرے میں اسکرپٹ لکھ دی — جو بھی صفحہ کھولے گا، اس کے براؤزر میں یہ اسکرپٹ چل سکتی ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['یوزر کا متن ہمیشہ escape کرو — < > کو عام حرف بناؤ', 'تبصرے بند کر دو', 'اسکرپٹ کو چلنے دو'], right: 0,
+      why: 'صحیح! یوزر کا لکھا متن کبھی کوڈ نہیں بننا چاہیے — escape کرنے سے <script> صرف لکھا ہوا لفظ رہ جاتا ہے۔' },
+    { id: 'csrf', ic: '📝', t: 'چھپا ہوا فارم (CSRF)', spot: 'صفحے میں چھپا فارم: <code>&lt;form action="/delete"&gt;</code> — جو خود بخود بھیج دیا جاتا ہے',
+      d: 'ایک چھپا ہوا فارم خود بخود «حذف کرو» بھیج رہا ہے — تم نے کلک بھی نہیں کیا، پھر بھی کام ہو رہا ہے!',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['ہر فارم میں خفیہ CSRF ٹوکن لگاؤ اور سرور پر چیک کرو', 'فارم کو اور چھپا دو', 'حذف کرنے کا بٹن بڑا کر دو'], right: 0,
+      why: 'صحیح! CSRF ٹوکن سرور کو بتاتا ہے کہ فارم واقعی اسی ویب سائٹ سے آیا ہے — نقلی فارم رد ہو جاتا ہے۔' },
+    { id: 'ssrf', ic: '🖥️', t: 'سرور سے نجی پتہ مانگنا (SSRF)', spot: 'سرور لاگ: <code>GET http://192.168.1.1/admin</code> — سرور اندرونی پتہ کھول رہا ہے',
+      d: 'کسی نے سرور سے کہا کہ اندرونی نجی پتہ (192.168.1.1) کھولے — سرور کو صرف اجازت شدہ پتے کھولنے چاہییں۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['صرف اجازت شدہ پتے (allowlist) کھولو — نجی IP ہمیشہ رد کرو', 'سرور کو ہر پتہ کھولنے دو', 'سرور بند کر دو'], right: 0,
+      why: 'صحیح! Allowlist سرور کو صرف محفوظ پتے کھولنے دیتی ہے — نجی IP کی درخواست رد ہو جاتی ہے۔' }
+  ];
+
+  // ---- Rendering: shared shell ----
+  function labDef(){ return LABS[st.lab]; }
+  function tabList(){ return labDef().tabs; }
+  function tabLocked(tabId){
+    if (st.lab === 'osint' && tabId === 'tools') return !isTeen();
+    return false;
+  }
+  function renderTabs(){
+    var host = $('r69Tabs'); if (!host) return;
+    host.innerHTML = tabList().map(function(t){
+      var locked = tabLocked(t.id);
+      return '<button type="button" class="r69-tab' + (locked ? ' locked' : '') + '" data-r69="tab" data-t="' + t.id + '" aria-selected="' + (st.tab === t.id) + '">' + t.ic + ' ' + esc(t.t) + (locked ? ' 🔒' : '') + '</button>';
+    }).join('');
+  }
+  function renderBody(){
+    var host = $('r69Body'); if (!host) return;
+    var fn = { osint: renderOsint, scan: renderScan, vuln: renderVuln, webhunt: renderWeb }[st.lab];
+    host.innerHTML = fn ? fn() : '';
+  }
+  function renderAll(){ renderTabs(); renderBody(); }
+  function switchTab(tabId){
+    if (!tabList().some(function(t){ return t.id === tabId; })) return;
+    st.tab = tabId;
+    renderAll();
+  }
+
+  // ---- OSINT lab ----
+  function osintDone(){ return OSINT_CLUES.every(function(c){ return st.osint.found[c.id]; }); }
+  function renderOsint(){
+    var safe = '<div class="r69-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ پروفائل، اس کی تصویریں اور پوسٹس صرف سیکھنے کے لیے بنائی گئی ہیں — کسی اصلی شخص کی نہیں۔ ہم سراغ اس لیے ڈھونڈتے ہیں تاکہ <b>اپنی حفاظت</b> سیکھیں۔ کسی کی اصل معلومات بغیر اجازت ڈھونڈنا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: عوامی بمقابلہ نجی</h3>' +
+        '<div class="r69-grid">' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">🌍</div><div class="t">عوامی معلومات</div><div class="s">جو پروفائل پر کھلے عام لکھی ہو — نام، پسندیدہ کھیل، عام پوسٹ۔ اسے ہر کوئی دیکھ سکتا ہے۔</div></div>' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">🔒</div><div class="t">نجی معلومات</div><div class="s">پاس ورڈ، گھر کا پتہ، OTP، فون نمبر — یہ کبھی کسی کو نہیں بتاتے، نہ آن لائن لکھتے ہیں۔</div></div>' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">⚖️</div><div class="t">اجازت کا اصول</div><div class="s">دوسروں کی معلومات صرف اجازت سے دیکھی جاتی ہیں۔ بغیر اجازت جانچ کرنا غلط اور جرم ہے۔</div></div>' +
+        '</div>' +
+        '<div class="r69-note">💡 <b>یاد رکھو:</b> تصویر پوسٹ کرنے سے پہلے پس منظر دیکھو، مقام ٹیگ سوچ کر لگاؤ، اور نجی باتیں کبھی پوسٹ مت کرو۔</div>' +
+        '<button type="button" class="r69-btn green" data-r69="tab" data-t="mission">آگے: 🔍 مشن — سراغ ڈھونڈو</button>';
+    }
+    if (st.tab === 'mission'){
+      var found = OSINT_CLUES.filter(function(c){ return st.osint.found[c.id]; }).length;
+      var h = safe + '<h3>🔍 مشن: فرضی پروفائل میں سراغ ڈھونڈو</h3>' +
+        '<p>«پیاری بلیوں کا کلب» کی فرضی پروفائل کھلی ہے۔ ہر سراغ پر کلک کرو، پھر بتاؤ: <b>عوامی یا نجی؟</b> — ' + found + ' / 4 ملے۔</p>';
+      h += OSINT_CLUES.map(function(c){
+        var f = st.osint.found[c.id], open = st.osint.open === c.id;
+        var x = '<div class="r69-card' + (f ? ' done' : '') + '" data-r69="osint-clue" data-id="' + c.id + '" role="button" tabindex="0">' +
+          '<div class="ic">' + c.ic + '</div><div class="t">' + esc(c.t) + (f ? ' ✅' : '') + '</div><div class="s">' + esc(c.d) + '</div>';
+        if (open && !f){
+          x += '<div class="r69-quiz"><p>' + esc(c.q) + '</p>' +
+            c.opts.map(function(o, i){ return '<button type="button" class="r69-opt" data-r69="osint-ans" data-id="' + c.id + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
+            (st.osint.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.osint.fb) + '</div>' : '') + '</div>';
+        }
+        if (f) x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ' + esc(c.why) + '</div>';
+        return x + '</div>';
+      }).join('');
+      if (osintDone()){
+        h += '<div class="r69-done">🎉 مشن مکمل! تم نے 4 کے 4 سراغ ڈھونڈ لیے — اب تم جانتے ہو کیا عوامی ہے اور کیا نجی۔</div>';
+        recordPractical('roadmap6-osint');
+      }
+      return h;
+    }
+    if (st.tab === 'tools'){
+      if (!isTeen()){
+        return safe + '<div class="r69-lock">🔒 <b>یہ حصہ 13 سال اور اوپر کے بچوں کے لیے ہے۔</b><br>ٹولز کے تصورات (WHOIS، میٹا ڈیٹا، ڈورکنگ) بڑوں کے لیے ہیں — پہلے «سبق» اور «مشن» مکمل کرو۔</div>';
+      }
+      return safe + '<h3>🛠️ ٹولز کے تصورات (صرف سیکھنے کے لیے)</h3><p>یہ اوزار صرف <b>تصور</b> ہیں — ہم انہیں کسی اصلی سائٹ یا شخص پر نہیں چلاتے۔</p>' +
+        OSINT_TOOLS.map(function(t){
+          return '<div class="r69-card" style="cursor:default"><div class="ic">' + t.ic + '</div><div class="t">' + esc(t.t) + '</div><div class="s">' + esc(t.d) + '</div></div>';
+        }).join('') +
+        '<div class="r69-note">⚖️ <b>اصول:</b> یہ اوزار صرف اپنی یا اجازت والی چیزوں پر۔ کسی کی نجی معلومات ڈھونڈنا منع ہے۔</div>';
+    }
+    // result
+    var done = osintDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r69-done">🏆 <b>جاسوس مکمل!</b><br>تم نے سیکھا: عوامی کیا ہے، نجی کیا ہے، اور تصویر/مقام سے کیا پتا چلتا ہے۔</div>'
+        : '<p>ابھی مشن مکمل نہیں ہوا — «مشن» ٹیب پر جا کر 4 سراغ ڈھونڈو۔</p>') +
+      '<div class="r69-note">📌 <b>تین سنہرے اصول:</b><br>1) نجی باتیں (پاس ورڈ، پتہ، OTP) کبھی شیئر مت کرو۔<br>2) تصویر سے پہلے پس منظر دیکھو۔<br>3) دوسروں کی جانچ صرف اجازت سے۔</div>';
+  }
+
+  // ---- Scan lab ----
+  function scanDone(){ return SCAN_HOSTS.every(function(h){ return st.scan.scanned[h.id]; }); }
+  function renderScan(){
+    var safe = '<div class="r69-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ نیٹ ورک، اس کے کمپیوٹر اور پورٹس صرف سیکھنے کے لیے بنائے گئے ہیں۔ اصلی نیٹ ورک اسکین کرنا منع ہے — صرف اپنی یا تحریری اجازت والی مشینیں۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: پورٹ کیا ہوتا ہے؟</h3>' +
+        '<p>پورٹ کمپیوٹر کے <b>دروازے</b> کی طرح ہے — ہر دروازے سے ایک خدمت ملتی ہے۔ اسکین کرنے سے پتا چلتا ہے کون سے دروازے کھلے ہیں۔</p>' +
+        '<table class="r69-table"><tr><th>پورٹ</th><th>خدمت</th><th>کیا کرتی ہے؟</th></tr>' +
+        PORT_MAP.map(function(p){ return '<tr><td class="code">' + p.p + '</td><td>' + esc(p.s) + '</td><td>' + esc(p.d) + '</td></tr>'; }).join('') +
+        '</table>' +
+        '<div class="r69-note">💡 <b>مثال:</b> ویب سائٹ کھولو تو براؤزر پورٹ 443 (محفوظ ویب) کے دروازے سے جاتا ہے۔</div>' +
+        '<button type="button" class="r69-btn green" data-r69="tab" data-t="scanner">آگے: 🔍 اسکینر چلاؤ</button>';
+    }
+    if (st.tab === 'scanner'){
+      var scanned = SCAN_HOSTS.filter(function(h){ return st.scan.scanned[h.id]; }).length;
+      var h = safe + '<h3>🔍 فرضی اسکینر</h3><p>فرضی نیٹ ورک <code style="direction:ltr">192.168.1.0/24</code> — کوئی میزبان چنو اور اسکین کرو۔ ' + scanned + ' / 3 اسکین ہوئے۔</p>';
+      h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + SCAN_HOSTS.map(function(x){
+        return '<button type="button" class="r69-btn' + (st.scan.host === x.id ? ' green' : ' ghost') + '" data-r69="scan-host" data-id="' + x.id + '">' + esc(x.name) + '<br><span style="direction:ltr;font-size:.85rem">' + x.ip + '</span>' + (st.scan.scanned[x.id] ? ' ✅' : '') + '</button>';
+      }).join('') + '</div>';
+      if (st.scan.host){
+        var host = SCAN_HOSTS.filter(function(x){ return x.id === st.scan.host; })[0];
+        h += '<div style="margin-top:12px"><button type="button" class="r69-btn" data-r69="scan-run">🔍 ' + esc(host.name) + ' اسکین کرو</button></div>';
+        if (st.scan.scanning){
+          h += '<div class="r69-term" style="margin-top:10px"><span class="warn">$ nmap ' + host.ip + '</span>\n<span class="ok">اسکین ہو رہا ہے… دروازے چیک کیے جا رہے ہیں…</span></div>';
+        } else if (st.scan.scanned[host.id]){
+          h += '<div class="r69-term" style="margin-top:10px"><span class="warn">$ nmap ' + host.ip + '</span>\n' +
+            host.ports.map(function(p){ return '<span class="' + (p.st === 'کھلا' ? 'ok' : 'bad') + '">' + p.p + '/tcp ' + p.st + '  ' + p.s + '</span>'; }).join('\n') +
+            '\n<span class="ok">OS اندازہ: ' + host.os + '</span></div>' +
+            '<div class="r69-note">📋 <b>نتیجہ:</b> ' + esc(host.name) + ' پر ' + host.ports.filter(function(p){ return p.st === 'کھلا'; }).length + ' دروازے کھلے ہیں۔ کھلا دروازہ برا نہیں — مگر ہر کھلے دروازے کی حفاظت ضروری ہے۔</div>';
+        }
+      }
+      if (scanDone()){
+        h += '<div class="r69-done">🎉 تینوں میزبان اسکین ہو گئے! اب تم جانتے ہو پورٹ، سروس اور OS کا اندازہ کیا ہوتا ہے۔</div>';
+        recordPractical('roadmap7-scan');
+      }
+      return h;
+    }
+    var done = scanDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r69-done">🏆 <b>اسکین مکمل!</b><br>تم نے 3 فرضی میزبان اسکین کیے اور ان کے کھلے دروازے دیکھے۔</div>'
+        : '<p>ابھی اسکین مکمل نہیں ہوا — «اسکینر» ٹیب پر جا کر تینوں میزبان اسکین کرو۔</p>') +
+      '<div class="r69-note">⚖️ <b>یاد رکھو:</b> اصلی نیٹ ورک اسکین کرنا منع ہے — صرف اپنی یا تحریری اجازت والی مشینیں۔</div>';
+  }
+
+  // ---- Vuln lab ----
+  function vulnFixedCount(){ return VULN_FINDINGS.filter(function(f){ return st.vuln.fixed[f.id]; }).length; }
+  function vulnDone(){ return vulnFixedCount() === VULN_FINDINGS.length; }
+  function renderVuln(){
+    var safe = '<div class="r69-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ سرور اور اس کی کمزوریاں صرف سیکھنے کے لیے بنائی گئی ہیں — CVE نمبر بھی فرضی ہیں۔ ہم کمزوری اس لیے ڈھونڈتے ہیں تاکہ <b>ٹھیک</b> کر سکیں۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: CVE اور CVSS کیا ہیں؟</h3>' +
+        '<p><b>CVE</b> کمزوری کا نمبر ہے — جیسے کتاب کا ISBN۔ <b>CVSS</b> اس کا خطرہ نمبر (0 سے 10) — جتنا بڑا، اتنا خطرناک۔</p>' +
+        '<div class="r69-meter"><i style="width:100%"></i></div>' +
+        '<p><span class="r69-badge low">0–3.9 کم</span> <span class="r69-badge med">4–6.9 درمیانی</span> <span class="r69-badge high">7–8.9 زیادہ</span> <span class="r69-badge crit">9–10 نازک</span></p>' +
+        '<p><b>غلط سیٹنگ</b> کا مطلب: کوئی سیٹنگ غلط لگی ہو — جیسے ایڈمن صفحہ سب کے لیے کھلا۔ <b>پیچ</b> کا مطلب: سافٹ ویئر کا نیا ورژن جو کمزوری بند کرتا ہے۔</p>' +
+        '<div class="r69-note">💡 <b>اصول:</b> سب سے خطرناک کمزوری پہلے ٹھیک ہوتی ہے — CVSS کے حساب سے ترتیب دو۔</div>' +
+        '<button type="button" class="r69-btn green" data-r69="tab" data-t="scan">آگے: 🔍 اسکین کرو</button>';
+    }
+    if (st.tab === 'scan'){
+      var h = safe + '<h3>🔍 فرضی اسکول سرور اسکین کرو</h3>';
+      if (!st.vuln.scanned){
+        h += '<p>سرور: <code style="direction:ltr">school-server.test</code> (فرضی) — اسکین دباؤ، کمزوریاں ڈھونڈو۔</p>' +
+          '<button type="button" class="r69-btn" data-r69="vuln-scan">🔍 اسکین کرو</button>';
+      } else {
+        h += '<p>اسکین مکمل — ' + VULN_FINDINGS.length + ' کمزوریاں ملیں۔ کسی پر کلک کرو، پھر صحیح حل چنو۔</p>' +
+          VULN_FINDINGS.map(function(f){
+            var open = st.vuln.open === f.id, fixed = !!st.vuln.fixed[f.id];
+            var x = '<div class="r69-card' + (fixed ? ' done' : '') + '" data-r69="vuln-open" data-id="' + f.id + '" role="button" tabindex="0">' +
+              '<div class="t">' + esc(f.t) + ' ' + sevBadge(f) + (fixed ? ' ✅' : '') + '</div>' +
+              '<div class="s"><span style="direction:ltr">' + f.cve + '</span> — ' + esc(f.d) + '</div>' +
+              '<div class="r69-meter"><i style="width:' + Math.round(f.cvss * 10) + '%"></i></div>';
+            if (open && !fixed){
+              x += '<div class="r69-quiz"><p>صحیح حل کون سا ہے؟</p>' +
+                f.fixes.map(function(o, i){ return '<button type="button" class="r69-opt" data-r69="vuln-fix" data-id="' + f.id + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
+                (st.vuln.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.vuln.fb) + '</div>' : '') + '</div>';
+            }
+            if (fixed) x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ' + esc(f.why) + '</div>';
+            return x + '</div>';
+          }).join('');
+        if (vulnDone()){
+          h += '<div class="r69-done">🎉 ساری کمزوریاں ٹھیک ہو گئیں! سب سے خطرناک پہلے — یہی صحیح ترتیب ہے۔</div>';
+          recordPractical('roadmap8-vuln');
+        }
+      }
+      return h;
+    }
+    if (st.tab === 'fix'){
+      if (!st.vuln.scanned) return safe + '<h3>🛠️ ٹھیک کرو</h3><p>پہلے «اسکین» ٹیب پر جا کر سرور اسکین کرو — پھر یہاں ہر کمزوری کا حل چنو۔</p>';
+      var h = safe + '<h3>🛠️ ٹھیک کرو — خطرے کے حساب سے ترتیب</h3><p>سب سے خطرناک (CVSS زیادہ) پہلے:</p>';
+      h += VULN_FINDINGS.slice().sort(function(a, b){ return b.cvss - a.cvss; }).map(function(f, i){
+        return '<div class="r69-card' + (st.vuln.fixed[f.id] ? ' done' : '') + '" data-r69="vuln-open" data-id="' + f.id + '" role="button" tabindex="0">' +
+          '<div class="t">' + (i + 1) + '. ' + esc(f.t) + ' ' + sevBadge(f) + (st.vuln.fixed[f.id] ? ' ✅' : '') + '</div>' +
+          '<div class="s">' + (st.vuln.fixed[f.id] ? 'ٹھیک ہو گیا — ' + esc(f.fixes[f.right]) : 'ابھی ٹھیک نہیں ہوا — «اسکین» ٹیب پر جا کر حل چنو۔') + '</div></div>';
+      }).join('');
+      return h;
+    }
+    var done = vulnDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r69-done">🏆 <b>سسٹم محفوظ!</b><br>تم نے 4 کمزوریاں ڈھونڈیں، خطرے کے حساب سے ترتیب دیں، اور سب ٹھیک کر دیں۔</div>'
+        : '<p>ابھی سب ٹھیک نہیں ہوا — «اسکین» ٹیب پر جا کر ہر کمزوری کا صحیح حل چنو (' + vulnFixedCount() + ' / 4 ٹھیک)۔</p>') +
+      '<div class="r69-note">📌 <b>یاد رکھو:</b> اسکین → درجہ (CVSS) → پیچ/حل → دوبارہ چیک۔ یہی پیشہ ور طریقہ ہے۔</div>';
+  }
+
+  // ---- Web hunt lab ----
+  function webFixedCount(){ return WEB_FLAWS.filter(function(f){ return st.web.fixed[f.id]; }).length; }
+  function webDone(){ return webFixedCount() === WEB_FLAWS.length; }
+  function renderWeb(){
+    var safe = '<div class="r69-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ ویب صفحہ، اس کی خامیاں اور حملے صرف سیکھنے کے لیے بنائے گئے ہیں۔ ہم خامی اس لیے ڈھونڈتے ہیں تاکہ <b>ٹھیک</b> کر سکیں — کسی اصلی ویب سائٹ پر کچھ آزمانا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: ویب کی تین مشہور خامیاں</h3>' +
+        '<div class="r69-grid">' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">💬</div><div class="t">XSS — چھپی اسکرپٹ</div><div class="s">یوزر کا لکھا متن اسکرپٹ بن کر چل جائے — دفاع: متن escape کرو۔</div></div>' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">📝</div><div class="t">CSRF — نقلی فارم</div><div class="s">چھپا فارم تمہاری طرف سے کام کر دے — دفاع: خفیہ ٹوکن۔</div></div>' +
+        '<div class="r69-card" style="cursor:default"><div class="ic">🖥️</div><div class="t">SSRF — نجی پتہ مانگنا</div><div class="s">سرور سے اندرونی پتہ کھلوایا جائے — دفاع: صرف اجازت شدہ پتے۔</div></div>' +
+        '</div>' +
+        '<div class="r69-note">💡 <b>دفاع پہلے:</b> ہم خامی ڈھونڈتے ہیں تاکہ اسے بند کر سکیں — حملہ کرنا مقصد نہیں، بچاؤ مقصد ہے۔</div>' +
+        '<button type="button" class="r69-btn green" data-r69="tab" data-t="hunt">آگے: 🕷️ شکار شروع کرو</button>';
+    }
+    if (st.tab === 'hunt'){
+      var h = safe + '<h3>🕷️ فرضی لائبریری صفحہ — 3 خامیاں ڈھونڈو</h3>' +
+        '<p>نیچے فرضی صفحہ ہے۔ مشکوک جگہ پر کلک کرو، پھر صحیح دفاع چنو۔ ' + webFixedCount() + ' / 3 ٹھیک ہوئیں۔</p>' +
+        '<div class="r69-fakepage"><h4>📚 فرضی لائبریری — لاگ اِن</h4><p>خوش آمدید! اپنی پسندیدہ کتاب ڈھونڈو۔</p>';
+      h += WEB_FLAWS.map(function(f){
+        var fixed = !!st.web.fixed[f.id], open = st.web.open === f.id;
+        var x = '<button type="button" class="r69-spot' + (fixed ? ' fixed' : '') + '" data-r69="web-spot" data-id="' + f.id + '">' +
+          '<b>' + f.ic + ' ' + esc(f.t) + (fixed ? ' ✅' : '') + '</b><br>' + f.spot + '</button>';
+        if (open && !fixed){
+          x += '<div class="r69-quiz" style="background:rgba(255,255,255,.06)"><p>' + esc(f.d) + '</p><p>' + esc(f.fixQ) + '</p>' +
+            f.fixes.map(function(o, i){ return '<button type="button" class="r69-opt" data-r69="web-fix" data-id="' + f.id + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
+            (st.web.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.web.fb) + '</div>' : '') + '</div>';
+        }
+        if (fixed) x += '<div style="font-weight:800;color:#15803d">✅ ' + esc(f.why) + '</div>';
+        return x;
+      }).join('') + '</div>';
+      if (webDone()){
+        h += '<div class="r69-done">🎉 تینوں خامیاں ٹھیک ہو گئیں! فرضی لائبریری اب محفوظ ہے۔</div>';
+        recordPractical('roadmap9-webhunt');
+      }
+      return h;
+    }
+    if (st.tab === 'proxy'){
+      return safe + '<h3>🔍 پراکسی کا منظر (Burp / ZAP کا تصور)</h3>' +
+        '<p>پراکسی ایک <b>چیک پوسٹ</b> کی طرح ہے — براؤزر کی درخواست پہلے یہاں سے گزرتی ہے، پھر سرور کو جاتی ہے۔ سیکیورٹی ٹیسٹر اسے صرف <b>اجازت والی ایپ</b> پر دیکھتا ہے۔</p>' +
+        '<div class="r69-term"><span class="ok">GET /login?user=ali HTTP/1.1</span>\n<span class="warn">Host: library.example.test</span>\n<span>Cookie: session=abc123 (فرضی)</span>\n<span class="bad">User-Agent: Mozilla/5.0 (فرضی براؤزر)</span>\n\n<span class="ok">HTTP/1.1 200 OK</span>\n<span>Content-Type: text/html</span></div>' +
+        '<table class="r69-table"><tr><th>حصہ</th><th>کیا ہے؟</th></tr>' +
+        '<tr><td class="code">GET</td><td>طریقہ — صفحہ مانگنا</td></tr>' +
+        '<tr><td class="code">/login?user=ali</td><td>راستہ + سوال — کس صفحے پر، کس یوزر کے لیے</td></tr>' +
+        '<tr><td class="code">Host</td><td>کس ویب سائٹ کو جا رہی ہے</td></tr>' +
+        '<tr><td class="code">Cookie</td><td>لاگ اِن کی چابی (سیشن) — اسی لیے HttpOnly اہم ہے</td></tr></table>' +
+        '<div class="r69-note">💡 <b>ٹیسٹر کیا دیکھتا ہے؟</b> کیا درخواست میں کوئی خامی ہے — جیسے پاس ورڈ کھلے عام جا رہا ہو؟ اصل پراکسی ٹول (Burp Suite، OWASP ZAP) یہی دکھاتے ہیں — صرف اجازت سے۔</div>';
+    }
+    var done = webDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r69-done">🏆 <b>ویب محفوظ!</b><br>تم نے XSS، CSRF اور SSRF تینوں ڈھونڈیں اور ٹھیک کر دیں۔</div>'
+        : '<p>ابھی سب ٹھیک نہیں ہوا — «شکار» ٹیب پر جا کر تینوں خامیاں ڈھونڈو (' + webFixedCount() + ' / 3)۔</p>') +
+      '<div class="r69-note">📌 <b>یاد رکھو:</b> ویب کی حفاظت سرور کی طرف سے ہوتی ہے — escape، ٹوکن، allowlist۔</div>';
+  }
+
+  // ---- Open / close ----
+  var OPEN_MAP = {
+    'osint': ['osint', 'mission'], 'osint-lesson': ['osint', 'lesson'], 'osint-tools': ['osint', 'tools'],
+    'ports': ['scan', 'lesson'], 'simscan': ['scan', 'scanner'],
+    'vuln': ['vuln', 'scan'], 'vuln-lesson': ['vuln', 'lesson'], 'vuln-fix': ['vuln', 'fix'],
+    'webhunt': ['webhunt', 'hunt'], 'webhunt-lesson': ['webhunt', 'lesson'], 'webhunt-proxy': ['webhunt', 'proxy']
+  };
+  function open(name){
+    var m = OPEN_MAP[name]; if (!m) return false;
+    close();
+    ensureCss();
+    st = { lab: m[0], tab: m[1],
+      osint: { found: {}, open: null, fb: '' },
+      scan: { host: null, scanned: {}, scanning: false },
+      vuln: { scanned: false, open: null, fixed: {}, fb: '' },
+      web: { open: null, fixed: {}, fb: '' } };
+    var L = LABS[st.lab];
+    var ov = document.createElement('div');
+    ov.id = 'r69Overlay'; ov.className = 'r69-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.innerHTML =
+      '<div class="r69-box" id="r69Box">' +
+      '<div class="r69-head"><h2>' + esc(L.icon) + ' ' + esc(L.title) + '</h2>' +
+      '<button type="button" class="r69-btn ghost sm" data-r69="close">✖ بند کریں</button></div>' +
+      '<p style="color:#cfe6ff;margin:8px 0 0;line-height:1.7">مرحلہ ' + (st.lab === 'osint' ? '6' : st.lab === 'scan' ? '7' : st.lab === 'vuln' ? '8' : '9') + ' کی لیب — سب کچھ فرضی، صرف سیکھنے کے لیے۔</p>' +
+      '<div class="r69-tabs" id="r69Tabs"></div>' +
+      '<div class="r69-panel" id="r69Body"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('r69-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    renderAll();
+    return true;
+  }
+  function onClick(e){
+    if (!st) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-r69]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-r69');
+    if (a === 'close'){ close(); return; }
+    if (a === 'tab'){ var tab = t.getAttribute('data-t'); switchTab(tab); return; } /* locked tabs stay openable so the lock note itself is visible */
+    if (a === 'osint-clue'){ var cid = t.getAttribute('data-id'); st.osint.open = (st.osint.open === cid) ? null : cid; st.osint.fb = ''; renderBody(); return; }
+    if (a === 'osint-ans'){
+      var cl = OSINT_CLUES.filter(function(c){ return c.id === t.getAttribute('data-id'); })[0];
+      if (!cl) return;
+      if (+t.getAttribute('data-i') === cl.right){ st.osint.found[cl.id] = 1; st.osint.fb = ''; st.osint.open = null; }
+      else { st.osint.fb = '❌ غلط — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'scan-host'){ st.scan.host = t.getAttribute('data-id'); st.scan.scanning = false; renderBody(); return; }
+    if (a === 'scan-run'){
+      if (!st.scan.host) return;
+      st.scan.scanning = true; renderBody();
+      setTimeout(function(){ if (!st) return; st.scan.scanning = false; st.scan.scanned[st.scan.host] = 1; renderBody(); }, 900);
+      return;
+    }
+    if (a === 'vuln-scan'){ st.vuln.scanned = true; renderBody(); return; }
+    if (a === 'vuln-open'){ var vid = t.getAttribute('data-id'); st.vuln.open = (st.vuln.open === vid) ? null : vid; st.vuln.fb = ''; renderBody(); return; }
+    if (a === 'vuln-fix'){
+      var vf = VULN_FINDINGS.filter(function(f){ return f.id === t.getAttribute('data-id'); })[0];
+      if (!vf) return;
+      if (+t.getAttribute('data-i') === vf.right){ st.vuln.fixed[vf.id] = 1; st.vuln.fb = ''; st.vuln.open = null; }
+      else { st.vuln.fb = '❌ غلط حل — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'web-spot'){ var wid = t.getAttribute('data-id'); st.web.open = (st.web.open === wid) ? null : wid; st.web.fb = ''; renderBody(); return; }
+    if (a === 'web-fix'){
+      var wf = WEB_FLAWS.filter(function(f){ return f.id === t.getAttribute('data-id'); })[0];
+      if (!wf) return;
+      if (+t.getAttribute('data-i') === wf.right){ st.web.fixed[wf.id] = 1; st.web.fb = ''; st.web.open = null; }
+      else { st.web.fb = '❌ غلط دفاع — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+  }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape') close();
+  }
+  function close(){
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.body.classList.remove('r69-open');
+    var ov = $('r69Overlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  window.RoadmapLabs = {
+    version: VERSION,
+    open: open,
+    close: close,
+    labs: function(){ return Object.keys(LABS); },
+    state: function(){
+      if (!st) return null;
+      return { lab: st.lab, tab: st.tab,
+        osint: { found: Object.keys(st.osint.found), done: osintDone() },
+        scan: { scanned: Object.keys(st.scan.scanned), done: scanDone() },
+        vuln: { scanned: st.vuln.scanned, fixed: Object.keys(st.vuln.fixed), done: vulnDone() },
+        web: { fixed: Object.keys(st.web.fixed), done: webDone() } };
+    }
+  };
 })();
 </script>
 <script data-inlined="stories-v4.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
