@@ -15,7 +15,7 @@ Bachon ke liye **offline** cybersecurity seekhne ki academy — gaming style mei
 ## Ye kya hai?
 
 - **Urdu** mein — bachon ke liye banayi gayi cybersecurity learning app
-- **Noori (9–12), Mano (6–8), Harmi (3–5)** — har umar ke liye alag track
+- **Umar 3–5, 6–8 aur 9–12** — har umar ke liye alag track
 - **Parent Zone** — waldein ke liye Parent Academy, PIN se mehfooz
 - **Advanced Wing (13+)** — bade bachon ke liye gehri topics, age gate ke saath
 - **Poori tarah offline** — koi internet nahi, koi server nahi; sab kuch device par chalta hai
