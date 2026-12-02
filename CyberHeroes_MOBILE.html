@@ -1590,6 +1590,8 @@ body.high-contrast .cha-shell[data-route], body.hc .cha-shell[data-route]{ backg
 .cha-pcampus.cha-campus3d{ aspect-ratio:16/9; }
 .cha-pcampus > img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .cha-pcampus .cha-pb{ position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; background:none; border:0; padding:0; margin:0; cursor:pointer; color:#fff; min-height:44px; min-width:44px; animation:chaBobB 5s ease-in-out infinite; animation-delay:calc(var(--d) * -1); transition:filter .2s; }
+/* v9.4.1: the v8 global button:active{transform:scale(.97)} rule (only in MOBILE.html's inlined core CSS) beats .cha-pb's transform in the cascade, so while a painted building is pressed its anchor translate(-50%,-100%) is replaced by scale(.97) and the button jumps ~74px down-right — mouseup then lands on the background, the click targets the scene div, and navigation never fires. With the bob animation running the animation overrides it, so it only bites when animations are off (low-gfx / reduced motion) — but then EVERY painted button is dead. Keep the anchor while pressed; the inner .bimg still gives press feedback via :hover/:focus-visible. Same for .cha-pchar (Byte / hero), whose position is the same anchor. */
+.cha-pcampus .cha-pb:active, .cha-pcampus .cha-pchar:active{ transform:translate(-50%,-100%); }
 .cha-pcampus .cha-pb .bimg{ width:100%; height:auto; display:block; filter:drop-shadow(0 10px 8px rgba(0,0,0,.45)); transition:transform .2s, filter .2s; transform-origin:50% 90%; }
 .cha-pcampus .cha-pb:hover .bimg, .cha-pcampus .cha-pb:focus-visible .bimg{ transform:scale(1.07); filter:drop-shadow(0 0 16px rgba(120,230,255,.95)) drop-shadow(0 10px 8px rgba(0,0,0,.45)) brightness(1.08); }
 .cha-pcampus .cha-pb:focus-visible{ outline:none; }
@@ -12431,6 +12433,8 @@ setInterval(() => {
     document.body.classList.add('pe-open');
     ov.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeyDown, true);
+    /* v9.4.1: navigating away (hash change / browser Back) while the overlay is open left it covering the new screen, so later clicks hit the overlay instead of the page. Close it on any route change, same pattern as Escape. */
+    window.addEventListener('hashchange', onHashChange);
     renderAll();
     lastTs = 0;
     rafId = requestAnimationFrame(loop);
@@ -12454,9 +12458,11 @@ setInterval(() => {
     if (!st) return;
     if (e.key === 'Escape') close();
   }
+  function onHashChange(){ close(); }
   function close(){
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     document.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('hashchange', onHashChange);
     document.body.classList.remove('pe-open');
     var ov = $('peOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
     st = null;
@@ -27786,7 +27792,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
 
   /* =============== 13+ Advanced Wing (D-03) =============== */
   REG.advanced = {
-    crumb:['ایڈوانس ونگ 13+','Advanced Wing 13+'], parent:'map',
+    crumb:['ایڈوانس ونگ 13+','Advanced Wing 13+'], parent:'campus',   /* v9.4.1 FIX: was 'map' — the wing is reached from the campus (its card lives there), so Back must return to #/campus, not #/map */
     render: function(){
       var a = act(), G = window.CHGate, ok = !!(G && G.masterAllowed && G.masterAllowed()), s = a ? P().summary(a) : null;
       var lv = (a && CHA.advancedWing.levels[a.track]) || [];
@@ -28333,8 +28339,16 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
   function needsPledge(id){ var g = G(); return !!(g && g.pledgeModules && g.pledgeModules.indexOf(id) !== -1); }
   function moduleOpen(m, a){
     if (isDone(m.id) || modStatus(m.id) || unlockAll()) return true;
-    var list = modulesOf(m.building, a.track).filter(function(x){ return !isAdv(x.id); }), i = list.indexOf(m);
     if (isAdv(m.id)) return true;   // 13+ modules: the gate decides (CHGate.request)
+    // v9.4.1 FIX: the list used its own building-sequence rule, but the module player
+    // (cha-module.js unlocked()) also requires the module's WORLD to be reached. The two
+    // rules disagreed — e.g. Little Heroes Garden lesson 1 (h1-safe-tap) is first in its
+    // building but lives in World 7, so the list offered "شروع" and the player showed
+    // "مشن بند ہے". The player is the authority: use its rule here too (the World screen
+    // already does). Fall back to the building rule only if cha-module.js is not loaded.
+    var M2 = M();
+    if (M2 && M2.unlocked) return M2.unlocked(m, a);
+    var list = modulesOf(m.building, a.track).filter(function(x){ return !isAdv(x.id); }), i = list.indexOf(m);
     return i <= 0 || isDone(list[i - 1].id);
   }
   function blds(a){ return DATA().buildings.filter(function(b){ return (b.tracks || []).indexOf(a.track) !== -1; }); }
@@ -28374,7 +28388,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
     if (!mods.length) return '<p class="cha-note">' + L('اس عمارت میں اس ہیرو کے لیے ابھی ماڈیول نہیں۔','No modules for this hero in this building yet.') + '</p>';
     return '<p class="cha-note">' + esc(b.blurb || '') + '</p><ul class="cha-mlist cha-ac-mods">' + mods.map(function(m){
       var idx = M() ? M().indexOf(m.id) : -1, s = modStatus(m.id), done = s && s.status === 'completed', g13 = isAdv(m.id), open = moduleOpen(m, a) && idx >= 0;
-      var badge = g13 && advLocked(m.id) ? '<span class="cha-badge lock">🔒 13+ • ' + L('والدین / ٹیچر','parent / teacher') + '</span>' : done ? '<span class="cha-badge ok">✓ ' + L('مکمل','Done') + '</span>' : s ? '<span class="cha-badge">' + L('جاری','In progress') + '</span>' : open ? '' : '<span class="cha-badge lock">🔒 ' + L('پچھلا ماڈیول مکمل کریں','Finish the previous module') + '</span>';
+      var badge = g13 && advLocked(m.id) ? '<span class="cha-badge lock">🔒 13+ • ' + L('والدین / ٹیچر','parent / teacher') + '</span>' : done ? '<span class="cha-badge ok">✓ ' + L('مکمل','Done') + '</span>' : s ? '<span class="cha-badge">' + L('جاری','In progress') + '</span>' : open ? '' : '<span class="cha-badge lock">🔒 ' + L('بند','Locked') + '</span>';   /* v9.4.1: was "پچھلا ماڈیول مکمل کریں" — wrong reason now that the lock can also mean the module's world is not reached yet; the World screen already uses plain "بند" for locked modules */
       return '<li><span>' + esc(m.icon || '📘') + ' <b>' + esc(m.title) + '</b> <small dir="ltr" class="cha-dim">' + esc(m.en || '') + '</small><br><small class="cha-dim">⏱ ~' + esc(m.minutes || '') + ' ' + L('منٹ','min') + '</small> ' + badge + '</span>' +
         '<button type="button" class="cha-btn ' + (open ? 'green' : 'ghost') + '" data-acmod="' + idx + '"' + (open ? '' : ' aria-disabled="true"') + '>' + (done ? L('دوبارہ','Again') : open ? L('شروع','Start') : '🔒') + '</button></li>'; }).join('') + '</ul>';
   }
