@@ -1575,6 +1575,8 @@ body.high-contrast .cha-shell[data-route], body.hc .cha-shell[data-route]{ backg
 .cha-pface img{ position:absolute; left:50%; top:1%; width:150%; transform:translateX(-50%); }
 .cha-pface.pbyte img{ width:120%; top:6%; }
 @keyframes chaBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-5px) } }
+/* v9.0.3: campus buttons are anchored with translate(-50%,-100%) — a plain chaBob would wipe that anchor out while it runs (animations override transform), so bottom-row buildings hung below the map and their labels were clipped. chaBobB keeps the anchor. */
+@keyframes chaBobB{ 0%,100%{ transform:translate(-50%,-100%) translateY(0) } 50%{ transform:translate(-50%,-100%) translateY(-5px) } }
 @keyframes chaJump{ 0%{ transform:translateY(0) scale(1) } 30%{ transform:translateY(-14px) scale(1.05) } 60%{ transform:translateY(0) scale(.98) } 100%{ transform:translateY(0) scale(1) } }
 @keyframes chaShake{ 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-5px) } 75%{ transform:translateX(5px) } }
 .cha-av-p[data-state="idle"] .cha-pf, .cha-av-p[data-state="talk"] .cha-pf{ animation:chaBob 3.2s ease-in-out infinite; }
@@ -1587,7 +1589,7 @@ body.high-contrast .cha-shell[data-route], body.hc .cha-shell[data-route]{ backg
 /* v9.0.2: painted plaza art is 16:9 — keep 16:9 even if .cha-campus3d (16/8.4) loads later, or the bottom labels get cropped on laptop */
 .cha-pcampus.cha-campus3d{ aspect-ratio:16/9; }
 .cha-pcampus > img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.cha-pcampus .cha-pb{ position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; background:none; border:0; padding:0; margin:0; cursor:pointer; color:#fff; min-height:44px; min-width:44px; animation:chaBob 5s ease-in-out infinite; animation-delay:calc(var(--d) * -1); transition:filter .2s; }
+.cha-pcampus .cha-pb{ position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; background:none; border:0; padding:0; margin:0; cursor:pointer; color:#fff; min-height:44px; min-width:44px; animation:chaBobB 5s ease-in-out infinite; animation-delay:calc(var(--d) * -1); transition:filter .2s; }
 .cha-pcampus .cha-pb .bimg{ width:100%; height:auto; display:block; filter:drop-shadow(0 10px 8px rgba(0,0,0,.45)); transition:transform .2s, filter .2s; transform-origin:50% 90%; }
 .cha-pcampus .cha-pb:hover .bimg, .cha-pcampus .cha-pb:focus-visible .bimg{ transform:scale(1.07); filter:drop-shadow(0 0 16px rgba(120,230,255,.95)) drop-shadow(0 10px 8px rgba(0,0,0,.45)) brightness(1.08); }
 .cha-pcampus .cha-pb:focus-visible{ outline:none; }
@@ -13196,6 +13198,7 @@ setInterval(() => {
     '<ul><li><strong>اینڈرائیڈ / لیپ ٹاپ (Chrome):</strong> لنک کھولیں → مینو ⋮ → «Install app» یا «Add to Home screen»۔</li>' +
     '<li><strong>آئی فون / آئی پیڈ (Safari):</strong> لنک کھولیں → شیئر ⬆️ → «Add to Home Screen»۔</li>' +
     '<li>ایک بار کھلنے کے بعد ایپ بغیر انٹرنیٹ بھی چلتی ہے۔ Incognito / Guest موڈ استعمال نہ کریں، ورنہ پیش رفت مٹ جاتی ہے۔</li></ul>' +
+    '<p><button type="button" id="cha-install-btn" class="cha-btn green">📲 ایپ انسٹال کریں</button> <small id="cha-install-note" hidden>اگر بٹن کام نہ کرے تو Chrome مینیو ⋮ → «Install app» چنیں۔</small></p>' +
     '<h3>💾 بیک اپ (ضروری)</h3>' +
     '<ul><li>پیش رفت صرف اسی ڈیوائس پر رہتی ہے۔ «والدین / ٹیچر» میں نیچے «💾 ڈیٹا بیک اپ اور بحالی» → «📥 بیک اپ ڈاؤن لوڈ کریں»۔</li>' +
     '<li>فائل (Downloads میں) سنبھال کر رکھیں۔ نئی ڈیوائس پر «📤 بیک اپ بحال کریں» → فائل چنیں → OK۔</li></ul>' +
@@ -13254,6 +13257,17 @@ setInterval(() => {
   function apply(){ try { addCss(); ensureAbout(); ensureSettings(); ensureHome(); removeOld(); } catch(e){} }
 
   window.CHAboutUs = { email: EMAIL, emails: EMAILS.slice(), aboutHtml: ABOUT,  /* v9 #/about reuses this exact text */ disclaimerUr: DISC_UR, disclaimerUr2: DISC_UR2, disclaimerEn: DISC_EN, apply: apply };
+  /* v9.0.3: one-tap install — Chrome fires beforeinstallprompt when the PWA is installable; the About button triggers it. */
+  (function(){
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', function(){ deferredPrompt = null; var b = document.getElementById('cha-install-btn'); if (b) b.hidden = true; });
+    document.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('#cha-install-btn') : null; if (!b) return;
+      if (deferredPrompt){ var p = deferredPrompt; deferredPrompt = null; p.prompt(); if (p.userChoice) p.userChoice.then(function(){ var bb = document.getElementById('cha-install-btn'); if (bb) bb.hidden = true; }); }
+      else { var n = document.getElementById('cha-install-note'); if (n) n.hidden = false; }
+    });
+  })();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
   setTimeout(apply, 400); setTimeout(apply, 1500);
   setInterval(apply, 3000);
