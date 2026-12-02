@@ -11613,7 +11613,7 @@ setInterval(() => {
     var css = document.createElement('style'); css.id = 'gq-css';
     css.textContent =
       '.gq-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#241b4d,#12082e);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
-      '.gq-box{width:min(920px,100%);margin:auto}' +
+      '.gq-box{width:min(920px,100%);margin:0 auto}' +
       '.gq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
       '.gq-head h2{margin:0;font-size:1.6rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
       '.gq-hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
@@ -11947,6 +11947,11 @@ setInterval(() => {
     var dragging = false;
     area.addEventListener('pointerdown', function(ev){
       if (!st || st.finished) return;
+      // v3.1 FIX: a press that starts on a button (e.g. the "Let's go" button) must
+      // NOT be pointer-captured by the play area — capture retargets the click to
+      // the area, so the button never fires. Real mouse/touch clicks on the start
+      // button were silently eaten; programmatic .click() and Enter still worked.
+      if (ev.target && ev.target.closest && ev.target.closest('button')) return;
       dragging = true;
       st.manualUntil = Date.now() + 1500; // touch takes over from the camera briefly
       var x = areaPointToX(ev); if (x !== null) st.targetX = x;
@@ -12065,7 +12070,407 @@ setInterval(() => {
   }
   window.openGestureQuest = open;
   window.closeGestureQuest = close;
-  window.GestureQuest = { version: 3, state: function(){ return st; } };
+  window.GestureQuest = { version: 3.1, state: function(){ return st; } };
+})();
+</script>
+<script data-inlined="packet-explorer.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== PACKET EXPLORER v1 (packet-explorer.js) — v9.0.8, 2026-12-02 =====
+// Stage 2 (Networking) lab: an offline animated packet visualizer for kids.
+// A glowing packet travels between the child's computer, the router, the DNS
+// server and the web server while a step list explains each hop in simple Urdu.
+// Clicking the packet (or any step) opens a simple header panel in Urdu.
+// 4 lessons: TCP handshake, DNS lookup, DHCP, HTTP request/response.
+// All exchanges are the standard textbook flows (RFC 9293 / 1035 / 2131 / 9110)
+// with small pretend addresses — fully simulated, zero network, zero dependencies.
+(function(){
+  "use strict";
+
+  // Node x-positions across the diagram (fractions of its width).
+  var NODE_X = [0.10, 0.37, 0.63, 0.90];
+  var SPEEDS = { slow: 2800, normal: 1700, fast: 1000 };
+
+  // ---- Lessons (original Urdu wording; header fields are short and kid-simple) ----
+  var LESSONS = {
+    tcp: {
+      icon: '🤝', title: 'TCP ہینڈ شیک', sub: 'دوستی سے پہلے ہاتھ ملانا', steps: 6,
+      nodes: [
+        { i: '💻', n: 'میرا کمپیوٹر', ip: '192.168.1.5' },
+        { i: '📡', n: 'روٹر', ip: '192.168.1.1' },
+        { i: '🌐', n: 'DNS سرور', ip: '8.8.8.8', dim: true },
+        { i: '🖥️', n: 'ویب سرور', ip: '93.184.216.34' }
+      ],
+      list: [
+        { from: 0, to: 1, icon: '✉️', text: 'کمپیوٹر: کیا میں بات کر سکتا ہوں؟ — SYN',
+          head: [['قسم', 'SYN'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 443'], ['ترتیب', '100'], ['لمبائی', '60 بائٹ']] },
+        { from: 1, to: 3, icon: '✉️', text: 'روٹر نے خط سرور تک پہنچایا — SYN',
+          head: [['قسم', 'SYN'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 443'], ['ترتیب', '100'], ['لمبائی', '60 بائٹ']] },
+        { from: 3, to: 1, icon: '✉️', text: 'سرور: جی ہاں، میں تیار ہوں! — SYN-ACK',
+          head: [['قسم', 'SYN-ACK'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['پورٹ', '443 → 49152'], ['ترتیب', '500 · جواب 101'], ['لمبائی', '60 بائٹ']] },
+        { from: 1, to: 0, icon: '✉️', text: 'روٹر نے جواب کمپیوٹر تک پہنچایا — SYN-ACK',
+          head: [['قسم', 'SYN-ACK'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['پورٹ', '443 → 49152'], ['ترتیب', '500 · جواب 101'], ['لمبائی', '60 بائٹ']] },
+        { from: 0, to: 1, icon: '✉️', text: 'کمپیوٹر: شکریہ، رابطہ تیار! — ACK',
+          head: [['قسم', 'ACK'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 443'], ['ترتیب', 'جواب 501'], ['لمبائی', '52 بائٹ']] },
+        { from: 1, to: 3, icon: '✉️', text: 'روٹر نے آخری خط سرور تک پہنچایا — ACK',
+          head: [['قسم', 'ACK'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 443'], ['ترتیب', 'جواب 501'], ['لمبائی', '52 بائٹ']] }
+      ]
+    },
+    dns: {
+      icon: '🔍', title: 'DNS تلاش', sub: 'نام سے پتہ ڈھونڈنا', steps: 4,
+      nodes: [
+        { i: '💻', n: 'میرا کمپیوٹر', ip: '192.168.1.5' },
+        { i: '📡', n: 'روٹر', ip: '192.168.1.1' },
+        { i: '🌐', n: 'DNS سرور', ip: '8.8.8.8' },
+        { i: '🖥️', n: 'ویب سرور', ip: '93.184.216.34', dim: true }
+      ],
+      list: [
+        { from: 0, to: 1, icon: '🔍', text: 'کمپیوٹر: example.com کہاں ہے؟',
+          head: [['قسم', 'سوال (A)'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '8.8.8.8'], ['پورٹ', '53123 → 53'], ['سوال', 'example.com'], ['لمبائی', '48 بائٹ']] },
+        { from: 1, to: 2, icon: '🔍', text: 'روٹر نے سوال DNS سرور کو بھیجا',
+          head: [['قسم', 'سوال (A)'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '8.8.8.8'], ['پورٹ', '53123 → 53'], ['سوال', 'example.com'], ['لمبائی', '48 بائٹ']] },
+        { from: 2, to: 1, icon: '✅', text: 'DNS: اس کا پتہ 93.184.216.34 ہے!',
+          head: [['قسم', 'جواب'], ['ماخذ IP', '8.8.8.8'], ['منزل IP', '192.168.1.5'], ['پورٹ', '53 → 53123'], ['جواب', '93.184.216.34'], ['لمبائی', '64 بائٹ']] },
+        { from: 1, to: 0, icon: '✅', text: 'روٹر نے جواب کمپیوٹر کو دیا — پتہ مل گیا!',
+          head: [['قسم', 'جواب'], ['ماخذ IP', '8.8.8.8'], ['منزل IP', '192.168.1.5'], ['پورٹ', '53 → 53123'], ['جواب', '93.184.216.34'], ['لمبائی', '64 بائٹ']] }
+      ]
+    },
+    dhcp: {
+      icon: '🎁', title: 'DHCP تحفہ', sub: 'کمپیوٹر کو نیا IP ملنا', steps: 4,
+      nodes: [
+        { i: '💻', n: 'میرا کمپیوٹر', ip: 'ابھی کوئی IP نہیں' },
+        { i: '📡', n: 'روٹر (DHCP سرور)', ip: '192.168.1.1' },
+        { i: '🌐', n: 'DNS سرور', ip: '8.8.8.8', dim: true },
+        { i: '🖥️', n: 'ویب سرور', ip: '93.184.216.34', dim: true }
+      ],
+      list: [
+        { from: 0, to: 1, icon: '📣', text: 'کمپیوٹر (سب کو): مجھے IP چاہیے! — Discover',
+          head: [['قسم', 'Discover'], ['ماخذ IP', '0.0.0.0'], ['منزل IP', '255.255.255.255'], ['پورٹ', '68 → 67'], ['لمبائی', '300 بائٹ']] },
+        { from: 1, to: 0, icon: '🎁', text: 'روٹر: یہ لو IP — 192.168.1.5 — Offer',
+          head: [['قسم', 'Offer'], ['ماخذ IP', '192.168.1.1'], ['منزل IP', '255.255.255.255'], ['پورٹ', '67 → 68'], ['IP تحفہ', '192.168.1.5'], ['لمبائی', '300 بائٹ']] },
+        { from: 0, to: 1, icon: '🙏', text: 'کمپیوٹر: شکریہ، یہی IP رکھ لیتا ہوں — Request',
+          head: [['قسم', 'Request'], ['ماخذ IP', '0.0.0.0'], ['منزل IP', '255.255.255.255'], ['پورٹ', '68 → 67'], ['IP مانگا', '192.168.1.5'], ['لمبائی', '300 بائٹ']] },
+        { from: 1, to: 0, icon: '🎉', text: 'روٹر: ٹھیک ہے! IP تمہارا ہوا — ACK',
+          head: [['قسم', 'ACK'], ['ماخذ IP', '192.168.1.1'], ['منزل IP', '192.168.1.5'], ['پورٹ', '67 → 68'], ['IP ملا', '192.168.1.5'], ['لمبائی', '300 بائٹ']] }
+      ]
+    },
+    http: {
+      icon: '🌐', title: 'HTTP درخواست', sub: 'ویب صفحہ مانگنا', steps: 4,
+      nodes: [
+        { i: '💻', n: 'میرا کمپیوٹر', ip: '192.168.1.5' },
+        { i: '📡', n: 'روٹر', ip: '192.168.1.1' },
+        { i: '🌐', n: 'DNS سرور', ip: '8.8.8.8', dim: true },
+        { i: '🖥️', n: 'ویب سرور', ip: '93.184.216.34' }
+      ],
+      list: [
+        { from: 0, to: 1, icon: '📨', text: 'کمپیوٹر: مجھے یہ صفحہ دو! — GET /',
+          head: [['قسم', 'GET /'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 80'], ['میزبان', 'example.com'], ['لمبائی', '220 بائٹ']] },
+        { from: 1, to: 3, icon: '📨', text: 'روٹر نے درخواست سرور تک پہنچائی — GET /',
+          head: [['قسم', 'GET /'], ['ماخذ IP', '192.168.1.5'], ['منزل IP', '93.184.216.34'], ['پورٹ', '49152 → 80'], ['میزبان', 'example.com'], ['لمبائی', '220 بائٹ']] },
+        { from: 3, to: 1, icon: '📄', text: 'سرور: لو، صفحہ تیار ہے! — 200 OK',
+          head: [['قسم', '200 OK'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['پورٹ', '80 → 49152'], ['صفحہ', '1,240 بائٹ'], ['لمبائی', '1,240 بائٹ']] },
+        { from: 1, to: 0, icon: '📄', text: 'روٹر نے صفحہ کمپیوٹر کو دیا — صفحہ کھل گیا! 🎉',
+          head: [['قسم', '200 OK'], ['ماخذ IP', '93.184.216.34'], ['منزل IP', '192.168.1.5'], ['پورٹ', '80 → 49152'], ['صفحہ', '1,240 بائٹ'], ['لمبائی', '1,240 بائٹ']] }
+      ]
+    }
+  };
+  var LESSON_ORDER = ['tcp', 'dns', 'dhcp', 'http'];
+
+  var st = null;          // lab state, null when closed
+  var rafId = 0, lastTs = 0;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function lesson(){ return LESSONS[st.lesson]; }
+  function stepMs(){ return SPEEDS[st.speed] || SPEEDS.normal; }
+
+  // ---- CSS (injected once; replaces any older pe-css) ----
+  function ensureCss(){
+    var old = $('pe-css'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var css = document.createElement('style'); css.id = 'pe-css';
+    css.textContent =
+      '.pe-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#0b2a4a,#071a30);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.pe-box{width:min(920px,100%);margin:auto}' +
+      '.pe-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.pe-head h2{margin:0;font-size:1.6rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.pe-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.05rem/1 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00}' +
+      '.pe-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.pe-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.pe-btn.sm{padding:8px 14px;font-size:.95rem}' +
+      '.pe-btn.on{background:#6fffd2;box-shadow:0 4px 0 #0d9488}' +
+      '.pe-lessons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}' +
+      '.pe-lesson{flex:1 1 160px;max-width:210px;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 8px;color:#fff;cursor:pointer;font:800 1.05rem/1.5 "Segoe UI",Tahoma,sans-serif}' +
+      '.pe-lesson .ic{font-size:2.2rem;display:block;line-height:1.2}' +
+      '.pe-lesson small{display:block;font-size:.9rem;color:#cfe6ff;font-weight:600}' +
+      '.pe-lesson.on{border-color:#ffd84d;background:rgba(255,216,77,.18);box-shadow:0 0 0 3px rgba(255,216,77,.25)}' +
+      '.pe-net{position:relative;height:170px;margin-top:14px;background:linear-gradient(180deg,#0e3a5c,#0a2c48);border:3px solid rgba(255,255,255,.35);border-radius:22px;overflow:hidden}' +
+      '.pe-road{position:absolute;left:6%;right:6%;top:64px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#ffd84d 0 18px,transparent 18px 34px);opacity:.85}' +
+      '.pe-node{position:absolute;top:14px;transform:translateX(-50%);text-align:center;width:120px;z-index:2}' +
+      '.pe-node .ic{font-size:3rem;line-height:1;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}' +
+      '.pe-node .nm{font-weight:800;font-size:1rem;line-height:1.4;display:block;margin-top:2px}' +
+      '.pe-node .ip{font-size:.85rem;color:#9fd8ff;direction:ltr;unicode-bidi:isolate;display:block}' +
+      '.pe-node.dim{opacity:.32;filter:grayscale(1)}' +
+      '.pe-pkt{position:absolute;top:44px;left:10%;transform:translateX(-50%);z-index:5;cursor:pointer;text-align:center;will-change:left}' +
+      '.pe-pkt .bubble{font-size:2.4rem;line-height:1;display:block;filter:drop-shadow(0 0 12px rgba(255,216,77,.95)) drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:peBob 1s ease-in-out infinite}' +
+      '@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}' +
+      '.pe-pkt .tag{font-size:.8rem;font-weight:800;color:#2a1a00;background:#ffd84d;border-radius:999px;padding:1px 8px;white-space:nowrap}' +
+      '.pe-hint{text-align:center;color:#cfe6ff;font-size:.98rem;margin:10px 0 0;line-height:1.6}' +
+      '.pe-controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}' +
+      '.pe-speed{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}' +
+      '.pe-steps{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}' +
+      '.pe-step{display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;font:700 1.02rem/1.6 "Segoe UI",Tahoma,sans-serif}' +
+      '.pe-step .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-weight:800}' +
+      '.pe-step.done .n{background:#22c55e}' +
+      '.pe-step.now{border-color:#ffd84d;background:rgba(255,216,77,.16)}' +
+      '.pe-step.now .n{background:#ffd84d;color:#2a1a00}' +
+      '.pe-step .sic{font-size:1.4rem}' +
+      '.pe-header{margin-top:12px;background:rgba(255,255,255,.96);color:#1e293b;border-radius:16px;padding:12px 16px;box-shadow:0 8px 22px rgba(0,0,0,.35)}' +
+      '.pe-header h3{margin:0 0 6px;font-size:1.15rem;color:#0b2a4a}' +
+      '.pe-header .hrow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #cbd5e1;font-size:1.02rem}' +
+      '.pe-header .hrow:last-child{border-bottom:0}' +
+      '.pe-header .hk{font-weight:800}' +
+      '.pe-header .hv{direction:ltr;unicode-bidi:isolate;font-weight:700}' +
+      '.pe-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.15rem;font-weight:800;line-height:1.7}' +
+      'body.pe-open #clean-byte-fab,body.pe-open #master-hub-fab,body.pe-open .hint-btn-clean,body.pe-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.pe-head h2{font-size:1.3rem}.pe-node{width:84px}.pe-node .ic{font-size:2.2rem}.pe-node .nm{font-size:.85rem}.pe-net{height:150px}.pe-pkt .bubble{font-size:2rem}}' +
+      '@media (prefers-reduced-motion:reduce){.pe-pkt .bubble{animation:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Rendering ----
+  function renderNodes(){
+    var host = $('peNet'); if (!host) return;
+    var L = lesson();
+    var html = '<div class="pe-road" aria-hidden="true"></div>';
+    L.nodes.forEach(function(nd, i){
+      html += '<div class="pe-node' + (nd.dim ? ' dim' : '') + '" style="left:' + (NODE_X[i] * 100) + '%">' +
+        '<span class="ic" aria-hidden="true">' + esc(nd.i) + '</span>' +
+        '<span class="nm">' + esc(nd.n) + '</span><span class="ip">' + esc(nd.ip) + '</span></div>';
+    });
+    html += '<div class="pe-pkt" id="pePkt" data-pe="packet" role="button" aria-label="پیکٹ کھولو" style="left:' + (st.px * 100) + '%">' +
+      '<span class="bubble" aria-hidden="true">' + esc(st.pktIcon || '✉️') + '</span><span class="tag">پیکٹ</span></div>';
+    host.innerHTML = html;
+  }
+  function renderSteps(){
+    var host = $('peSteps'); if (!host) return;
+    var L = lesson();
+    host.innerHTML = L.list.map(function(s, i){
+      var cls = 'pe-step' + (i < st.step ? ' done' : '') + (i === st.current ? ' now' : '');
+      return '<li><button type="button" class="' + cls + '" data-pe="stepgoto" data-i="' + i + '">' +
+        '<span class="n">' + (i < st.step ? '✓' : (i + 1)) + '</span>' +
+        '<span class="sic" aria-hidden="true">' + esc(s.icon) + '</span>' +
+        '<span>' + esc(s.text) + '</span></button></li>';
+    }).join('');
+  }
+  function renderHeader(){
+    var host = $('peHeader'); if (!host) return;
+    if (st.current < 0) { host.innerHTML = ''; host.style.display = 'none'; return; }
+    var s = lesson().list[st.current];
+    host.style.display = '';
+    host.innerHTML = '<h3>✉️ پیکٹ کے اندر کیا ہے؟</h3><p style="margin:0 0 6px;font-weight:700">' + esc(s.text) + '</p>' +
+      s.head.map(function(h){ return '<div class="hrow"><span class="hk">' + esc(h[0]) + '</span><span class="hv">' + esc(h[1]) + '</span></div>'; }).join('');
+  }
+  function renderDone(){
+    var host = $('peDone'); if (!host) return;
+    if (st.step >= lesson().list.length) {
+      host.style.display = '';
+      host.innerHTML = '🎉 سبق مکمل! اب تم جانتے ہو پیکٹ کیسے سفر کرتا ہے۔<br><button type="button" class="pe-btn" data-pe="replay">🔄 دوبارہ دیکھو</button>';
+      try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', 'packet-explorer:' + st.lesson, { stage: 'lab', passed: true }); } catch(e){}
+      try { if (typeof window.burstConfetti === 'function') window.burstConfetti(40); } catch(e){}
+    } else { host.style.display = 'none'; host.innerHTML = ''; }
+  }
+  function renderLessons(){
+    var host = $('peLessons'); if (!host) return;
+    host.innerHTML = LESSON_ORDER.map(function(id){
+      var L = LESSONS[id];
+      return '<button type="button" class="pe-lesson' + (id === st.lesson ? ' on' : '') + '" data-pe="lesson" data-id="' + id + '">' +
+        '<span class="ic" aria-hidden="true">' + esc(L.icon) + '</span>' + esc(L.title) +
+        '<small>' + esc(L.sub) + ' • ' + L.list.length + ' قدم</small></button>';
+    }).join('');
+  }
+  function renderSpeed(){
+    var host = $('peSpeed'); if (!host) return;
+    host.querySelectorAll('[data-pe^="speed-"]').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-pe') === 'speed-' + st.speed);
+    });
+  }
+  function renderAll(){
+    renderLessons(); renderNodes(); renderSteps(); renderHeader(); renderDone(); renderSpeed();
+  }
+  function movePacket(){
+    var p = $('pePkt'); if (p) p.style.left = (st.px * 100) + '%';
+  }
+
+  // ---- Animation engine ----
+  // anim: { i, from, to, elapsed, dur, mode:'play'|'manual' }. Manual anims commit
+  // their state immediately at press time (so tests see the step at once); play
+  // anims commit when they finish travelling.
+  function commitStep(i){
+    st.step = i + 1;
+    st.current = i;
+    st.pktIcon = lesson().list[i].icon;
+    renderSteps(); renderHeader(); renderDone();
+  }
+  function startAnim(i, dur, mode){
+    var s = lesson().list[i];
+    st.anim = { i: i, from: NODE_X[s.from], to: NODE_X[s.to], elapsed: 0, dur: dur, mode: mode };
+    st.px = NODE_X[s.from];
+    movePacket();
+  }
+  function snapAnim(){
+    if (!st.anim) return;
+    st.px = st.anim.to; movePacket();
+    st.anim = null;
+  }
+  function loop(ts){
+    if (!st) { rafId = 0; return; }
+    var dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+    if (!st.paused) {
+      if (st.anim) {
+        st.anim.elapsed += dt * 1000;
+        var p = Math.min(1, st.anim.elapsed / st.anim.dur);
+        st.px = st.anim.from + (st.anim.to - st.anim.from) * p;
+        movePacket();
+        if (p >= 1) {
+          var mode = st.anim.mode, i = st.anim.i;
+          st.anim = null;
+          if (mode === 'play') {
+            commitStep(i);
+            st.dwellUntil = Date.now() + 350;
+          }
+        }
+      } else if (st.playing && st.step < lesson().list.length) {
+        if (!st.dwellUntil || Date.now() >= st.dwellUntil) {
+          st.dwellUntil = 0;
+          startAnim(st.step, stepMs(), 'play');
+        }
+      } else if (st.playing && st.step >= lesson().list.length) {
+        st.playing = false;
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // ---- Actions ----
+  function play(){
+    if (st.step >= lesson().list.length) resetLesson();
+    st.playing = true; st.paused = false;
+  }
+  function pause(){ st.paused = true; st.playing = false; }
+  function stepOnce(){
+    // If a play animation is mid-flight, this press finishes THAT step now.
+    if (st.anim && st.anim.mode === 'play') {
+      var i = st.anim.i;
+      snapAnim();
+      commitStep(i);
+      st.playing = false; st.paused = false;
+      return;
+    }
+    if (st.anim) { snapAnim(); } // a manual animation is only visual; state is already committed
+    if (st.step >= lesson().list.length) return;
+    var n = st.step;
+    st.playing = false; st.paused = false;
+    commitStep(n);
+    startAnim(n, 500, 'manual');
+  }
+  function gotoStep(i){
+    if (i < 0 || i >= lesson().list.length) return;
+    st.playing = false; st.paused = false;
+    if (st.anim) { st.anim = null; }
+    commitStep(i);
+    startAnim(i, 500, 'manual');
+  }
+  function resetLesson(){
+    st.step = 0; st.current = -1; st.playing = false; st.paused = false;
+    st.anim = null; st.dwellUntil = 0; st.pktIcon = '✉️';
+    st.px = NODE_X[lesson().list[0].from];
+    renderSteps(); renderHeader(); renderDone(); renderNodes();
+  }
+  function switchLesson(id){
+    if (!LESSONS[id]) return;
+    st.lesson = id;
+    resetLesson();
+    renderLessons();
+  }
+
+  // ---- Open / close ----
+  function open(lessonId){
+    close();
+    ensureCss();
+    st = {
+      lesson: (lessonId && LESSONS[lessonId]) ? lessonId : 'tcp',
+      step: 0, current: -1, playing: false, paused: false,
+      speed: 'normal', px: NODE_X[0], pktIcon: '✉️',
+      anim: null, dwellUntil: 0
+    };
+    var ov = document.createElement('div');
+    ov.id = 'peOverlay'; ov.className = 'pe-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.innerHTML =
+      '<div class="pe-box" id="peBox">' +
+      '<div class="pe-head"><h2>📦 پیکٹ ایکسپلورر</h2>' +
+      '<button type="button" class="pe-btn ghost sm" data-pe="close">✖ بند کریں</button></div>' +
+      '<p class="pe-hint">پیکٹ کمپیوٹر سے سرور تک کیسے جاتا ہے؟ ▶️ دباؤ اور دیکھو!</p>' +
+      '<div class="pe-lessons" id="peLessons"></div>' +
+      '<div class="pe-net" id="peNet"></div>' +
+      '<p class="pe-hint">💡 پیکٹ یا کسی قدم پر کلک کرو — اس کے اندر کیا ہے، دیکھو!</p>' +
+      '<div class="pe-controls">' +
+      '<button type="button" class="pe-btn" data-pe="play">▶️ چلاؤ</button>' +
+      '<button type="button" class="pe-btn ghost" data-pe="pause">⏸ روکو</button>' +
+      '<button type="button" class="pe-btn ghost" data-pe="step">⏭ اگلا قدم</button>' +
+      '<button type="button" class="pe-btn ghost" data-pe="replay">🔄 دوبارہ</button>' +
+      '</div>' +
+      '<div class="pe-speed" id="peSpeed">' +
+      '<button type="button" class="pe-btn sm ghost" data-pe="speed-slow">🐢 آہستہ</button>' +
+      '<button type="button" class="pe-btn sm ghost" data-pe="speed-normal">🚶 عام</button>' +
+      '<button type="button" class="pe-btn sm ghost" data-pe="speed-fast">🐇 تیز</button>' +
+      '</div>' +
+      '<ol class="pe-steps" id="peSteps"></ol>' +
+      '<div class="pe-header" id="peHeader" style="display:none"></div>' +
+      '<div class="pe-done" id="peDone" style="display:none"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('pe-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    renderAll();
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function onClick(e){
+    if (!st) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-pe]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-pe');
+    if (act === 'close') { close(); }
+    else if (act === 'play') { play(); }
+    else if (act === 'pause') { pause(); }
+    else if (act === 'step') { stepOnce(); }
+    else if (act === 'replay') { resetLesson(); }
+    else if (act === 'lesson') { switchLesson(t.getAttribute('data-id')); }
+    else if (act === 'stepgoto') { gotoStep(parseInt(t.getAttribute('data-i'), 10)); }
+    else if (act === 'packet') { if (st.current >= 0) renderHeader(); }
+    else if (act && act.indexOf('speed-') === 0) { st.speed = act.slice(6); renderSpeed(); }
+  }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape') close();
+  }
+  function close(){
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.body.classList.remove('pe-open');
+    var ov = $('peOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  window.openPacketExplorer = open;
+  window.closePacketExplorer = close;
+  window.PacketExplorer = {
+    version: 1,
+    lessons: function(){ return LESSON_ORDER.slice(); },
+    state: function(){
+      if (!st) return null;
+      return { lesson: st.lesson, step: st.step, current: st.current, playing: st.playing, paused: st.paused, speed: st.speed, steps: lesson().list.length, px: st.px };
+    }
+  };
 })();
 </script>
 <script data-inlined="stories-v4.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
@@ -25141,6 +25546,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       var body = '<div class="cha-lab2"><div><div id="cha-term-host"></div><div class="cha-chips" style="margin-top:8px">' + LV.quick.map(function(c){ return '<button class="cha-btn sm ghost cha-ltr" data-tcmd="' + c + '">' + c + '</button>'; }).join('') + '</div></div>' +
         '<div class="cha-labside" id="cha-lab-av">' + CHA.ui.avatar({ byte:true }, { state:'idle', size:110, label:rn('byte') }) + H().bubble('Har command type karo, main madad karunga!', 'کمانڈ لکھو، میں مدد کروں گا!') +
         (window.openTypingGame ? '<button type="button" class="cha-btn" data-labtyping="1">⌨️ ' + L('ٹائپنگ کھیل','Typing game') + '</button>' : '') +
+        (window.openPacketExplorer ? '<button type="button" class="cha-btn" data-labpacket="1">📦 ' + L('پیکٹ ایکسپلورر','Packet Explorer') + '</button><small class="cha-dim cha-doc-entry-sub">' + L('پیکٹ کیسے سفر کرتے ہیں — TCP، DNS، DHCP، HTTP (فرضی ڈیٹا)','How packets travel — TCP, DNS, DHCP, HTTP (simulated data)') + '</small>' : '') +   /* PACKET EXPLORER v9.0.8 (packet-explorer.js) */
         (CHA.screens.netlab ? '<button type="button" class="cha-btn cha-nl-entry" data-go="netlab">🌐 ' + L('نیٹ ورک لیب','Network Lab') + '</button><small class="cha-dim cha-doc-entry-sub">' + L('IP، DNS، TCP، فائر وال… تصویروں اور مشقوں سے (فرضی ڈیٹا)','IP, DNS, TCP, firewalls… with pictures and exercises (simulated data)') + '</small>' : '') +   /* NET-LAB 2026-11-30 (netlab.js) */
         (CHA.screens.doctor ? '<button type="button" class="cha-btn cha-doc-entry" data-go="doctor">🛠️ ' + L('کمپیوٹر ڈاکٹر لیب','Computer Doctor Lab') + '</button><small class="cha-dim cha-doc-entry-sub">' + L('فرضی کمپیوٹر ٹھیک کرو: 16 تصویری مشن + 4 ٹرمینل کیس','Fix a pretend computer: 16 picture missions + 4 terminal cases') + '</small>' : '') + '</div></div>' +
         '<div class="cha-labmore">' + tabs + '</div>';
@@ -25151,6 +25557,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       if (d.tcmd){ var h = document.getElementById('cha-term-host'); if (h && h.__term) h.__term.run(d.tcmd); return true; }
       if (d.labtry){ CHA.labV9.tryCmd(d.labtry); return true; }
       if (d.labtyping){ if (window.openTypingGame) window.openTypingGame(); return true; }
+      if (d.labpacket){ if (window.openPacketExplorer) window.openPacketExplorer(); return true; }
     }
   };
 
@@ -26957,8 +27364,8 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
   var Paint = CHA.paint = {
     /* paintings are plain images (cheap on Intel HD 520); the 'low' graphics tier only stops their animation (CSS). */
     on: function(){ return !window.CHA_NO_PAINT; },
-    url: function(n){ return window.__CHA_ARTU(n); },
-    img: function(n, cls, alt){ return '<img class="' + (cls || '') + '" src="' + window.__CHA_ARTU(n) + '" alt="' + esc(alt || '') + '" draggable="false" decoding="async" loading="lazy">'; },
+    url: function(n){ return ART + n + '.webp'; },
+    img: function(n, cls, alt){ return '<img class="' + (cls || '') + '" src="' + ART + n + '.webp" alt="' + esc(alt || '') + '" draggable="false" decoding="async" loading="lazy">'; },
     heroKey: function(look){ var o = look && look.outfit; return HERO[o] ? o : 'blue'; },
     drawn: function(look){ return !!(look && look.art === 'drawn'); },
     hero: function(look, mood){ return Paint.img('hero_' + Paint.heroKey(look) + '_' + (mood === 'cheer' ? 'cheer' : 'happy'), 'cha-pimg'); },
@@ -26969,7 +27376,7 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
       var k = Paint.heroKey(look);
       return '<span class="cha-pf hf">' + Paint.img('hero_' + k + '_happy', 'cha-pimg m-happy') + Paint.img('hero_' + k + '_cheer', 'cha-pimg m-cheer') + '<i class="cha-oops" aria-hidden="true">?</i></span>';
     },
-    scene: function(n, cls, inner){ return '<div class="cha-scene ' + (cls || '') + '" style="background-image:url(' + window.__CHA_ARTU(n) + ')">' + (inner || '') + '</div>'; }
+    scene: function(n, cls, inner){ return '<div class="cha-scene ' + (cls || '') + '" style="background-image:url(' + ART + n + '.webp)">' + (inner || '') + '</div>'; }
   };
 
   function wrap(){
@@ -26990,11 +27397,11 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
     var origIsland = CHA.art2.island, origBanner = CHA.art2.worldBanner;
     CHA.art2.island = function(id, locked){
       if (!Paint.on()) return origIsland(id, locked);
-      return '<span class="cha-planet' + (locked ? ' locked' : '') + '" data-world-art="w' + id + '" style="background-image:url(' + window.__CHA_ARTU('w' + id) + ')" aria-hidden="true"><i class="ring"></i><i class="shine"></i></span>';
+      return '<span class="cha-planet' + (locked ? ' locked' : '') + '" data-world-art="w' + id + '" style="background-image:url(' + ART + 'w' + id + '.webp)" aria-hidden="true"><i class="ring"></i><i class="shine"></i></span>';
     };
     CHA.art2.worldBanner = function(id){
       if (!Paint.on()) return origBanner(id);
-      return '<div class="cha-wbanner p" style="background-image:url(' + window.__CHA_ARTU('w' + id) + ')"></div>';
+      return '<div class="cha-wbanner p" style="background-image:url(' + ART + 'w' + id + '.webp)"></div>';
     };
 
     /* ---------- painted 2.5D campus ---------- */
@@ -27023,13 +27430,15 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
         (a ? '<button class="cha-pchar phero" data-go="profile" style="left:39%;top:86%" aria-label="' + LA('ہیرو پروفائل','Hero Profile') + '">' + Paint.hero(look, 'happy') + '<bdi class="nm">' + esc(a.name) + '</bdi></button>' : '');
       var fx = '<i class="cha-fount" aria-hidden="true"></i><i class="cha-spark s1"></i><i class="cha-spark s2"></i><i class="cha-spark s3"></i><i class="cha-cloud c1"></i><i class="cha-cloud c2"></i>';
       var scene = '<div class="cha-pcampus-box"><div class="cha-pcampus-wrap"><div class="cha-pcampus cha-campus3d" role="group" aria-label="' + LA('3D اکیڈمی کیمپس','3D Academy Campus') + '">' +
-        '<img class="bg" src="' + window.__CHA_ARTU('campus_bg') + '" alt="" draggable="false">' + fx + blds + chars + '</div></div>' +
+        '<img class="bg" src="' + ART + 'campus_bg.webp" alt="" draggable="false">' + fx + blds + chars + '</div></div>' +
         /* v9 2026-11-24: Galaxy World Map portal right on the main campus view (owner: map must not hide behind the campus) */
         '<button class="cha-galaxy-cta" data-go="map" aria-label="' + LA('گلیکسی ورلڈ میپ','Galaxy World Map') + '"><span class="orb" aria-hidden="true">🌌</span><span class="t"><b>' + L('گلیکسی ورلڈ میپ','Galaxy World Map') + '</b><small>' + L('12 دنیائیں منتظر ہیں!','12 worlds are waiting!') + '</small></span><span class="go" aria-hidden="true">➜</span></button></div>';
       /* v9 2026-11-24: phones show only part of the panning campus, so every building is also a button here (owner: buttons missing on phone) */
-      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.map(function(d){
-          var at = d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
-          return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + Paint.img(IMG[d.id], 'qimg') +
+      /* v9.0.8: Packet Explorer card — openly on the main campus grid (owner: every child must find it at once) */
+      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.concat([{ id:'packet', ur:'پیکٹ ایکسپلورر', en:'Packet Explorer', c:'#0ea5e9' }]).map(function(d){
+          var at = d.id === 'packet' ? 'data-labpacket="1"' : d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
+          var im = d.id === 'packet' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">📦</span>' : Paint.img(IMG[d.id], 'qimg');
+          return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + im +
             '<span>' + (d.id === 'advanced' && !wingOpen ? '🔒 ' : '') + L(d.ur, d.en) + '</span></button>'; }).join('') + '</div>';
       setTimeout(centreCampus, 30);
       return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-spacer" style="flex:1"></span>' +
