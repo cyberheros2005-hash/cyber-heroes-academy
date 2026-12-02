@@ -12472,16 +12472,17 @@ setInterval(() => {
     }
   };
 })();
-</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.3.0 Step 3, 2026-12-02).
-   Step 3 of the roadmap restructure: Stages 10–13 playable (new simulated labs in
-   roadmap-stages10-13.js + links to Master Classroom Password / Cyber Security labs).
-   Stages 14–16 show as previews ("coming soon") with their age rule — no fake lessons.
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.4.0 Step 4, 2026-12-02).
+   Step 4 of the roadmap restructure — the FINAL step: Stages 14–16 playable
+   (new simulated labs in roadmap-stages14-16.js: Report, Capstone, Career).
+   All 16 stages are now playable — no stage remains "coming soon".
    - Map screen: #/roadmap (16 stage cards in order, progress per stage).
    - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
    - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
      shown as "کھولے گئے" — never claimed as lesson completion.
    - Age gating (handover defaults): stages 1–5 open for all ages; 13+ stages (7–14, 16)
-     show 🔒 for under-13 heroes; offensive content stays 13+ and simulated-only.
+     show 🔒 for under-13 heroes; Stage 15's concepts are open to all ages, its full
+     project is 13+; offensive content stays 13+ and simulated-only.
    - 100% original code, zero dependencies, zero network, no camera.
    Entry points: campus quick grid card (cha-paint.js) + Galaxy World Map button (cha-shell.js).
    © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
@@ -12489,7 +12490,7 @@ setInterval(() => {
   "use strict";
   var CHA = window.CHA = window.CHA || {};
   if (CHA.roadmap) return;
-  var VERSION = 3;
+  var VERSION = 4;
   var KEY = 'ch_roadmap_v1';
 
   function S(){ return CHA.shell; }
@@ -12616,13 +12617,28 @@ setInterval(() => {
         { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:14, ic:'📝', ur:'رپورٹنگ اور پیشہ ورانہ مشق', en:'Reporting & Professional Practice', age:'teen',
       desc:['جو ملا، صاف لکھیں — ثبوت کے ساتھ۔','Write what you found, clearly — with evidence.'],
-      learn:['رپورٹ کیسے لکھیں','ثبوت دستاویزی کرنا','دوبارہ جانچ (retest)'] },
+      learn:['رپورٹ کیسے لکھیں','ثبوت دستاویزی کرنا','دوبارہ جانچ (retest)'],
+      items:[
+        { ic:'📖', ur:'سبق: رپورٹ کیسے لکھیں', note:'رپورٹ لیب — سبق', kind:'fn', fn:'report-lesson', teen:true },
+        { ic:'📝', ur:'مشن: رپورٹ لکھو', note:'خلاصہ، ترتیب، سفارش — رپورٹ تیار کرو', kind:'fn', fn:'report-write', teen:true },
+        { ic:'🔍', ur:'لیب: ثبوت دستاویزی کرو', note:'ہر خامی کے ساتھ صحیح ثبوت جوڑو', kind:'fn', fn:'report-evidence', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:15, ic:'🧪', ur:'عملی لیبز اور پروجیکٹس', en:'Practical Labs & Projects', age:'mixed',
       desc:['اپنی لیب بنائیں اور پروجیکٹ مکمل کریں۔','Build your own lab and finish a project.'],
-      learn:['فرضی لیب بنانا','اسکیننگ کی مشق (فرضی)','ویب آڈٹ (فرضی ایپ) اور پیشہ ورانہ رپورٹ'] },
+      learn:['فرضی لیب بنانا','اسکیننگ کی مشق (فرضی)','ویب آڈٹ (فرضی ایپ) اور پیشہ ورانہ رپورٹ'],
+      items:[
+        { ic:'📖', ur:'سبق: اپنا پروجیکٹ', note:'فرضی دکان محفوظ کرو — سبق', kind:'fn', fn:'capstone-lesson' },
+        { ic:'🧪', ur:'مشن: دکان محفوظ کرو', note:'5 کمزوریاں ڈھونڈو اور ٹھیک کرو', kind:'fn', fn:'capstone', teen:true },
+        { ic:'📝', ur:'لیب: آخری رپورٹ', note:'پروجیکٹ کی مکمل رپورٹ لکھو', kind:'fn', fn:'capstone-report', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview' } ] },
     { n:16, ic:'🎓', ur:'کیریئر اور سرٹیفکیٹس', en:'Career & Certifications', age:'teen',
       desc:['سائبر سیکیورٹی میں کیریئر — راستہ اور سرٹیفکیٹ۔','A career in cybersecurity — the path and certificates.'],
-      learn:['Security+، eJPT، OSCP، CEH کا تعارف','کیریئر راستے: Pentester، Red Team، AppSec','والدین: بچے کے کیریئر کی رہنمائی Parent Zone میں ملے گی'] }
+      learn:['Security+، eJPT، OSCP، CEH کا تعارف','کیریئر راستے: Pentester، Red Team، AppSec','والدین: بچے کے کیریئر کی رہنمائی Parent Zone میں ملے گی'],
+      items:[
+        { ic:'🧭', ur:'سبق: کیریئر کے راستے', note:'کیریئر لیب — راستے', kind:'fn', fn:'career-paths', teen:true },
+        { ic:'🎓', ur:'لیب: سرٹیفکیٹ گائیڈ', note:'Security+، eJPT، OSCP، CEH کا تعارف', kind:'fn', fn:'career-certs', teen:true },
+        { ic:'🗺️', ur:'مشن: میرا سفر', note:'اپنی ترقی دیکھو + والدین کے لیے رہنمائی', kind:'fn', fn:'career-journey', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] }
   ];
 
   /* ---------------- progress (honest: counts items OPENED, not lessons completed) ---------------- */
@@ -12678,9 +12694,9 @@ setInterval(() => {
     }).join('');
     var body = '<p class="cha-note">🗺️ ' + L('سائبر سیکیورٹی کا پورا راستہ — 16 مرحلے، ترتیب سے۔ ہر مرحلہ ایک دنیا ہے: سبق، مشن، لیب، کوئز، بیج۔','The full cybersecurity path — 16 stages, in order. Each stage is a world: lesson, mission, lab, quiz, badge.') + '</p>' +
       '<p class="cha-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>' +
-      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 13</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
+      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 16</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
       '<ul class="cha-mlist cha-rm-list">' + rows + '</ul>' +
-      '<p class="cha-note">' + L('مرحلہ 14–16 اگلے قدموں میں بنیں گے — پہلے 1–13 سے شروع کریں۔','Stages 14–16 will be built in later steps — start with 1–13.') + '</p>';
+      '<p class="cha-note">' + L('تمام 16 مرحلے تیار ہیں — ترتیب سے کھیلو، ہر مرحلے میں سبق، مشن، لیب، کوئز، بیج۔','All 16 stages are ready — play them in order: lesson, mission, lab, quiz, badge in every stage.') + '</p>';
     return panel('🗺️', '16 مرحلے', '16 Stages', body);
   }
 
@@ -12695,7 +12711,7 @@ setInterval(() => {
       var learn = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
       var body = head + '<h3>📚 ' + L('اس مرحلے میں کیا سیکھیں گے؟','What will you learn in this stage?') + '</h3><ul>' + learn + '</ul>' +
         (locked ? '<p class="cha-note">🔒 ' + L('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.') + '</p>' : '') +
-        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–13 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–13 first.') + '</p>' +
+        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔','This stage is still being built — it comes in a later step.') + '</p>' +
         '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="roadmap">🗺️ ' + L('واپس نقشے پر','Back to the map') + '</button></div>';
       return panel(st.ic, 'مرحلہ ' + st.n + ': ' + st.ur, 'Stage ' + st.n + ': ' + st.en, body);
     }
@@ -12750,6 +12766,7 @@ setInterval(() => {
         } else if (it.kind === 'fn'){
           if (window.RoadmapLabs && window.RoadmapLabs.open(it.fn)) return true;
           if (window.RoadmapLabs10 && window.RoadmapLabs10.open(it.fn)) return true;
+          if (window.RoadmapLabs14 && window.RoadmapLabs14.open(it.fn)) return true;
           if (it.fn === 'packet' && window.openPacketExplorer) window.openPacketExplorer();
         }
         return true;
@@ -13900,6 +13917,576 @@ setInterval(() => {
         wifi: { scanned: st.wifi.scanned, connected: st.wifi.connected, safe: wifiConnectedSafe(), perms: Object.keys(st.wifi.perms), permsDone: wifiPermsDone(), done: wifiDone() },
         exploit: { fixed: Object.keys(st.exploit.fixed), chance: attackerChance(), done: exploitDone() },
         adv: { checked: Object.keys(st.adv.checked), sev: st.adv.sev, reported: st.adv.reported, done: advDone() } };
+    }
+  };
+})();
+</script>
+<script data-inlined="roadmap-stages14-16.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== ROADMAP STAGES 14–16 LABS v1 (roadmap-stages14-16.js) — v9.4.0 Step 4, 2026-12-02 =====
+// Simulated labs for the 16-stage roadmap, Stages 14–16 — the FINAL step: after
+// this, all 16 stages are playable. 100% original code, zero dependencies, zero
+// network, no camera. EVERYTHING is fake and in-app. Defence first, permission
+// first, simulated only. Age rule (handover defaults): Stages 14 and 16 are 13+
+// ONLY; Stage 15's concepts are open to all ages, its full project is 13+.
+// Labs (one shared overlay shell, tabs per lab — same pattern as roadmap-stages6-9.js
+// and roadmap-stages10-13.js):
+//   • Report Lab — build a professional report from fake findings: executive
+//     summary, findings in severity order, evidence, recommendations (Stage 14).
+//   • Capstone Lab — secure a fake small business ("بلیوں والی دکان"): 5 planted
+//     weaknesses from Stages 5–12, fix them all, write the final report (Stage 15).
+//   • Career Lab — career paths, certification concepts, and "my journey": the
+//     child's own honest roadmap progress + a Parent Zone line (Stage 16).
+// Public API mirrors packet-explorer.js / roadmap-stages6-9.js / roadmap-stages10-13.js:
+// window.RoadmapLabs14.open(name) / .close() / .state().
+// Open names: report-lesson, report-write, report-evidence, capstone-lesson,
+// capstone, capstone-report, career-paths, career-certs, career-journey.
+(function(){
+  "use strict";
+  if (window.RoadmapLabs14) return;
+
+  var VERSION = 1;
+  var st = null; // { lab, tab, report:{summary, order:[], recs:{}, ev:{}, reported}, capstone:{fixed:{}, reported}, career:{picked} }
+  // persist: lab progress survives closing/reopening (each chain item opens a fresh
+  // overlay). Page reload resets it (fresh module load).
+
+  var persist = { report: { summary: null, order: [], recs: {}, ev: {}, reported: false }, capstone: { fixed: {}, reported: false }, career: { picked: null } };
+  function persistFromSt(){
+    persist.report.summary = st.report.summary;
+    persist.report.order = st.report.order.slice();
+    persist.report.recs = Object.assign({}, st.report.recs);
+    persist.report.ev = Object.assign({}, st.report.ev);
+    persist.report.reported = st.report.reported;
+    persist.capstone.fixed = Object.assign({}, st.capstone.fixed);
+    persist.capstone.reported = st.capstone.reported;
+    persist.career.picked = st.career.picked;
+  }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function act(){ try { return window.CHA && CHA.progress ? CHA.progress.active() : null; } catch(e){ return null; } }
+  function isTeen(){ var a = act(); return !!a && +a.age >= 13; }
+  function recordPractical(id){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', id, { stage: 'lab', passed: true }); } catch(e){} }
+  function confetti(n){ try { if (typeof window.burstConfetti === 'function') window.burstConfetti(n || 40); } catch(e){} }
+
+  // ---- CSS (injected once) ----
+  function ensureCss(){
+    var old = $('r14-css'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var css = document.createElement('style'); css.id = 'r14-css';
+    css.textContent =
+      '.r14-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.r14-box{width:min(920px,100%);margin:0 auto}' +
+      '.r14-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.r14-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.r14-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.r14-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.r14-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.r14-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.r14-btn.sm{padding:8px 14px;font-size:.95rem;min-height:40px}' +
+      '.r14-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.r14-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
+      '.r14-tab{min-height:44px;padding:8px 14px;border-radius:12px 12px 0 0;border:2px solid rgba(255,255,255,.25);border-bottom:0;background:rgba(255,255,255,.06);color:#fff;font:800 1rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer}' +
+      '.r14-tab[aria-selected="true"]{background:#45e0ff;color:#0a0620}' +
+      '.r14-tab.locked{opacity:.55}' +
+      '.r14-panel{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.18);border-radius:0 14px 14px 14px;padding:14px;line-height:1.9}' +
+      '.r14-panel h3{margin:0 0 8px;color:#ffd84d;font-size:1.2rem}' +
+      '.r14-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r14-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r14-lock{background:rgba(255,138,138,.10);border:1px solid rgba(255,138,138,.4);border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}' +
+      '.r14-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.r14-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;font:inherit;cursor:pointer;min-height:110px;line-height:1.8}' +
+      '.r14-card:hover,.r14-card:focus{border-color:#ffd84d}' +
+      '.r14-card.done{border-color:#6fffd2}' +
+      '.r14-card .ic{font-size:2rem;line-height:1.2}' +
+      '.r14-card .t{font-weight:800;margin:6px 0}' +
+      '.r14-card .s{font-size:.9rem;opacity:.9}' +
+      '.r14-table{width:100%;border-collapse:collapse;margin-top:10px;line-height:1.8}' +
+      '.r14-table th,.r14-table td{border:1px solid rgba(255,255,255,.2);padding:8px 10px;text-align:right;vertical-align:top}' +
+      '.r14-table th{background:rgba(255,255,255,.12)}' +
+      '.r14-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem}' +
+      '.r14-badge.crit{background:#dc2626}.r14-badge.high{background:#ea580c}.r14-badge.med{background:#ca8a04}.r14-badge.low{background:#16a34a}.r14-badge.ok{background:#22c55e;color:#06281a}.r14-badge.lock{background:#475569}' +
+      '.r14-meter{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0}' +
+      '.r14-meter>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#eab308,#ea580c,#dc2626)}' +
+      '.r14-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.12rem;font-weight:800;line-height:1.8}' +
+      '.r14-quiz{margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}' +
+      '.r14-quiz p{margin:0 0 8px;font-weight:800}' +
+      '.r14-opt{display:block;width:100%;text-align:right;margin:5px 0;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}' +
+      '.r14-opt.right{background:#1b5e20;border-color:#6fffd2}.r14-opt.wrong{background:#5d1b1b;border-color:#ff8a8a}' +
+      'body.r14-open #clean-byte-fab,body.r14-open #master-hub-fab,body.r14-open .hint-btn-clean,body.r14-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.r14-head h2{font-size:1.3rem}.r14-grid{grid-template-columns:1fr}}' +
+      '@media (prefers-reduced-motion:reduce){.r14-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Lab definitions ----
+  var LABS = {
+    report: { icon: '📝', title: 'رپورٹ لیب — صاف لکھو، ثبوت کے ساتھ', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'findings', ic: '🔍', t: 'ثبوت' },
+      { id: 'write', ic: '✍️', t: 'رپورٹ لکھو' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    capstone: { icon: '🧪', title: 'پروجیکٹ — بلیوں والی دکان محفوظ کرو', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'shop', ic: '🏪', t: 'دکان' },
+      { id: 'report', ic: '📝', t: 'آخری رپورٹ' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    career: { icon: '🎓', title: 'کیریئر لیب — راستہ اور سرٹیفکیٹ', tabs: [
+      { id: 'paths', ic: '🧭', t: 'راستے' },
+      { id: 'certs', ic: '🎓', t: 'سرٹیفکیٹ' },
+      { id: 'journey', ic: '🗺️', t: 'میرا سفر' } ] }
+  };
+
+  // ---- Report lab data (all fake — findings from the fake test of school-app.test, Stage 13) ----
+  var REPORT_FINDINGS = [
+    { id: 'f1', t: 'لاگ اِن کے بغیر ایڈمن صفحہ', sev: 'نازک', rank: 0,
+      ev: 'بغیر لاگ اِن کے /admin کھل گیا — اسکرین شاٹ محفوظ ہے۔',
+      evWrong: 'ایڈمن صفحہ خوبصورت لگتا ہے — یہی ثبوت ہے۔',
+      rec: 'ہر حساس صفحے پر لاگ اِن + اجازت چیک کرو۔',
+      recs: ['ہر حساس صفحے پر لاگ اِن + اجازت چیک کرو۔', 'ایڈمن صفحہ ہٹا دو۔', 'ایڈمن صفحے کا لنک سب کو بھیج دو۔'] },
+    { id: 'f2', t: 'ان پٹ چیک نہیں — خاص حروف چل گئے', sev: 'زیادہ', rank: 1,
+      ev: 'فارم میں < > لکھے — سرور نے بغیر چیک کے قبول کر لیے۔',
+      evWrong: 'فارم کا رنگ نیلا ہے — یہی ثبوت ہے۔',
+      rec: 'یوزر کا متن ہمیشہ escape کرو۔',
+      recs: ['یوزر کا متن ہمیشہ escape کرو۔', 'فارم بند کر دو۔', 'کچھ مت کرو، یہ مسئلہ نہیں۔'] },
+    { id: 'f3', t: 'API بغیر ٹوکن کے ڈیٹا دیتی ہے', sev: 'زیادہ', rank: 1,
+      ev: 'بغیر ٹوکن کے API سے ڈیٹا مل گیا — لاگ محفوظ ہے۔',
+      evWrong: 'API کا نام لمبا ہے — یہی ثبوت ہے۔',
+      rec: 'ہر API کال پر ٹوکن چیک کرو۔',
+      recs: ['ہر API کال پر ٹوکن چیک کرو۔', 'API بند کر دو۔', 'ٹوکن سب کو دے دو۔'] },
+    { id: 'f4', t: 'پرانا سافٹ ویئر — پیچ دستیاب', sev: 'درمیانی', rank: 2,
+      ev: 'ورژن 1.0 چل رہا ہے — نیا ورژن 1.4 میں پیچ ہے۔',
+      evWrong: 'کمپیوٹر پرانا لگتا ہے — یہی ثبوت ہے۔',
+      rec: 'پیچ لگاؤ اور ورژن اپڈیٹ کرو۔',
+      recs: ['پیچ لگاؤ اور ورژن اپڈیٹ کرو۔', 'سافٹ ویئر ہٹا دو۔', 'کچھ مت کرو، پرانا ورژن ٹھیک ہے۔'] }
+  ];
+  var SUMMARY_OPTS = [
+    { id: 'good', t: 'ہم نے فرضی اسکول ایپ کی اجازت سے جانچ کی — 4 خامیاں ملیں، سب سے خطرناک لاگ اِن والی ہے۔ پہلے اسے ٹھیک کریں۔', right: true },
+    { id: 'blame', t: 'ایپ بہت خراب ہے، سب کچھ ٹوٹا ہوا ہے، کوئی اسے استعمال نہ کرے۔', right: false },
+    { id: 'none', t: 'جانچ میں کچھ نہیں ملا — سب ٹھیک ہے۔', right: false }
+  ];
+  function sevBadge(s){ var c = s === 'نازک' ? 'crit' : s === 'زیادہ' ? 'high' : s === 'درمیانی' ? 'med' : 'low'; return '<span class="r14-badge ' + c + '">' + esc(s) + '</span>'; }
+  function findingById(id){ for (var i = 0; i < REPORT_FINDINGS.length; i++) if (REPORT_FINDINGS[i].id === id) return REPORT_FINDINGS[i]; return null; }
+  function reportSummaryDone(){ return !!st.report.summary; }
+  function reportOrderDone(){ return st.report.order.length === REPORT_FINDINGS.length; }
+  function reportRecsDone(){ return REPORT_FINDINGS.every(function(f){ return st.report.recs[f.id] === f.rec; }); }
+  function reportEvDone(){ return REPORT_FINDINGS.every(function(f){ return st.report.ev[f.id] === true; }); }
+  function reportReady(){ return reportSummaryDone() && reportOrderDone() && reportRecsDone(); }
+  function reportDone(){ return st.report.reported; }
+
+  // ---- Capstone lab data (all fake — one fake shop, 5 planted weaknesses from Stages 5–12) ----
+  var SHOP_FLAWS = [
+    { id: 's1', ic: '🔑', t: 'کمزور پاس ورڈ', stage: 'مرحلہ 5 اور 12', d: 'دکان کے ایڈمن کا پاس ورڈ «billi123» ہے — اندازہ لگانا بہت آسان ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['لمبا منفرد پاس ورڈ + MFA لگاؤ', 'پاس ورڈ ہٹا دو', 'پاس ورڈ سب کو بتا دو'], right: 0,
+      why: 'صحیح! لمبا پاس ورڈ + دوسرا تالا (MFA) حملہ آور کو روکتا ہے۔' },
+    { id: 's2', ic: '📶', t: 'کھلا Wi-Fi', stage: 'مرحلہ 11', d: 'دکان کا Wi-Fi کھلا ہے — گاہکوں کی باتیں کوئی بھی سن سکتا ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['WPA3 + مضبوط پاس ورڈ لگاؤ', 'Wi-Fi بند کر دو', 'Wi-Fi کا نام چھپا دو — بس'], right: 0,
+      why: 'صحیح! تالا (WPA3) + مضبوط پاس ورڈ ہی حفاظت ہے۔' },
+    { id: 's3', ic: '🧩', t: 'پرانا سافٹ ویئر', stage: 'مرحلہ 8 اور 12', d: 'دکان کے کمپیوٹر پر پرانا سافٹ ویئر ہے — پیچ دستیاب ہے۔',
+      fixQ: 'پہلے کیا کرو؟', fixes: ['پیچ لگاؤ — نئے ورژن پر اپڈیٹ کرو', 'کمپیوٹر کا نام بدل دو', 'کچھ مت کرو'], right: 0,
+      why: 'صحیح! پیچ لگانے سے کمزوری بند ہو جاتی ہے۔' },
+    { id: 's4', ic: '🎣', t: 'فشنگ ای میل', stage: 'مرحلہ 5', d: 'دکان کو ای میل ملی: «آپ کا اکاؤنٹ بند ہو رہا ہے — لنک دباؤ!» — لنک مشکوک ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['لنک مت کھولو — استاد/بڑوں کو بتاؤ', 'فوراً لنک دباؤ', 'ای میل سب کو بھیج دو'], right: 0,
+      why: 'صحیح! مشکوک لنک کبھی مت کھولو — بڑوں کو بتاؤ۔' },
+    { id: 's5', ic: '🔍', t: 'عوامی معلومات کا لیک', stage: 'مرحلہ 6', d: 'دکان کی پروفائل پر مالک کا فون نمبر اور گھر کا پتہ کھلے عام لکھا ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['نجی معلومات ہٹاؤ — پرائیویسی سیٹنگ چیک کرو', 'اور معلومات لکھ دو', 'پروفائل بند کر دو'], right: 0,
+      why: 'صحیح! نجی معلومات کھلے عام نہیں لکھتے — پرائیویسی سیٹنگ چیک کرو۔' }
+  ];
+  function shopFixedCount(){ return SHOP_FLAWS.filter(function(f){ return st.capstone.fixed[f.id]; }).length; }
+  function shopDone(){ return shopFixedCount() === SHOP_FLAWS.length; }
+  function shopRisk(){ return Math.max(0, 100 - 20 * shopFixedCount()); }
+
+  // ---- Career lab data (concepts only — no links, no job promises) ----
+  var CAREERS = [
+    { id: 'soc', ic: '🛡️', t: 'SOC تجزیہ کار', d: 'دفاع کی پہلی لائن — الرٹ دیکھتا ہے، حملہ پکڑتا ہے، ٹیم کو بتاتا ہے۔',
+      learn: 'سیکھنا: لاگز پڑھنا، نیٹ ورک سمجھنا، پرسکون رہنا۔' },
+    { id: 'pentester', ic: '🎯', t: 'پین ٹیسٹر', d: 'اجازت سے کمزوری ڈھونڈتا ہے اور رپورٹ لکھتا ہے — تاکہ ٹھیک ہو سکے۔',
+      learn: 'سیکھنا: جانچ کا طریقہ، رپورٹ لکھنا، اخلاقیات۔' },
+    { id: 'engineer', ic: '🏗️', t: 'سیکیورٹی انجینئر', d: 'محفوظ نظام بناتا ہے — تالے، اجازتیں، دفاع کی دیواریں۔',
+      learn: 'سیکھنا: نیٹ ورک، کلاؤڈ، کوڈ کی حفاظت۔' },
+    { id: 'responder', ic: '🚨', t: 'واقعہ جواب دہندہ (Incident Responder)', d: 'جب حملہ ہو جائے تو نقصان روکتا ہے، ثبوت بچاتا ہے، نظام بحال کرتا ہے۔',
+      learn: 'سیکھنا: پرسکون فیصلے، ثبوت محفوظ رکھنا، ٹیم ورک۔' }
+  ];
+  var CERTS = [
+    { ic: '🎓', t: 'CompTIA Security+', lvl: 'شروعات', d: 'بنیادی سیکیورٹی کا سرٹیفکیٹ — پہلا قدم۔ نیٹ ورک، خطرات اور دفاع کی بنیادیں۔' },
+    { ic: '🎯', t: 'eJPT', lvl: 'شروعات', d: 'جونیئر پین ٹیسٹنگ — عملی جانچ کا تعارف، فرضی لیب میں۔' },
+    { ic: '📝', t: 'PNPT', lvl: 'درمیانی', d: 'پین ٹیسٹنگ + رپورٹ — عملی پروجیکٹ کے ساتھ، رپورٹ لکھنا بھی امتحان کا حصہ۔' },
+    { ic: '🧠', t: 'CEH', lvl: 'درمیانی', d: 'اخلاقی ہیکنگ کا معروف سرٹیفکیٹ — تصورات اور اوزار سیکھنے کے لیے۔' },
+    { ic: '⚔️', t: 'OSCP', lvl: 'اعلیٰ', d: 'مشکل عملی امتحان — 24 گھنٹے کی لیب جانچ۔ صرف بڑوں اور تجربہ کاروں کے لیے۔' }
+  ];
+
+  // ---- Rendering: shared shell ----
+  function labDef(){ return LABS[st.lab]; }
+  function tabList(){ return labDef().tabs; }
+  function tabLocked(tabId){
+    if (st.lab === 'capstone' && !isTeen() && tabId !== 'lesson') return true;
+    return false;
+  }
+  function renderTabs(){
+    var host = $('r14Tabs'); if (!host) return;
+    host.innerHTML = tabList().map(function(t){
+      var locked = tabLocked(t.id);
+      return '<button type="button" class="r14-tab' + (locked ? ' locked' : '') + '" data-r14="tab" data-t="' + t.id + '" aria-selected="' + (st.tab === t.id) + '">' + t.ic + ' ' + esc(t.t) + (locked ? ' 🔒' : '') + '</button>';
+    }).join('');
+  }
+  function renderBody(){
+    var host = $('r14Body'); if (!host) return;
+    var fn = { report: renderReport, capstone: renderCapstone, career: renderCareer }[st.lab];
+    host.innerHTML = fn ? fn() : '';
+  }
+  function renderAll(){ renderTabs(); renderBody(); }
+  function switchTab(tabId){
+    if (!tabList().some(function(t){ return t.id === tabId; })) return;
+    st.tab = tabId;
+    renderAll();
+  }
+
+  // ---- Report lab ----
+  function renderReport(){
+    var safe = '<div class="r14-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ ایپ، اس کی جانچ اور اس کی رپورٹ صرف سیکھنے کے لیے بنائی گئی ہیں۔ ہم رپورٹ اس لیے لکھتے ہیں تاکہ <b>ٹھیک</b> ہو سکے — کسی کو ڈرانے یا شرمندہ کرنے کے لیے نہیں۔</div>';
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: اچھی رپورٹ کیسے لکھیں؟</h3>' +
+        '<div class="r14-grid">' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">📋</div><div class="t">1) خلاصہ (Executive Summary)</div><div class="s">پہلے سادہ الفاظ میں بتاؤ: کیا جانچا، کیا ملا، سب سے پہلے کیا ٹھیک کرنا ہے۔ لمبی باتیں نہیں — صاف بات۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🔍</div><div class="t">2) نتائج + شدت</div><div class="s">ہر خامی کے ساتھ شدت (نازک، زیادہ، درمیانی، کم) — سب سے خطرناک پہلے۔ ثبوت کے بغیر دعویٰ نہیں۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🛠️</div><div class="t">3) سفارش + دوبارہ جانچ</div><div class="s">ہر خامی کا حل بتاؤ۔ ٹھیک ہونے کے بعد دوبارہ جانچ (retest) — کیا حل کام کر گیا؟</div></div>' +
+        '</div>' +
+        '<div class="r14-note">💡 <b>پیشہ ور انداز:</b> نرمی سے لکھو — «آپ کی ٹیم نے غلطی کی» نہیں، «یہ خامی ملی، یہ حل ہے»۔ رازداری رکھو — کسی کی نجی معلومات رپورٹ میں مت لکھو۔ اجازت اور دائرہ ہمیشہ پہلے لکھو۔</div>' +
+        '<button type="button" class="r14-btn green" data-r14="tab" data-t="findings">آگے: 🔍 ثبوت دیکھو</button>';
+    }
+    if (st.tab === 'findings'){
+      var evCount = REPORT_FINDINGS.filter(function(f){ return st.report.ev[f.id]; }).length;
+      var h = safe + '<h3>🔍 ثبوت دستاویزی کرو</h3><p>فرضی اسکول ایپ کی جانچ میں 4 خامیاں ملیں۔ ہر خامی کے لیے <b>صحیح ثبوت</b> چنو — ثبوت وہ ہے جو دیکھا گیا، اندازہ نہیں۔ ' + evCount + ' / 4 جوڑے گئے۔</p>';
+      h += REPORT_FINDINGS.map(function(f){
+        var done = !!st.report.ev[f.id];
+        var x = '<div class="r14-card' + (done ? ' done' : '') + '" style="cursor:default"><div class="t">' + esc(f.t) + ' ' + sevBadge(f.sev) + (done ? ' ✅' : '') + '</div>';
+        if (done){
+          x += '<div class="s"><b>ثبوت:</b> ' + esc(f.ev) + '</div>';
+        } else {
+          x += '<div class="r14-quiz"><p>صحیح ثبوت کون سا ہے؟</p>' +
+            '<button type="button" class="r14-opt" data-r14="report-ev" data-id="' + f.id + '" data-v="right">' + esc(f.ev) + '</button>' +
+            '<button type="button" class="r14-opt" data-r14="report-ev" data-id="' + f.id + '" data-v="wrong">' + esc(f.evWrong) + '</button>' +
+            (st.report.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.report.fb) + '</div>' : '') + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (reportEvDone()){
+        h += '<div class="r14-done">🎉 سارے ثبوت جوڑ دیے! اب «رپورٹ لکھو» ٹیب پر جا کر رپورٹ تیار کرو۔</div>';
+      }
+      return h;
+    }
+    if (st.tab === 'write'){
+      var h2 = safe + '<h3>✍️ رپورٹ لکھو — 3 قدم</h3>';
+      // Step A: summary
+      h2 += '<div class="r14-quiz"><p>قدم 1: خلاصہ (Executive Summary) — صحیح خلاصہ کون سا ہے؟</p>';
+      if (st.report.summary){
+        var picked = SUMMARY_OPTS.filter(function(o){ return o.id === st.report.summary; })[0];
+        h2 += '<div style="font-weight:800;color:#6fffd2">✅ ' + esc(picked.t) + '</div>';
+      } else {
+        h2 += SUMMARY_OPTS.map(function(o){
+          return '<button type="button" class="r14-opt" data-r14="report-summary" data-id="' + o.id + '">' + esc(o.t) + '</button>';
+        }).join('') + (st.report.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.report.fb) + '</div>' : '');
+      }
+      h2 += '</div>';
+      // Step B: order
+      h2 += '<div class="r14-quiz"><p>قدم 2: ترتیب — سب سے خطرناک پہلے۔ نتائج کو شدت کے حساب سے ترتیب دو (' + st.report.order.length + ' / 4)۔</p>';
+      h2 += REPORT_FINDINGS.map(function(f){
+        var pos = st.report.order.indexOf(f.id);
+        return '<button type="button" class="r14-opt' + (pos >= 0 ? ' right' : '') + '" data-r14="report-order" data-id="' + f.id + '"' + (pos >= 0 ? ' disabled' : '') + '>' + (pos >= 0 ? (pos + 1) + '. ' : '') + esc(f.t) + ' ' + esc(f.sev) + (pos >= 0 ? ' ✅' : '') + '</button>';
+      }).join('');
+      if (st.report.fb2) h2 += '<div style="font-weight:800;margin-top:6px">' + esc(st.report.fb2) + '</div>';
+      h2 += '</div>';
+      // Step C: recommendations
+      h2 += '<div class="r14-quiz"><p>قدم 3: سفارش — ہر خامی کا صحیح حل چنو۔</p>';
+      h2 += REPORT_FINDINGS.map(function(f){
+        var picked2 = st.report.recs[f.id];
+        var x = '<div style="margin:8px 0;padding:8px;border:1px solid rgba(255,255,255,.18);border-radius:10px"><b>' + esc(f.t) + ' ' + sevBadge(f.sev) + (picked2 === f.rec ? ' ✅' : '') + '</b>';
+        if (picked2 === f.rec){
+          x += '<div style="font-weight:800;color:#6fffd2">' + esc(f.rec) + '</div>';
+        } else {
+          x += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
+            f.recs.map(function(r){ return '<button type="button" class="r14-opt" data-r14="report-rec" data-id="' + f.id + '" data-v="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (st.report.fb3) h2 += '<div style="font-weight:800;margin-top:6px">' + esc(st.report.fb3) + '</div>';
+      h2 += '</div>';
+      if (reportReady() && !st.report.reported){
+        h2 += '<button type="button" class="r14-btn green" data-r14="report-make">📝 رپورٹ تیار کرو</button>';
+      }
+      if (st.report.reported){
+        h2 += '<div class="r14-done">🎉 رپورٹ تیار! «نتیجہ» ٹیب پر مکمل رپورٹ دیکھو۔</div>';
+        recordPractical('roadmap14-report');
+      }
+      return h2;
+    }
+    // result
+    var done = reportDone();
+    var h3 = safe + '<h3>🏆 نتیجہ — تمہاری رپورٹ</h3>';
+    if (done){
+      var sum = SUMMARY_OPTS.filter(function(o){ return o.id === st.report.summary; })[0];
+      h3 += '<div class="r14-note"><b>خلاصہ:</b> ' + esc(sum.t) + '</div>';
+      h3 += '<table class="r14-table"><tr><th>ترتیب</th><th>خامی</th><th>شدت</th><th>ثبوت</th><th>سفارش</th></tr>' +
+        st.report.order.map(function(id, i){
+          var f = findingById(id);
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(f.t) + '</td><td>' + sevBadge(f.sev) + '</td><td>' + esc(f.ev) + '</td><td>' + esc(f.rec) + '</td></tr>';
+        }).join('') + '</table>';
+      h3 += '<div class="r14-done">🏆 <b>رپورٹ تیار!</b><br>سب سے پہلے نازک خامی ٹھیک کرو — پھر دوبارہ جانچ (retest) کرو۔</div>';
+    } else {
+      h3 += '<p>ابھی رپورٹ مکمل نہیں ہوئی — «ثبوت» پر ثبوت جوڑو، پھر «رپورٹ لکھو» پر تینوں قدم مکمل کرو۔</p>' +
+        '<div class="r14-note">📌 <b>یاد رکھو:</b> اچھی رپورٹ = صاف خلاصہ + شدت کے حساب سے ترتیب + ثبوت + سفارش + دوبارہ جانچ۔</div>';
+    }
+    return h3;
+  }
+
+  // ---- Capstone lab ----
+  function renderCapstone(){
+    var safe = '<div class="r14-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ دکان، اس کی کمزوریاں اور اس کے گاہک صرف سیکھنے کے لیے بنائے گئے ہیں۔ تم نے جو کچھ مرحلہ 1–14 میں سیکھا، اب وہی یہاں استعمال کرو — کسی اصلی دکان پر کچھ آزمانا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: اپنا پروجیکٹ — بلیوں والی دکان</h3>' +
+        '<p>فرضی دکان «بلیوں والی دکان» میں 5 کمزوریاں ہیں — ہر کمزوری وہی ہے جو تم پہلے سیکھ چکے ہو۔ تمہارا کام: ہر کمزوری ڈھونڈو، ٹھیک کرو، اور آخر میں رپورٹ لکھو۔</p>' +
+        '<div class="r14-grid">' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🔑</div><div class="t">کمزور پاس ورڈ</div><div class="s">مرحلہ 5 اور 12 — لمبا پاس ورڈ + MFA۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">📶</div><div class="t">کھلا Wi-Fi</div><div class="s">مرحلہ 11 — WPA3 + مضبوط پاس ورڈ۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🧩</div><div class="t">پرانا سافٹ ویئر</div><div class="s">مرحلہ 8 اور 12 — پیچ لگاؤ۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🎣</div><div class="t">فشنگ ای میل</div><div class="s">مرحلہ 5 — لنک مت کھولو، بڑوں کو بتاؤ۔</div></div>' +
+        '<div class="r14-card" style="cursor:default"><div class="ic">🔍</div><div class="t">عوامی معلومات کا لیک</div><div class="s">مرحلہ 6 — نجی معلومات ہٹاؤ۔</div></div>' +
+        '</div>' +
+        '<div class="r14-note">💡 <b>طریقہ وہی ہے:</b> اجازت (دکان کے مالک نے اجازت دی ہے — فرضی)، جانچ، ثبوت، ٹھیک کرو، رپورٹ لکھو۔</div>' +
+        (isTeen()
+          ? '<button type="button" class="r14-btn green" data-r14="tab" data-t="shop">آگے: 🏪 دکان کھولو</button>'
+          : '<div class="r14-lock">🔒 <b>پورا پروجیکٹ 13+ کے لیے ہے۔</b><br>تم سبق پڑھ سکتے ہو — دکان، رپورٹ اور نتیجہ 13 سال کے بعد کھلیں گے۔</div>');
+    }
+    if (st.tab === 'shop'){
+      if (!isTeen()){
+        return safe + '<div class="r14-lock">🔒 <b>یہ حصہ 13 سال اور اوپر کے بچوں کے لیے ہے۔</b><br>والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔</div>';
+      }
+      var risk = shopRisk();
+      var h = safe + '<h3>🏪 فرضی دکان «بلیوں والی دکان»</h3>' +
+        '<p>5 کمزوریاں ڈھونڈو اور ٹھیک کرو — ہر ٹھیک کمزوری پر خطرہ کم ہوتا ہے۔</p>' +
+        '<p><b>دکان کا خطرہ: ' + risk + '%</b></p><div class="r14-meter"><i style="width:' + risk + '%"></i></div>';
+      h += SHOP_FLAWS.map(function(f){
+        var open = st.capstone.open === f.id, fixed = !!st.capstone.fixed[f.id];
+        var x = '<div class="r14-card' + (fixed ? ' done' : '') + '" data-r14="shop-open" data-id="' + f.id + '" role="button" tabindex="0">' +
+          '<div class="t">' + f.ic + ' ' + esc(f.t) + (fixed ? ' ✅' : '') + '</div>' +
+          '<div class="s">' + esc(f.d) + '<br><small>' + esc(f.stage) + ' سے سیکھا</small></div>';
+        if (open && !fixed){
+          x += '<div class="r14-quiz"><p>' + esc(f.fixQ) + '</p>' +
+            f.fixes.map(function(o, i){ return '<button type="button" class="r14-opt" data-r14="shop-fix" data-id="' + f.id + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
+            (st.capstone.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.capstone.fb) + '</div>' : '') + '</div>';
+        }
+        if (fixed) x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ' + esc(f.why) + '</div>';
+        return x + '</div>';
+      }).join('');
+      if (shopDone()){
+        h += '<div class="r14-done">🎉 دکان محفوظ! خطرہ 0% — پانچوں کمزوریاں ٹھیک ہو گئیں۔ اب «آخری رپورٹ» لکھو۔</div>';
+      }
+      return h;
+    }
+    if (st.tab === 'report'){
+      if (!isTeen()){
+        return safe + '<div class="r14-lock">🔒 <b>یہ حصہ 13 سال اور اوپر کے بچوں کے لیے ہے۔</b></div>';
+      }
+      if (!shopDone()){
+        return safe + '<h3>📝 آخری رپورٹ</h3><p>پہلے «دکان» ٹیب پر جا کر 5 کمزوریاں ٹھیک کرو (' + shopFixedCount() + ' / 5 ٹھیک) — پھر یہاں رپورٹ تیار ہو گی۔</p>';
+      }
+      var h2 = safe + '<h3>📝 آخری رپورٹ — بلیوں والی دکان</h3>';
+      if (!st.capstone.reported){
+        h2 += '<p>5 کمزوریاں ٹھیک ہو گئیں۔ اب رپورٹ تیار کرو — اس میں ہر خامی، اس کا حل اور وہ مرحلہ ہو گا جہاں سے سیکھا۔</p>' +
+          '<button type="button" class="r14-btn green" data-r14="capstone-report">📝 آخری رپورٹ تیار کرو</button>';
+      } else {
+        h2 += '<div class="r14-note"><b>خلاصہ:</b> فرضی دکان «بلیوں والی دکان» کی اجازت سے جانچ کی — 5 کمزوریاں ملیں اور سب ٹھیک کر دی گئیں۔ دکان کا خطرہ 100% سے 0% ہو گیا۔</div>';
+        h2 += '<table class="r14-table"><tr><th>کمزوری</th><th>حل</th><th>کہاں سے سیکھا</th></tr>' +
+          SHOP_FLAWS.map(function(f){
+            return '<tr><td>' + esc(f.t) + ' ✅</td><td>' + esc(f.fixes[f.right]) + '</td><td>' + esc(f.stage) + '</td></tr>';
+          }).join('') + '</table>';
+        h2 += '<div class="r14-done">🎉 آخری رپورٹ تیار! یہی پیشہ ور کام ہے — جانچ، ٹھیک کرو، رپورٹ لکھو۔</div>';
+        recordPractical('roadmap15-capstone');
+      }
+      return h2;
+    }
+    // result
+    var done = shopDone() && st.capstone.reported;
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r14-done">🏆 <b>پروجیکٹ مکمل!</b><br>تم نے دکان محفوظ کی اور رپورٹ لکھی — مرحلہ 1 سے 15 تک سب کچھ استعمال کیا۔</div>'
+        : '<p>ابھی پروجیکٹ مکمل نہیں ہوا — «دکان» پر 5 کمزوریاں ٹھیک کرو (' + shopFixedCount() + ' / 5)، پھر «آخری رپورٹ» تیار کرو۔</p>') +
+      '<div class="r14-note">📌 <b>یاد رکھو:</b> اصل پروجیکٹ یہی ہے — دیکھو، سمجھو، ٹھیک کرو، لکھو۔</div>';
+  }
+
+  // ---- Career lab ----
+  function journeyStats(){
+    var started = 0, doneCount = 0, opened = 0;
+    try {
+      for (var n = 1; n <= 16; n++){
+        var p = window.Roadmap && window.Roadmap.progress ? window.Roadmap.progress(n) : null;
+        if (p){ if (p.done > 0) started++; if (p.complete) doneCount++; opened += p.done; }
+      }
+    } catch(e){}
+    return { started: started, done: doneCount, opened: opened };
+  }
+  function renderCareer(){
+    var safe = '<div class="r14-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ راستے اور سرٹیفکیٹ صرف رہنمائی کے لیے ہیں — کوئی وعدہ نہیں کہ سرٹیفکیٹ سے نوکری مل جائے گی۔ مہارت مشق سے آتی ہے، کاغذ سے نہیں۔</div>';
+    if (st.tab === 'paths'){
+      var h = safe + '<h3>🧭 کیریئر کے راستے — سائبر سیکیورٹی میں کیا بن سکتے ہو؟</h3><p>کسی راستے پر کلک کرو — کیا کرتا ہے اور کیا سیکھنا پڑتا ہے، دیکھو۔</p>';
+      h += CAREERS.map(function(c){
+        var open = st.career.picked === c.id;
+        return '<div class="r14-card' + (open ? ' done' : '') + '" data-r14="career-pick" data-id="' + c.id + '" role="button" tabindex="0">' +
+          '<div class="ic">' + c.ic + '</div><div class="t">' + esc(c.t) + (open ? ' ✅' : '') + '</div>' +
+          '<div class="s">' + esc(c.d) + (open ? '<br><b>' + esc(c.learn) + '</b>' : '') + '</div></div>';
+      }).join('');
+      h += '<div class="r14-note">💡 <b>سب سے پہلا قدم:</b> یہی اکیڈمی — 16 مرحلے مکمل کرو، پھر مشق جاری رکھو۔</div>';
+      return h;
+    }
+    if (st.tab === 'certs'){
+      var h2 = safe + '<h3>🎓 سرٹیفکیٹ گائیڈ — صرف تعارف</h3><p>سرٹیفکیٹ راستہ دکھاتا ہے — مہارت مشق سے آتی ہے۔ کوئی سرٹیفکیٹ نوکری کی ضمانت نہیں دیتا۔</p>';
+      h2 += CERTS.map(function(c){
+        return '<div class="r14-card" style="cursor:default"><div class="ic">' + c.ic + '</div><div class="t">' + esc(c.t) + ' <span class="r14-badge ' + (c.lvl === 'شروعات' ? 'ok' : c.lvl === 'درمیانی' ? 'med' : 'crit') + '">' + esc(c.lvl) + '</span></div><div class="s">' + esc(c.d) + '</div></div>';
+      }).join('');
+      h2 += '<div class="r14-note">📌 <b>ترتیب:</b> پہلے Security+ یا eJPT جیسی بنیادی چیزیں، پھر درمیانی، پھر OSCP جیسی مشکل — سالوں کی مشق کے بعد۔</div>';
+      return h2;
+    }
+    // journey
+    var js = journeyStats();
+    var rows = '';
+    try {
+      for (var n = 1; n <= 16; n++){
+        var p = window.Roadmap && window.Roadmap.progress ? window.Roadmap.progress(n) : null;
+        if (!p) continue;
+        var stg = window.Roadmap.stages()[n - 1];
+        rows += '<tr><td>' + n + '</td><td>' + esc(stg ? stg.ur : '') + '</td><td>' + p.done + ' / ' + p.total + '</td><td>' + (p.complete ? '✓ مکمل' : (p.done > 0 ? 'شروع' : '—')) + '</td></tr>';
+      }
+    } catch(e){}
+    return safe + '<h3>🗺️ میرا سفر — تم کہاں کھڑے ہو؟</h3>' +
+      '<p>یہ تمہاری اپنی ترقی ہے — اکیڈمی نے خود گنی ہے (کھولی گئی چیزیں، مکمل ہونے کا دعویٰ نہیں)۔</p>' +
+      '<div class="r14-note"><b>شروع کیے گئے مرحلے:</b> ' + js.started + ' / 16 · <b>مکمل مرحلے:</b> ' + js.done + ' · <b>کھولی گئی چیزیں:</b> ' + js.opened + '</div>' +
+      '<table class="r14-table"><tr><th>#</th><th>مرحلہ</th><th>کھولی گئیں</th><th>حال</th></tr>' + rows + '</table>' +
+      '<div class="r14-note">👨‍👩‍👧 <b>والدین کے لیے:</b> بچے کے کیریئر کی رہنمائی Parent Zone میں ملے گی — وہاں بچے کی ترقی اور اگلے قدم دیکھے جا سکتے ہیں۔<br>' +
+      '<button type="button" class="r14-btn green" data-r14="parent-zone">👨‍👩‍👧 والدین زون کھولیں</button></div>' +
+      (js.done >= 16 ? '<div class="r14-done">🏆 <b>16 مرحلے مکمل!</b><br>تم نے پورا راستہ طے کر لیا — اب مشق جاری رکھو اور نئے پروجیکٹ بناؤ۔</div>' : '');
+  }
+
+  // ---- Open / close ----
+  var OPEN_MAP = {
+    'report-lesson': ['report', 'lesson'], 'report-write': ['report', 'write'], 'report-evidence': ['report', 'findings'],
+    'capstone-lesson': ['capstone', 'lesson'], 'capstone': ['capstone', 'shop'], 'capstone-report': ['capstone', 'report'],
+    'career-paths': ['career', 'paths'], 'career-certs': ['career', 'certs'], 'career-journey': ['career', 'journey']
+  };
+  function open(name){
+    var m = OPEN_MAP[name]; if (!m) return false;
+    if (name !== 'capstone-lesson' && !isTeen()) return false; /* Stages 14 and 16 are 13+ only; Stage 15's full project is 13+ too — only its lesson is open to all ages (defence in depth on top of the roadmap gate) */
+    close();
+    ensureCss();
+    st = { lab: m[0], tab: m[1],
+      report: { summary: persist.report.summary, order: persist.report.order.slice(), recs: Object.assign({}, persist.report.recs), ev: Object.assign({}, persist.report.ev), reported: persist.report.reported, fb: '', fb2: '', fb3: '' },
+      capstone: { fixed: Object.assign({}, persist.capstone.fixed), open: null, fb: '', reported: persist.capstone.reported },
+      career: { picked: persist.career.picked } };
+    var L = LABS[st.lab];
+    var stageNo = st.lab === 'report' ? '14' : st.lab === 'capstone' ? '15' : '16';
+    var ov = document.createElement('div');
+    ov.id = 'r14Overlay'; ov.className = 'r14-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.innerHTML =
+      '<div class="r14-box" id="r14Box">' +
+      '<div class="r14-head"><h2>' + esc(L.icon) + ' ' + esc(L.title) + '</h2>' +
+      '<button type="button" class="r14-btn ghost sm" data-r14="close">✖ بند کریں</button></div>' +
+      '<p style="color:#cfe6ff;margin:8px 0 0;line-height:1.7">مرحلہ ' + stageNo + ' کی لیب — سب کچھ فرضی، صرف سیکھنے کے لیے۔</p>' +
+      '<div class="r14-tabs" id="r14Tabs"></div>' +
+      '<div class="r14-panel" id="r14Body"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('r14-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    renderAll();
+    return true;
+  }
+  function onClick(e){
+    if (!st) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-r14]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-r14');
+    if (a === 'close'){ close(); return; }
+    if (a === 'tab'){ var tab = t.getAttribute('data-t'); switchTab(tab); return; } /* locked tabs stay openable so the lock note itself is visible */
+    if (a === 'parent-zone'){
+      close();
+      setTimeout(function(){ try { if (window.CHA && CHA.shell && CHA.shell.go) CHA.shell.go('parent'); else location.hash = '#/parent'; } catch(err){ location.hash = '#/parent'; } }, 60);
+      return;
+    }
+    if (a === 'report-ev'){
+      var f = findingById(t.getAttribute('data-id'));
+      if (!f) return;
+      if (t.getAttribute('data-v') === 'right'){ st.report.ev[f.id] = true; st.report.fb = ''; persistFromSt(); if (reportEvDone()) confetti(40); }
+      else { st.report.fb = '❌ غلط ثبوت — ثبوت وہ ہے جو دیکھا گیا، اندازہ نہیں۔ دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'report-summary'){
+      var opt = SUMMARY_OPTS.filter(function(o){ return o.id === t.getAttribute('data-id'); })[0];
+      if (!opt) return;
+      if (opt.right){ st.report.summary = opt.id; st.report.fb = ''; persistFromSt(); }
+      else { st.report.fb = '❌ یہ خلاصہ درست نہیں — اچھا خلاصہ سادہ، سچا اور بغیر الزام کے ہوتا ہے۔ دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'report-order'){
+      var f2 = findingById(t.getAttribute('data-id'));
+      if (!f2 || st.report.order.indexOf(f2.id) >= 0) return;
+      var remaining = REPORT_FINDINGS.filter(function(x){ return st.report.order.indexOf(x.id) === -1; });
+      var minRank = Math.min.apply(null, remaining.map(function(x){ return x.rank; }));
+      if (f2.rank === minRank){ st.report.order.push(f2.id); st.report.fb2 = ''; persistFromSt(); if (reportOrderDone()) confetti(40); }
+      else { st.report.fb2 = '❌ غلط ترتیب — سب سے خطرناک (نازک) پہلے آتا ہے، پھر زیادہ، پھر درمیانی۔ دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'report-rec'){
+      var f3 = findingById(t.getAttribute('data-id'));
+      if (!f3) return;
+      var v = t.getAttribute('data-v');
+      if (v === f3.rec){ st.report.recs[f3.id] = v; st.report.fb3 = ''; persistFromSt(); }
+      else { st.report.fb3 = '❌ یہ سفارش درست نہیں — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'report-make'){
+      if (!reportReady()) return;
+      st.report.reported = true; persistFromSt(); confetti(40);
+      renderBody(); return;
+    }
+    if (a === 'shop-open'){ var sid = t.getAttribute('data-id'); st.capstone.open = (st.capstone.open === sid) ? null : sid; st.capstone.fb = ''; renderBody(); return; }
+    if (a === 'shop-fix'){
+      var sf = SHOP_FLAWS.filter(function(x){ return x.id === t.getAttribute('data-id'); })[0];
+      if (!sf) return;
+      if (+t.getAttribute('data-i') === sf.right){ st.capstone.fixed[sf.id] = 1; st.capstone.fb = ''; st.capstone.open = null; persistFromSt(); if (shopDone()) confetti(40); }
+      else { st.capstone.fb = '❌ غلط حل — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'capstone-report'){
+      if (!shopDone()) return;
+      st.capstone.reported = true; persistFromSt(); confetti(40);
+      renderBody(); return;
+    }
+    if (a === 'career-pick'){
+      var cid = t.getAttribute('data-id');
+      st.career.picked = (st.career.picked === cid) ? null : cid; persistFromSt();
+      renderBody(); return;
+    }
+  }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape') close();
+  }
+  function close(){
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.body.classList.remove('r14-open');
+    var ov = $('r14Overlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  window.RoadmapLabs14 = {
+    version: VERSION,
+    open: open,
+    close: close,
+    labs: function(){ return Object.keys(LABS); },
+    state: function(){
+      if (!st) return null;
+      return { lab: st.lab, tab: st.tab,
+        report: { summary: st.report.summary, order: st.report.order.slice(), recs: st.report.recs, ev: Object.keys(st.report.ev), reported: st.report.reported, ready: reportReady(), done: reportDone() },
+        capstone: { fixed: Object.keys(st.capstone.fixed), risk: shopRisk(), reported: st.capstone.reported, done: shopDone() && st.capstone.reported },
+        career: { picked: st.career.picked } };
     }
   };
 })();
