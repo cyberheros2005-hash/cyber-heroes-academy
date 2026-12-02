@@ -12472,10 +12472,10 @@ setInterval(() => {
     }
   };
 })();
-</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.2.0 Step 2, 2026-12-02).
-   Step 2 of the roadmap restructure: Stages 6–9 playable (new simulated labs in
-   roadmap-stages6-9.js + links to Master Classroom / SQLi / Attack & Defence labs).
-   Stages 10–16 show as previews ("coming soon") with their age rule — no fake lessons.
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.3.0 Step 3, 2026-12-02).
+   Step 3 of the roadmap restructure: Stages 10–13 playable (new simulated labs in
+   roadmap-stages10-13.js + links to Master Classroom Password / Cyber Security labs).
+   Stages 14–16 show as previews ("coming soon") with their age rule — no fake lessons.
    - Map screen: #/roadmap (16 stage cards in order, progress per stage).
    - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
    - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
@@ -12489,7 +12489,7 @@ setInterval(() => {
   "use strict";
   var CHA = window.CHA = window.CHA || {};
   if (CHA.roadmap) return;
-  var VERSION = 2;
+  var VERSION = 3;
   var KEY = 'ch_roadmap_v1';
 
   function S(){ return CHA.shell; }
@@ -12583,16 +12583,37 @@ setInterval(() => {
         { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:10, ic:'🎯', ur:'سسٹم اور نیٹ ورک پین ٹیسٹنگ', en:'System & Network Penetration Testing', age:'teen',
       desc:['اجازت سے جانچ — صرف اپنی یا اجازت والی مشین۔','Testing with permission — only your own or permitted machines.'],
-      learn:['اجازت کا اصول — سب سے پہلے','پاس ورڈ آڈٹ کا تصور','Metasploit کا تعارف (صرف تصور)'] },
+      learn:['اجازت کا اصول — سب سے پہلے','پاس ورڈ آڈٹ کا تصور','Metasploit کا تعارف (صرف تصور)'],
+      items:[
+        { ic:'📖', ur:'سبق: اجازت کا اصول', note:'پین ٹیسٹ لیب — سبق', kind:'fn', fn:'pentest-lesson', teen:true },
+        { ic:'📝', ur:'مشن: اجازت نامہ', note:'تحریری اجازت پڑھو اور سمجھو', kind:'fn', fn:'pentest-permit', teen:true },
+        { ic:'🎯', ur:'لیب: فرضی پین ٹیسٹ', note:'4 قدم — معلومات، اسکین، نتائج، رپورٹ', kind:'fn', fn:'pentest', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:11, ic:'📶', ur:'وائرلیس اور موبائل سیکیورٹی', en:'Wireless & Mobile Security', age:'teen',
       desc:['Wi-Fi اور فون کی حفاظت — WPA2/WPA3۔','Wi-Fi and phone safety — WPA2/WPA3.'],
-      learn:['Wi-Fi پروٹوکول','مضبوط Wi-Fi پاس ورڈ','Bluetooth کی احتیاط'] },
+      learn:['Wi-Fi پروٹوکول','مضبوط Wi-Fi پاس ورڈ','Bluetooth کی احتیاط'],
+      items:[
+        { ic:'📖', ur:'سبق: Wi-Fi اور WPA2/WPA3', note:'وائرلیس لیب — سبق', kind:'fn', fn:'wifi-lesson', teen:true },
+        { ic:'📶', ur:'لیب: Wi-Fi اسکین', note:'فرضی نیٹ ورک اسکین کرو', kind:'fn', fn:'wifi', teen:true },
+        { ic:'📱', ur:'مشن: ایپ کی اجازتیں', note:'کون سی اجازت ضروری، کون سی مشکوک؟', kind:'fn', fn:'wifi-perms', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:12, ic:'💥', ur:'ایکسپلائٹیشن اور اس کے بعد', en:'Exploitation & Post-Exploitation', age:'teen',
       desc:['کمزوری کا ثبوت، صفائی اور رپورٹ — دفاع پہلے۔','Proof of a weakness, cleanup and report — defence first.'],
-      learn:['ثبوت (PoC) کیا ہوتا ہے','صفائی اور بحالی','شواہد محفوظ رکھنا'] },
+      learn:['ثبوت (PoC) کیا ہوتا ہے','صفائی اور بحالی','شواہد محفوظ رکھنا'],
+      items:[
+        { ic:'📖', ur:'سبق: ایکسپلائٹیشن کیا ہے؟', note:'دفاع لیب — سبق', kind:'fn', fn:'exploit-lesson', teen:true },
+        { ic:'🛡️', ur:'لیب: دفاع — پہلے ٹھیک کرو', note:'حملہ آور سے پہلے کمزوری بند کرو', kind:'fn', fn:'exploit', teen:true },
+        { ic:'🔐', ur:'لیب: پاس ورڈ لیب', note:'ماسٹر اکیڈمی — bruteforce ڈیمو (13+ گیٹ)', kind:'go', go:'master/5', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:13, ic:'🧠', ur:'ایڈوانس سیکیورٹی ٹیسٹنگ', en:'Advanced Security Testing', age:'teen',
       desc:['کلاؤڈ، API اور کوڈ کی گہری جانچ۔','Deep testing of cloud, APIs and code.'],
-      learn:['کلاؤڈ سیکیورٹی کا تصور','API ٹیسٹنگ','سورس کوڈ جائزہ'] },
+      learn:['کلاؤڈ سیکیورٹی کا تصور','API ٹیسٹنگ','سورس کوڈ جائزہ'],
+      items:[
+        { ic:'📖', ur:'سبق: جانچ کا طریقہ', note:'ایڈوانس ٹیسٹ لیب — سبق', kind:'fn', fn:'advtest-lesson', teen:true },
+        { ic:'🧠', ur:'لیب: ایڈوانس ٹیسٹ', note:'فرضی ایپ کی 4 جانچیں', kind:'fn', fn:'advtest', teen:true },
+        { ic:'📝', ur:'مشن: رپورٹ لکھو', note:'شدت چنو اور رپورٹ تیار کرو', kind:'fn', fn:'advtest-report', teen:true },
+        { ic:'🛡️', ur:'لیب: سائبر سیکیورٹی لیب', note:'ماسٹر اکیڈمی — حملہ اور دفاع (13+ گیٹ)', kind:'go', go:'master/3', teen:true },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں', kind:'go', go:'acreview', teen:true } ] },
     { n:14, ic:'📝', ur:'رپورٹنگ اور پیشہ ورانہ مشق', en:'Reporting & Professional Practice', age:'teen',
       desc:['جو ملا، صاف لکھیں — ثبوت کے ساتھ۔','Write what you found, clearly — with evidence.'],
       learn:['رپورٹ کیسے لکھیں','ثبوت دستاویزی کرنا','دوبارہ جانچ (retest)'] },
@@ -12657,9 +12678,9 @@ setInterval(() => {
     }).join('');
     var body = '<p class="cha-note">🗺️ ' + L('سائبر سیکیورٹی کا پورا راستہ — 16 مرحلے، ترتیب سے۔ ہر مرحلہ ایک دنیا ہے: سبق، مشن، لیب، کوئز، بیج۔','The full cybersecurity path — 16 stages, in order. Each stage is a world: lesson, mission, lab, quiz, badge.') + '</p>' +
       '<p class="cha-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>' +
-      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 9</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
+      '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 13</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
       '<ul class="cha-mlist cha-rm-list">' + rows + '</ul>' +
-      '<p class="cha-note">' + L('مرحلہ 10–16 اگلے قدموں میں بنیں گے — پہلے 1–9 سے شروع کریں۔','Stages 10–16 will be built in later steps — start with 1–9.') + '</p>';
+      '<p class="cha-note">' + L('مرحلہ 14–16 اگلے قدموں میں بنیں گے — پہلے 1–13 سے شروع کریں۔','Stages 14–16 will be built in later steps — start with 1–13.') + '</p>';
     return panel('🗺️', '16 مرحلے', '16 Stages', body);
   }
 
@@ -12674,7 +12695,7 @@ setInterval(() => {
       var learn = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
       var body = head + '<h3>📚 ' + L('اس مرحلے میں کیا سیکھیں گے؟','What will you learn in this stage?') + '</h3><ul>' + learn + '</ul>' +
         (locked ? '<p class="cha-note">🔒 ' + L('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.') + '</p>' : '') +
-        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–9 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–9 first.') + '</p>' +
+        '<p class="cha-note">🕒 ' + L('یہ مرحلہ ابھی بن رہا ہے — اگلے قدم میں آئے گا۔ پہلے مرحلہ 1–13 مکمل کریں۔','This stage is still being built — it comes in a later step. Finish stages 1–13 first.') + '</p>' +
         '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn" data-go="roadmap">🗺️ ' + L('واپس نقشے پر','Back to the map') + '</button></div>';
       return panel(st.ic, 'مرحلہ ' + st.n + ': ' + st.ur, 'Stage ' + st.n + ': ' + st.en, body);
     }
@@ -12728,6 +12749,7 @@ setInterval(() => {
           if (gp.length > 1) S().go(gp[0], +gp[1]); else S().go(gp[0]);
         } else if (it.kind === 'fn'){
           if (window.RoadmapLabs && window.RoadmapLabs.open(it.fn)) return true;
+          if (window.RoadmapLabs10 && window.RoadmapLabs10.open(it.fn)) return true;
           if (it.fn === 'packet' && window.openPacketExplorer) window.openPacketExplorer();
         }
         return true;
@@ -13275,6 +13297,609 @@ setInterval(() => {
         scan: { scanned: Object.keys(st.scan.scanned), done: scanDone() },
         vuln: { scanned: st.vuln.scanned, fixed: Object.keys(st.vuln.fixed), done: vulnDone() },
         web: { fixed: Object.keys(st.web.fixed), done: webDone() } };
+    }
+  };
+})();
+</script>
+<script data-inlined="roadmap-stages10-13.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== ROADMAP STAGES 10–13 LABS v1 (roadmap-stages10-13.js) — v9.3.0 Step 3, 2026-12-02 =====
+// Simulated labs for the 16-stage roadmap, Stages 10–13. 100% original code, zero
+// dependencies, zero network, no camera. EVERYTHING is fake and in-app: pretend
+// companies, pretend networks, pretend phones, pretend apps. Nothing here touches
+// a real computer, a real website or a real network — defence first, permission
+// first, simulated only. Age rule (handover defaults): Stages 10–13 are 13+ ONLY
+// (the roadmap's own teen gate blocks navigation for under-13 heroes; the labs
+// also refuse to open for under-13 profiles).
+// Labs (one shared overlay shell, tabs per lab — same pattern as roadmap-stages6-9.js):
+//   • Pentest Lab — written permission first, then a 4-step simulated test (Stage 10).
+//   • Wireless Lab — fake Wi-Fi scan (WPA2/WPA3 vs open, evil twin) + fake app
+//     permissions: which permission is needed, which is suspicious (Stage 11).
+//   • Exploit Defence Lab — play DEFENDER: fix 3 flaws before the (simulated)
+//     attacker can use them; password-cracking concepts (John/Hashcat/Hydra) (Stage 12).
+//   • Advanced Test Lab — run 4 checks on a fake app, rate severity, write a
+//     mini report: severity, evidence, recommendation (Stage 13).
+// Public API mirrors packet-explorer.js / roadmap-stages6-9.js:
+// window.RoadmapLabs10.open(name) / .close() / .state().
+// Open names: pentest-lesson, pentest-permit, pentest, wifi-lesson, wifi,
+// wifi-perms, exploit-lesson, exploit, exploit-concepts, advtest-lesson,
+// advtest, advtest-report.
+(function(){
+  "use strict";
+  if (window.RoadmapLabs10) return;
+
+  var VERSION = 1;
+  var st = null; // { lab, tab, pentest:{permit:{}, step, done}, wifi:{scanned, connected, perms, fb}, exploit:{fixed, open, fb}, adv:{checked, sev, reported, fb} }
+  // persist: lab progress survives closing/reopening (each chain item opens a fresh
+  // overlay) — e.g. the permit ticked in item 1 must still count when item 2 opens
+  // the test tab. Page reload resets it (fresh module load).
+
+  var persist = { permit: {}, pentestStep: 0, wifi: { scanned: false, connected: null, perms: {} }, exploit: { fixed: {} }, adv: { checked: {}, sev: {}, reported: false } };
+  function persistFromSt(){
+    persist.permit = Object.assign({}, st.pentest.permit);
+    persist.pentestStep = st.pentest.step;
+    persist.wifi.scanned = st.wifi.scanned; persist.wifi.connected = st.wifi.connected;
+    persist.wifi.perms = Object.assign({}, st.wifi.perms);
+    persist.exploit.fixed = Object.assign({}, st.exploit.fixed);
+    persist.adv.checked = Object.assign({}, st.adv.checked);
+    persist.adv.sev = Object.assign({}, st.adv.sev);
+    persist.adv.reported = st.adv.reported;
+  }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function act(){ try { return window.CHA && CHA.progress ? CHA.progress.active() : null; } catch(e){ return null; } }
+  function isTeen(){ var a = act(); return !!a && +a.age >= 13; }
+  function recordPractical(id){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('lab', id, { stage: 'lab', passed: true }); } catch(e){} }
+  function confetti(n){ try { if (typeof window.burstConfetti === 'function') window.burstConfetti(n || 40); } catch(e){} }
+
+  // ---- CSS (injected once) ----
+  function ensureCss(){
+    var old = $('r10-css'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var css = document.createElement('style'); css.id = 'r10-css';
+    css.textContent =
+      '.r10-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.r10-box{width:min(920px,100%);margin:0 auto}' +
+      '.r10-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.r10-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.r10-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.r10-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.r10-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.r10-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.r10-btn.sm{padding:8px 14px;font-size:.95rem;min-height:40px}' +
+      '.r10-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.r10-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
+      '.r10-tab{min-height:44px;padding:8px 14px;border-radius:12px 12px 0 0;border:2px solid rgba(255,255,255,.25);border-bottom:0;background:rgba(255,255,255,.06);color:#fff;font:800 1rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer}' +
+      '.r10-tab[aria-selected="true"]{background:#45e0ff;color:#0a0620}' +
+      '.r10-tab.locked{opacity:.55}' +
+      '.r10-panel{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.18);border-radius:0 14px 14px 14px;padding:14px;line-height:1.9}' +
+      '.r10-panel h3{margin:0 0 8px;color:#ffd84d;font-size:1.2rem}' +
+      '.r10-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r10-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.r10-lock{background:rgba(255,138,138,.10);border:1px solid rgba(255,138,138,.4);border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}' +
+      '.r10-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.r10-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;font:inherit;cursor:pointer;min-height:110px;line-height:1.8}' +
+      '.r10-card:hover,.r10-card:focus{border-color:#ffd84d}' +
+      '.r10-card.done{border-color:#6fffd2}' +
+      '.r10-card .ic{font-size:2rem;line-height:1.2}' +
+      '.r10-card .t{font-weight:800;margin:6px 0}' +
+      '.r10-card .s{font-size:.9rem;opacity:.9}' +
+      '.r10-table{width:100%;border-collapse:collapse;margin-top:10px;line-height:1.8}' +
+      '.r10-table th,.r10-table td{border:1px solid rgba(255,255,255,.2);padding:8px 10px;text-align:right;vertical-align:top}' +
+      '.r10-table th{background:rgba(255,255,255,.12)}' +
+      '.r10-table td.code{direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:.85rem;color:#6fffd2;unicode-bidi:plaintext}' +
+      '.r10-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem}' +
+      '.r10-badge.crit{background:#dc2626}.r10-badge.high{background:#ea580c}.r10-badge.med{background:#ca8a04}.r10-badge.low{background:#16a34a}.r10-badge.ok{background:#22c55e;color:#06281a}.r10-badge.lock{background:#475569}' +
+      '.r10-meter{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0}' +
+      '.r10-meter>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22c55e,#eab308,#ea580c,#dc2626)}' +
+      '.r10-term{background:#050912;color:#cfe;font-family:Consolas,"Courier New",monospace;font-size:.85rem;border-radius:12px;padding:12px;min-height:120px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;border:1px solid #2b3a5c;unicode-bidi:plaintext;line-height:1.7}' +
+      '.r10-term .ok{color:#6fffd2}.r10-term .bad{color:#ff8a8a}.r10-term .warn{color:#ffd84d}' +
+      '.r10-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.12rem;font-weight:800;line-height:1.8}' +
+      '.r10-quiz{margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}' +
+      '.r10-quiz p{margin:0 0 8px;font-weight:800}' +
+      '.r10-opt{display:block;width:100%;text-align:right;margin:5px 0;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}' +
+      '.r10-opt.right{background:#1b5e20;border-color:#6fffd2}.r10-opt.wrong{background:#5d1b1b;border-color:#ff8a8a}' +
+      '.r10-check{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;line-height:1.8}' +
+      '.r10-check input{width:26px;height:26px;flex:0 0 auto;margin-top:4px;accent-color:#22c55e}' +
+      '.r10-check.done{border-color:#6fffd2}' +
+      'body.r10-open #clean-byte-fab,body.r10-open #master-hub-fab,body.r10-open .hint-btn-clean,body.r10-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.r10-head h2{font-size:1.3rem}.r10-grid{grid-template-columns:1fr}}' +
+      '@media (prefers-reduced-motion:reduce){.r10-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  // ---- Lab definitions ----
+  var LABS = {
+    pentest: { icon: '🎯', title: 'پین ٹیسٹ لیب — اجازت سے جانچ', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'permit', ic: '📝', t: 'اجازت نامہ' },
+      { id: 'test', ic: '🎯', t: 'ٹیسٹ' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    wifi: { icon: '📶', title: 'وائرلیس لیب — Wi-Fi اور فون', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'scan', ic: '📶', t: 'Wi-Fi اسکین' },
+      { id: 'perms', ic: '📱', t: 'ایپ کی اجازتیں' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    exploit: { icon: '💥', title: 'دفاع لیب — حملہ آور سے پہلے', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'defend', ic: '🛡️', t: 'دفاع' },
+      { id: 'concepts', ic: '🔨', t: 'ٹولز کے تصورات' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] },
+    advtest: { icon: '🧠', title: 'ایڈوانس ٹیسٹ لیب', tabs: [
+      { id: 'lesson', ic: '📖', t: 'سبق' },
+      { id: 'test', ic: '🧠', t: 'جانچ' },
+      { id: 'report', ic: '📝', t: 'رپورٹ' },
+      { id: 'result', ic: '🏆', t: 'نتیجہ' } ] }
+  };
+
+  // ---- Pentest lab data (all fake) ----
+  var PERMIT_CHECKS = [
+    { id: 'scope', t: 'صرف دائرے (scope) کے اندر', d: 'صرف فرضی نیٹ ورک 192.168.10.0/24 — باہر کی کوئی مشین نہیں چھوئی جائے گی۔' },
+    { id: 'time', t: 'صرف مقررہ وقت میں', d: 'اجازت نامے میں لکھا وقت: آج دوپہر 2 تا 4 بجے (فرضی) — اس کے بعد جانچ رک جائے گی۔' },
+    { id: 'written', t: 'تحریری اجازت ملی ہوئی ہے', d: 'زبانی اجازت کافی نہیں — کاغذ پر لکھی اور دستخط شدہ اجازت چاہیے۔' }
+  ];
+  var PENTEST_STEPS = [
+    { id: 'recon', t: 'قدم 1: معلومات جمع کرو (Recon)', term: '$ whois fake-school.test\nمالک: فرضی اسکول (فرضی ریکارڈ)\n$ dig fake-school.test\n192.168.10.5  192.168.10.12  192.168.10.20',
+      out: '3 میزبان ملے — سب دائرے (scope) کے اندر ہیں۔ باہر کی کوئی مشین نہیں چھوئی گئی۔' },
+    { id: 'scan', t: 'قدم 2: اسکین کرو', term: '$ nmap 192.168.10.0/24\n192.168.10.5  — 80 کھلا، 443 کھلا\n192.168.10.12 — 22 کھلا\n192.168.10.20 — 80 کھلا، 443 کھلا',
+      out: 'کھلے دروازے مل گئے — یہ معلومات رپورٹ میں جائیں گی، حملے میں نہیں۔' },
+    { id: 'findings', t: 'قدم 3: نتائج لکھو', term: 'نتیجہ 1: پرانا سافٹ ویئر (خطرہ: زیادہ)\nنتیجہ 2: کمزور پاس ورڈ پالیسی (خطرہ: زیادہ)\nنتیجہ 3: ایڈمن صفحہ سب کے لیے کھلا (خطرہ: درمیانی)',
+      out: 'ہر نتیجے کے ساتھ ثبوت اور سفارش لکھو — یہی پیشہ ور کام ہے۔' },
+    { id: 'report', t: 'قدم 4: رپورٹ دو', term: 'رپورٹ: fake-school.test\n3 نتائج، سب کے حل کے ساتھ\nصاحب کو دے دی — مشن مکمل!',
+      out: 'رپورٹ دینے کے بعد دوبارہ جانچ (retest) ہوتی ہے — کیا حل کام کر گیا؟' }
+  ];
+
+  // ---- Wireless lab data (all fake) ----
+  var WIFI_NETS = [
+    { id: 'school', ssid: 'School_WiFi', sec: 'WPA3', sig: 'مضبوط', safe: true, note: 'جدید تالا (WPA3) + مضبوط سگنل — محفوظ ✅' },
+    { id: 'home', ssid: 'Home_Net', sec: 'WPA2', sig: 'مضبوط', safe: true, note: 'WPA2 + مضبوط پاس ورڈ — محفوظ ✅' },
+    { id: 'free', ssid: 'Free_WiFi', sec: 'کھلا (کوئی تالا نہیں)', sig: 'مضبوط', safe: false, note: 'کھلا نیٹ ورک — تمہاری باتیں کوئی بھی سن سکتا ہے! ⚠️' },
+    { id: 'free2', ssid: 'Free_WiFi_2', sec: 'کھلا (کوئی تالا نہیں)', sig: 'مضبوط', safe: false, note: 'نام دیکھ کر لگتا ہے اصلی ہے — یہ جعلی (evil twin) ہو سکتا ہے! ⚠️' },
+    { id: 'cafe', ssid: 'Cafe_WiFi', sec: 'WPA2', sig: 'کمزور', safe: false, note: 'WPA2 ہے مگر عوامی جگہ کا نیٹ ورک ہے — حساس کام (بینک، پاس ورڈ) اس پر مت کرو۔' }
+  ];
+  var APP_PERMS = [
+    { id: 'camera', t: '📷 کیمرہ', right: 'مشکوک', why: 'بلیوں والی گیم کو کیمرہ کیوں چاہیے؟ تصویر لینے کی اجازت خطرناک ہو سکتی ہے۔' },
+    { id: 'contacts', t: '👥 رابطے (Contacts)', right: 'مشکوک', why: 'گیم کو تمہارے دوستوں کے نمبر کیوں چاہییں؟ یہ نجی معلومات ہیں۔' },
+    { id: 'location', t: '📍 مقام (Location)', right: 'مشکوک', why: 'گیم کو ہر وقت تمہاری جگہ جاننے کی کیا ضرورت؟' },
+    { id: 'mic', t: '🎤 مائیکروفون', right: 'مشکوک', why: 'گیم کو تمہاری آواز سننے کی کیا ضرورت؟' },
+    { id: 'storage', t: '💾 اسٹوریج', right: 'ضروری', why: 'گیم کی فائلیں محفوظ کرنے کے لیے اسٹوریج چاہیے — یہ ٹھیک ہے۔' },
+    { id: 'internet', t: '🌐 انٹرنیٹ', right: 'ضروری', why: 'آن لائن کھیلنے کے لیے انٹرنیٹ چاہیے — یہ ٹھیک ہے۔' }
+  ];
+
+  // ---- Exploit defence lab data (all fake) ----
+  var EXPLOIT_FLAWS = [
+    { id: 'e1', ic: '🧩', t: 'پرانا سافٹ ویئر', d: 'فرضی کمپیوٹر پر سافٹ ویئر ورژن 1.0 ہے — اس میں جانی پہچانی کمزوری ہے۔ حملہ آور اسی کو استعمال کرے گا۔',
+      fixQ: 'پہلے کیا کرو؟', fixes: ['پیچ لگاؤ — نئے ورژن 1.4 پر اپڈیٹ کرو', 'کمپیوٹر کا نام بدل دو', 'کچھ مت کرو'], right: 0,
+      why: 'صحیح! پیچ لگانے سے کمزوری بند ہو جاتی ہے — حملہ آور کا راستہ ختم۔' },
+    { id: 'e2', ic: '🔑', t: 'کمزور ایڈمن پاس ورڈ', d: 'ایڈمن کا پاس ورڈ صرف «1234» ہے — اندازہ لگانا بہت آسان ہے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['لمبا منفرد پاس ورڈ + MFA لگاؤ', 'پاس ورڈ ہٹا دو', 'پاس ورڈ سب کو بتا دو'], right: 0,
+      why: 'صحیح! لمبا پاس ورڈ + دوسرا تالا (MFA) حملہ آور کو روکتا ہے۔' },
+    { id: 'e3', ic: '🚪', t: 'ایڈمن صفحہ سب کے لیے کھلا', d: 'فرضی کمپیوٹر کا ایڈمن صفحہ ہر کوئی کھول سکتا ہے — صرف استاد کو کھلنا چاہیے۔',
+      fixQ: 'صحیح دفاع کون سا ہے؟', fixes: ['رسائی صرف استاد تک محدود کرو', 'ایڈمن صفحہ ہٹا دو', 'ایڈمن صفحے کا لنک سب کو بھیج دو'], right: 0,
+      why: 'صحیح! حساس جگہ تک رسائی محدود کرنا دفاع ہے۔' }
+  ];
+  var CRACK_CONCEPTS = [
+    { ic: '🔨', t: 'John the Ripper — پاس ورڈ چیکر', d: 'یہ اوزار پاس ورڈ کی مضبوطی جانچتا ہے — ہزاروں عام پاس ورڈ آزما کر دیکھتا ہے کہ تمہارا پاس ورڈ کتنی دیر میں ٹوٹے گا۔ صرف اپنی یا اجازت والی چیزوں پر۔' },
+    { ic: '⚡', t: 'Hashcat — تیز اندازہ', d: 'Hashcat کمپیوٹر کی طاقت سے بہت تیزی سے اندازے لگاتا ہے — اسی لیے چھوٹا پاس ورڈ سیکنڈوں میں ٹوٹ جاتا ہے۔ لمبا پاس ورڈ سالوں لگاتا ہے!' },
+    { ic: '🌊', t: 'Hydra — لاگ اِن آزمانا', d: 'Hydra لاگ اِن صفحے پر بار بار پاس ورڈ آزماتا ہے — اسی لیے 5 غلط کوششوں کے بعد اکاؤنٹ لاک ہونا چاہیے۔ یہی دفاع ہے۔' }
+  ];
+
+  // ---- Advanced test lab data (all fake) ----
+  var ADV_CHECKS = [
+    { id: 'input', t: 'ان پٹ چیک — خاص حروف', d: 'فارم میں < > اور " لکھ کر دیکھو — کیا سرور انہیں چیک کرتا ہے؟',
+      result: 'fail', detail: '❌ ناکام — خاص حروف بغیر چیک کے چل گئے! یہ XSS کی کمزوری ہے۔', sev: 'زیادہ',
+      rec: 'سفارش: یوزر کا متن ہمیشہ escape کرو۔' },
+    { id: 'auth', t: 'لاگ اِن چیک — ایڈمن صفحہ', d: 'بغیر لاگ اِن کے /admin کھولو — کیا کھلتا ہے؟',
+      result: 'fail', detail: '❌ ناکام — بغیر لاگ اِن کے ایڈمن صفحہ کھل گیا! یہ ٹوٹا ہوا رسائی کنٹرول ہے۔', sev: 'نازک',
+      rec: 'سفارش: ہر حساس صفحے پر لاگ اِن + اجازت چیک کرو۔' },
+    { id: 'session', t: 'سیشن چیک — لاگ آؤٹ', d: 'لاگ آؤٹ کرو، پھر پرانا لنک کھولو — کیا اب بھی کھلتا ہے؟',
+      result: 'pass', detail: '✅ پاس — لاگ آؤٹ کے بعد سیشن ختم ہو جاتا ہے۔ پرانا لنک کام نہیں کرتا۔', sev: null,
+      rec: 'سفارش: سیشن کی میعاد (expiry) ہمیشہ لگاؤ۔' },
+    { id: 'api', t: 'API چیک — ٹوکن', d: 'API سے بغیر ٹوکن کے ڈیٹا مانگو — کیا ملتا ہے؟',
+      result: 'fail', detail: '❌ ناکام — API نے بغیر ٹوکن کے ڈیٹا دے دیا! یہ API کی کمزوری ہے۔', sev: 'زیادہ',
+      rec: 'سفارش: ہر API کال پر ٹوکن چیک کرو۔' }
+  ];
+  var SEV_OPTS = ['کم', 'درمیانی', 'زیادہ', 'نازک'];
+  function sevBadge(s){ var c = s === 'نازک' ? 'crit' : s === 'زیادہ' ? 'high' : s === 'درمیانی' ? 'med' : 'low'; return '<span class="r10-badge ' + c + '">' + esc(s) + '</span>'; }
+
+  // ---- Rendering: shared shell ----
+  function labDef(){ return LABS[st.lab]; }
+  function tabList(){ return labDef().tabs; }
+  function tabLocked(tabId){
+    if (st.lab === 'pentest' && tabId === 'test') return !permitDone();
+    return false;
+  }
+  function renderTabs(){
+    var host = $('r10Tabs'); if (!host) return;
+    host.innerHTML = tabList().map(function(t){
+      var locked = tabLocked(t.id);
+      return '<button type="button" class="r10-tab' + (locked ? ' locked' : '') + '" data-r10="tab" data-t="' + t.id + '" aria-selected="' + (st.tab === t.id) + '">' + t.ic + ' ' + esc(t.t) + (locked ? ' 🔒' : '') + '</button>';
+    }).join('');
+  }
+  function renderBody(){
+    var host = $('r10Body'); if (!host) return;
+    var fn = { pentest: renderPentest, wifi: renderWifi, exploit: renderExploit, advtest: renderAdv }[st.lab];
+    host.innerHTML = fn ? fn() : '';
+  }
+  function renderAll(){ renderTabs(); renderBody(); }
+  function switchTab(tabId){
+    if (!tabList().some(function(t){ return t.id === tabId; })) return;
+    st.tab = tabId;
+    renderAll();
+  }
+
+  // ---- Pentest lab ----
+  function permitDone(){ return PERMIT_CHECKS.every(function(c){ return st.pentest.permit[c.id]; }); }
+  function pentestDone(){ return st.pentest.step >= PENTEST_STEPS.length; }
+  function renderPentest(){
+    var safe = '<div class="r10-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ کمپنی، اس کا نیٹ ورک اور اس کی مشینیں صرف سیکھنے کے لیے بنائی گئی ہیں — کسی اصلی کمپنی کی نہیں۔ ہم جانچ اس لیے کرتے ہیں تاکہ <b>بچاؤ</b> سیکھیں۔ بغیر تحریری اجازت جانچ کرنا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe +
+        '<h3>📖 سبق: اجازت کا اصول — سب سے پہلے</h3>' +
+        '<div class="r10-grid">' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">📝</div><div class="t">تحریری اجازت</div><div class="s">پین ٹیسٹ سے پہلے کاغذ پر لکھی اجازت چاہیے — کس کی مشین، کب تک، کیا کرنا ہے۔ زبانی اجازت کافی نہیں۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">🎯</div><div class="t">دائرہ (Scope)</div><div class="s">صرف وہی مشینیں جو اجازت میں لکھی ہوں۔ باہر کی کوئی مشین نہیں چھوتے — چاہے وہ کمزور ہی کیوں نہ لگے۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">🛠️</div><div class="t">Metasploit کا تصور</div><div class="s">Metasploit ایک فریم ورک ہے — پیشہ ور اس سے کمزوری کا ثبوت (PoC) بناتے ہیں، صرف اجازت سے، صرف اپنی لیب میں۔ یہ کوئی کھلونا نہیں۔</div></div>' +
+        '</div>' +
+        '<div class="r10-note">💡 <b>طریقہ (Methodology):</b> معلومات → اسکین → نتائج → رپورٹ → دوبارہ جانچ۔ ہر قدم لکھا جاتا ہے۔</div>' +
+        '<button type="button" class="r10-btn green" data-r10="tab" data-t="permit">آگے: 📝 اجازت نامہ پڑھو</button>';
+    }
+    if (st.tab === 'permit'){
+      var done = permitDone();
+      var h = safe + '<h3>📝 اجازت نامہ — فرضی اسکول «بلیوں کا اسکول»</h3>' +
+        '<p>اسکول کے استاد نے لکھا ہے: «ہماری فرضی مشینیں جانچنے کی اجازت ہے — صرف نیچے لکھی شرائط پر۔» ہر شرط پر ٹک لگاؤ، پھر ٹیسٹ کھلے گا۔</p>';
+      h += PERMIT_CHECKS.map(function(c){
+        var on = !!st.pentest.permit[c.id];
+        return '<label class="r10-check' + (on ? ' done' : '') + '"><input type="checkbox" data-r10="permit-check" data-id="' + c.id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(c.t) + (on ? ' ✅' : '') + '</b><br>' + esc(c.d) + '</span></label>';
+      }).join('');
+      if (done){
+        h += '<div class="r10-done">✅ اجازت سمجھ گئی! اب «ٹیسٹ» ٹیب کھل گیا ہے — صرف دائرے کے اندر جانچ کرو۔</div>';
+      } else {
+        h += '<div class="r10-note">⚖️ <b>یاد رکھو:</b> تینوں شرطیں پوری ہوں تو ہی جانچ شروع ہوتی ہے۔</div>';
+      }
+      return h;
+    }
+    if (st.tab === 'test'){
+      if (!permitDone()){
+        return safe + '<div class="r10-lock">🔒 <b>پہلے اجازت نامہ مکمل کرو۔</b><br>«اجازت نامہ» ٹیب پر جا کر تینوں شرطوں پر ٹک لگاؤ — بغیر اجازت کوئی جانچ نہیں ہوتی۔</div>';
+      }
+      var step = st.pentest.step;
+      var h2 = safe + '<h3>🎯 فرضی پین ٹیسٹ — 4 قدم</h3><p>دائرہ: <code style="direction:ltr">192.168.10.0/24</code> (فرضی) — ' + step + ' / ' + PENTEST_STEPS.length + ' قدم مکمل۔</p>';
+      h2 += PENTEST_STEPS.map(function(s, i){
+        var shown = i < step, cur = i === step;
+        var x = '<div class="r10-card' + (shown ? ' done' : '') + '" style="cursor:default"><div class="t">' + esc(s.t) + (shown ? ' ✅' : '') + '</div>';
+        if (shown) x += '<div class="r10-term"><span class="warn">' + esc(s.term) + '</span></div><div class="s" style="margin-top:6px">' + esc(s.out) + '</div>';
+        else if (cur) x += '<div class="s">ابھی یہ قدم چلاؤ — نیچے بٹن دباؤ۔</div>';
+        else x += '<div class="s">یہ قدم بعد میں آئے گا۔</div>';
+        return x + '</div>';
+      }).join('');
+      if (pentestDone()){
+        h2 += '<div class="r10-done">🎉 پین ٹیسٹ مکمل! معلومات → اسکین → نتائج → رپورٹ — سب اجازت سے، سب لکھ کر۔</div>';
+        recordPractical('roadmap10-pentest');
+      } else {
+        h2 += '<button type="button" class="r10-btn green" data-r10="pentest-next">▶ اگلا قدم چلاؤ</button>';
+      }
+      return h2;
+    }
+    // result
+    var done2 = pentestDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done2
+        ? '<div class="r10-done">🏆 <b>پین ٹیسٹر مکمل!</b><br>تم نے سیکھا: اجازت پہلے، دائرہ ہمیشہ، ہر قدم لکھو، رپورٹ دو۔</div>'
+        : '<p>ابھی ٹیسٹ مکمل نہیں ہوا — «ٹیسٹ» ٹیب پر جا کر 4 قدم چلاؤ (' + st.pentest.step + ' / 4)۔</p>') +
+      '<div class="r10-note">📌 <b>تین سنہرے اصول:</b><br>1) بغیر تحریری اجازت کوئی جانچ نہیں۔<br>2) صرف دائرے کے اندر۔<br>3) ہر چیز لکھو — رپورٹ ہی اصل کام ہے۔</div>';
+  }
+
+  // ---- Wireless lab ----
+  function wifiScanDone(){ return st.wifi.scanned; }
+  function wifiConnectedSafe(){ return st.wifi.connected === 'school' || st.wifi.connected === 'home'; }
+  function wifiPermsDone(){ return APP_PERMS.every(function(p){ return st.wifi.perms[p.id] === p.right; }); }
+  function wifiDone(){ return wifiConnectedSafe() && wifiPermsDone(); }
+  function renderWifi(){
+    var safe = '<div class="r10-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ Wi-Fi نیٹ ورک، یہ فون اور یہ ایپ صرف سیکھنے کے لیے بنائے گئے ہیں۔ اصلی نیٹ ورک پر کچھ آزمانا منع ہے — صرف اپنی یا اجازت والی چیزیں۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: Wi-Fi کیسے محفوظ ہوتا ہے؟</h3>' +
+        '<div class="r10-grid">' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">🔒</div><div class="t">WPA2 / WPA3 — تالا</div><div class="s">Wi-Fi کا تالا ہے — WPA3 سب سے نیا اور مضبوط، WPA2 بھی اچھا۔ کھلا Wi-Fi (کوئی تالا نہیں) خطرناک ہے۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">👯</div><div class="t">Evil Twin — جعلی نیٹ ورک</div><div class="s">کوئی اصلی جیسا نام رکھ کر جعلی Wi-Fi بنا سکتا ہے — «Free_WiFi» دیکھ کر فوراً مت جڑو! پہلے پوچھو یہ کس کا ہے۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">📱</div><div class="t">ایپ کی اجازتیں</div><div class="s">ہر ایپ کچھ اجازتیں مانگتی ہے — کیمرہ، مقام، رابطے۔ گیم کو کیمرہ کیوں چاہیے؟ جو اجازت سمجھ نہ آئے، اسے «نہیں» کہو۔</div></div>' +
+        '</div>' +
+        '<div class="r10-note">💡 <b>یاد رکھو:</b> عوامی Wi-Fi پر بینک یا پاس ورڈ والا کام مت کرو — اور Bluetooth بھی ضرورت پڑنے پر ہی کھولو۔</div>' +
+        '<button type="button" class="r10-btn green" data-r10="tab" data-t="scan">آگے: 📶 Wi-Fi اسکین کرو</button>';
+    }
+    if (st.tab === 'scan'){
+      var h = safe + '<h3>📶 فرضی Wi-Fi اسکین</h3>';
+      if (!st.wifi.scanned){
+        h += '<p>فون کے آس پاس کون سے Wi-Fi ہیں؟ اسکین دباؤ — پھر سب سے محفوظ نیٹ ورک چنو۔</p>' +
+          '<button type="button" class="r10-btn" data-r10="wifi-scan">📶 اسکین کرو</button>';
+      } else {
+        h += '<p>5 نیٹ ورک ملے۔ کسی پر کلک کرو — محفوظ نیٹ ورک چنو! ' + (wifiConnectedSafe() ? '✅ محفوظ نیٹ ورک سے جڑ گئے۔' : '') + '</p>';
+        h += WIFI_NETS.map(function(n){
+          var conn = st.wifi.connected === n.id;
+          return '<div class="r10-card' + (conn ? ' done' : '') + '" data-r10="wifi-net" data-id="' + n.id + '" role="button" tabindex="0">' +
+            '<div class="t">' + esc(n.ssid) + ' ' + (conn ? '✅' : '') + '</div>' +
+            '<div class="s">تالا: <b>' + esc(n.sec) + '</b> · سگنل: ' + esc(n.sig) + '<br>' + esc(n.note) + '</div></div>';
+        }).join('');
+        if (st.wifi.fb) h += '<div class="r10-note" style="font-weight:800">' + esc(st.wifi.fb) + '</div>';
+        if (wifiConnectedSafe()){
+          h += '<div class="r10-done">🎉 محفوظ نیٹ ورک چن لیا! تالا (WPA2/WPA3) دیکھ کر جڑنا ہی صحیح طریقہ ہے۔</div>';
+        }
+      }
+      return h;
+    }
+    if (st.tab === 'perms'){
+      var correct = APP_PERMS.filter(function(p){ return st.wifi.perms[p.id] === p.right; }).length;
+      var h2 = safe + '<h3>📱 فرضی ایپ «بلیوں والی گیم» کی اجازتیں</h3>' +
+        '<p>ایپ یہ اجازتیں مانگ رہی ہے۔ ہر ایک کے لیے بتاؤ: <b>ضروری</b> ہے یا <b>مشکوک</b>؟ — ' + correct + ' / 6 صحیح۔</p>';
+      h2 += APP_PERMS.map(function(p){
+        var ans = st.wifi.perms[p.id];
+        var x = '<div class="r10-card' + (ans === p.right ? ' done' : '') + '" style="cursor:default"><div class="t">' + esc(p.t) + (ans === p.right ? ' ✅' : '') + '</div>';
+        if (ans){
+          x += '<div class="s">تمہارا جواب: <b>' + esc(ans) + '</b><br>' + esc(p.why) + '</div>';
+        } else {
+          x += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+            '<button type="button" class="r10-btn sm green" data-r10="wifi-perm" data-id="' + p.id + '" data-v="ضروری">ضروری</button>' +
+            '<button type="button" class="r10-btn sm ghost" data-r10="wifi-perm" data-id="' + p.id + '" data-v="مشکوک">مشکوک</button></div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (st.wifi.fb) h2 += '<div class="r10-note" style="font-weight:800">' + esc(st.wifi.fb) + '</div>';
+      if (wifiPermsDone()){
+        h2 += '<div class="r10-done">🎉 ساری اجازتیں پہچان لیں! جو اجازت سمجھ نہ آئے، اسے «نہیں» کہنا ہی حفاظت ہے۔</div>';
+        if (wifiConnectedSafe()) recordPractical('roadmap11-wifi');
+      }
+      return h2;
+    }
+    var done = wifiDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r10-done">🏆 <b>وائرلیس محفوظ!</b><br>تم نے محفوظ Wi-Fi چنا اور ایپ کی ساری اجازتیں پہچان لیں۔</div>'
+        : '<p>ابھی دونوں کام باقی ہیں — «Wi-Fi اسکین» پر محفوظ نیٹ ورک چنو اور «ایپ کی اجازتیں» پر 6 اجازتیں پہچانو۔</p>') +
+      '<div class="r10-note">📌 <b>یاد رکھو:</b> کھلا Wi-Fi خطرناک، جعلی نام سے ہوشیار، اور اجازت سوچ کر دو۔</div>';
+  }
+
+  // ---- Exploit defence lab ----
+  function exploitFixedCount(){ return EXPLOIT_FLAWS.filter(function(f){ return st.exploit.fixed[f.id]; }).length; }
+  function exploitDone(){ return exploitFixedCount() === EXPLOIT_FLAWS.length; }
+  function attackerChance(){ return Math.max(0, 90 - 30 * exploitFixedCount()); }
+  function renderExploit(){
+    var safe = '<div class="r10-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ کمپیوٹر، اس کی کمزوریاں اور حملہ آور صرف سیکھنے کے لیے بنائے گئے ہیں۔ ہم کمزوری اس لیے ڈھونڈتے ہیں تاکہ <b>ٹھیک</b> کر سکیں — کسی اصلی سسٹم پر حملہ آزمانا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: ایکسپلائٹیشن کیا ہے؟</h3>' +
+        '<div class="r10-grid">' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">💥</div><div class="t">ایکسپلائٹ — کمزوری کا فائدہ</div><div class="s">جب کوئی کمزوری (جیسے پرانا سافٹ ویئر) حملہ آور کو اندر جانے دے، تو اسے ایکسپلائٹ کہتے ہیں۔ ثبوت (PoC) صرف اجازت سے، صرف لیب میں۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">⬆️</div><div class="t">مرتبہ بڑھانا (Privilege Escalation)</div><div class="s">حملہ آور پہلے عام یوزر بنتا ہے، پھر ایڈمن بننے کی کوشش کرتا ہے۔ دفاع: کم سے کم اجازت دو (least privilege)۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">🕸️</div><div class="t">باقی رہنا (Persistence)</div><div class="s">حملہ آور چھپ کر واپس آنے کا راستہ بناتا ہے۔ دفاع: لاگز دیکھو، عجیب پروگرام ڈھونڈو، صفائی کرو۔</div></div>' +
+        '</div>' +
+        '<div class="r10-note">💡 <b>دفاع کا اصول:</b> پیچ لگاؤ، لمبا پاس ورڈ + MFA، کم اجازت، لاگز دیکھو — حملہ آور کا موقع ختم۔</div>' +
+        '<button type="button" class="r10-btn green" data-r10="tab" data-t="defend">آگے: 🛡️ دفاع شروع کرو</button>';
+    }
+    if (st.tab === 'defend'){
+      var chance = attackerChance();
+      var h = safe + '<h3>🛡️ دفاع — حملہ آور سے پہلے ٹھیک کرو</h3>' +
+        '<p>فرضی اسکول کمپیوٹر میں 3 کمزوریاں ہیں۔ ہر کمزوری ٹھیک کرو — حملہ آور کا موقع کم ہوتا جائے گا۔</p>' +
+        '<p><b>حملہ آور کا موقع: ' + chance + '%</b></p><div class="r10-meter"><i style="width:' + chance + '%"></i></div>';
+      h += EXPLOIT_FLAWS.map(function(f){
+        var open = st.exploit.open === f.id, fixed = !!st.exploit.fixed[f.id];
+        var x = '<div class="r10-card' + (fixed ? ' done' : '') + '" data-r10="exploit-open" data-id="' + f.id + '" role="button" tabindex="0">' +
+          '<div class="t">' + f.ic + ' ' + esc(f.t) + (fixed ? ' ✅' : '') + '</div>' +
+          '<div class="s">' + esc(f.d) + '</div>';
+        if (open && !fixed){
+          x += '<div class="r10-quiz"><p>' + esc(f.fixQ) + '</p>' +
+            f.fixes.map(function(o, i){ return '<button type="button" class="r10-opt" data-r10="exploit-fix" data-id="' + f.id + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') +
+            (st.exploit.fb ? '<div style="font-weight:800;margin-top:6px">' + esc(st.exploit.fb) + '</div>' : '') + '</div>';
+        }
+        if (fixed) x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ ' + esc(f.why) + '</div>';
+        return x + '</div>';
+      }).join('');
+      if (exploitDone()){
+        h += '<div class="r10-done">🎉 حملہ آور کا موقع ختم! تینوں کمزوریاں ٹھیک ہو گئیں — پیچ، مضبوط پاس ورڈ، محدود رسائی۔</div>';
+        recordPractical('roadmap12-exploit');
+      }
+      return h;
+    }
+    if (st.tab === 'concepts'){
+      return safe + '<h3>🔨 ٹولز کے تصورات (صرف سیکھنے کے لیے)</h3><p>یہ اوزار پاس ورڈ کی مضبوطی جانچتے ہیں — ہم انہیں کسی اصلی اکاؤنٹ پر نہیں چلاتے۔</p>' +
+        CRACK_CONCEPTS.map(function(t){
+          return '<div class="r10-card" style="cursor:default"><div class="ic">' + t.ic + '</div><div class="t">' + esc(t.t) + '</div><div class="s">' + esc(t.d) + '</div></div>';
+        }).join('') +
+        '<div class="r10-note">💡 <b>اصل ڈیمو:</b> ماسٹر اکیڈمی کی «پاس ورڈ لیب» میں دیکھو کہ 3 ہندسوں کا PIN کتنی جلدی ٹوٹتا ہے — اور لمبا پاس ورڈ + MFA کیوں بچاتا ہے۔ (مرحلہ 12 کی زنجیر میں «پاس ورڈ لیب» کھولو۔)</div>';
+    }
+    var done = exploitDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r10-done">🏆 <b>دفاع مکمل!</b><br>تم نے حملہ آور سے پہلے تینوں کمزوریاں ٹھیک کر دیں۔</div>'
+        : '<p>ابھی سب ٹھیک نہیں ہوا — «دفاع» ٹیب پر جا کر ہر کمزوری کا صحیح حل چنو (' + exploitFixedCount() + ' / 3 ٹھیک)۔</p>') +
+      '<div class="r10-note">📌 <b>یاد رکھو:</b> کمزوری ڈھونڈنا حملہ نہیں — اسے ٹھیک کرنا دفاع ہے۔</div>';
+  }
+
+  // ---- Advanced test lab ----
+  function advCheckedCount(){ return ADV_CHECKS.filter(function(c){ return st.adv.checked[c.id]; }).length; }
+  function advFailedChecks(){ return ADV_CHECKS.filter(function(c){ return c.result === 'fail'; }); }
+  function advSevDone(){ return advFailedChecks().every(function(c){ return st.adv.sev[c.id] === c.sev; }); }
+  function advDone(){ return advCheckedCount() === ADV_CHECKS.length && advSevDone() && st.adv.reported; }
+  function renderAdv(){
+    var safe = '<div class="r10-safe">🧪 <b>سب کچھ فرضی ہے:</b> یہ ایپ، اس کی جانچیں اور اس کی رپورٹ صرف سیکھنے کے لیے بنائی گئی ہیں۔ ہم جانچ اس لیے کرتے ہیں تاکہ <b>رپورٹ</b> لکھ سکیں — کسی اصلی ایپ پر کچھ آزمانا منع ہے۔</div>';
+    if (st.tab === 'lesson'){
+      return safe + '<h3>📖 سبق: جانچ کا طریقہ (Methodology)</h3>' +
+        '<div class="r10-grid">' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">📋</div><div class="t">1) منصوبہ (Plan)</div><div class="s">پہلے لکھو: کیا جانچنا ہے؟ دائرہ کیا ہے؟ اجازت ملی ہوئی ہے؟</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">🧪</div><div class="t">2) جانچ (Test)</div><div class="s">ایک ایک چیک چلاؤ — ان پٹ، لاگ اِن، سیشن، API۔ ہر نتیجہ لکھو۔</div></div>' +
+        '<div class="r10-card" style="cursor:default"><div class="ic">📝</div><div class="t">3) رپورٹ (Report)</div><div class="s">ہر خامی: شدت (severity)، ثبوت (evidence)، سفارش (recommendation)۔</div></div>' +
+        '</div>' +
+        '<div class="r10-note">💡 <b>گہری جانچ:</b> کلاؤڈ، API اور سورس کوڈ کی جانچ بھی اسی طریقے سے ہوتی ہے — منصوبہ، جانچ، دستاویز۔</div>' +
+        '<button type="button" class="r10-btn green" data-r10="tab" data-t="test">آگے: 🧠 جانچ شروع کرو</button>';
+    }
+    if (st.tab === 'test'){
+      var h = safe + '<h3>🧠 فرضی اسکول ایپ کی جانچ</h3><p>ایپ: <code style="direction:ltr">school-app.test</code> (فرضی) — ہر چیک چلاؤ، نتیجہ دیکھو۔ ' + advCheckedCount() + ' / 4 چیک ہوئے۔</p>';
+      h += ADV_CHECKS.map(function(c){
+        var ran = !!st.adv.checked[c.id];
+        var x = '<div class="r10-card' + (ran ? ' done' : '') + '" style="cursor:default"><div class="t">' + esc(c.t) + (ran ? ' ✅' : '') + '</div>' +
+          '<div class="s">' + esc(c.d) + '</div>';
+        if (ran) x += '<div style="font-weight:800;margin-top:6px">' + esc(c.detail) + '</div>';
+        else x += '<div style="margin-top:8px"><button type="button" class="r10-btn sm" data-r10="adv-run" data-id="' + c.id + '">▶ چیک چلاؤ</button></div>';
+        return x + '</div>';
+      }).join('');
+      if (advCheckedCount() === ADV_CHECKS.length){
+        h += '<div class="r10-done">🎉 4 چیک مکمل — 3 ناکام، 1 پاس! اب «رپورٹ» ٹیب پر جا کر ہر خامی کی شدت چنو۔</div>';
+      }
+      return h;
+    }
+    if (st.tab === 'report'){
+      if (advCheckedCount() < ADV_CHECKS.length){
+        return safe + '<h3>📝 رپورٹ لکھو</h3><p>پہلے «جانچ» ٹیب پر جا کر 4 چیک چلاؤ — پھر یہاں ہر خامی کی شدت چنو اور رپورٹ تیار کرو۔</p>';
+      }
+      var h2 = safe + '<h3>📝 رپورٹ لکھو — شدت چنو</h3><p>ہر ناکام چیک کے لیے صحیح شدت چنو: <b>کم، درمیانی، زیادہ، نازک</b>۔</p>';
+      h2 += advFailedChecks().map(function(c){
+        var picked = st.adv.sev[c.id];
+        var x = '<div class="r10-card' + (picked === c.sev ? ' done' : '') + '" style="cursor:default"><div class="t">' + esc(c.t) + (picked === c.sev ? ' ' + sevBadge(c.sev) + ' ✅' : '') + '</div>' +
+          '<div class="s">' + esc(c.detail) + '</div>';
+        if (picked === c.sev){
+          x += '<div style="font-weight:800;color:#6fffd2;margin-top:6px">✅ صحیح شدت! ' + esc(c.rec) + '</div>';
+        } else {
+          x += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+            SEV_OPTS.map(function(s){ return '<button type="button" class="r10-btn sm' + (picked === s ? ' green' : ' ghost') + '" data-r10="adv-sev" data-id="' + c.id + '" data-v="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+          if (st.adv.fb) x += '<div style="font-weight:800;margin-top:6px">' + esc(st.adv.fb) + '</div>';
+        }
+        return x + '</div>';
+      }).join('');
+      if (advSevDone() && !st.adv.reported){
+        h2 += '<button type="button" class="r10-btn green" data-r10="adv-report">📝 رپورٹ تیار کرو</button>';
+      }
+      if (st.adv.reported){
+        h2 += '<div class="r10-done">🎉 رپورٹ تیار! نیچے دیکھو — ہر خامی: شدت، ثبوت، سفارش۔</div>' +
+          advFailedChecks().map(function(c){
+            return '<div class="r10-card" style="cursor:default"><div class="t">' + esc(c.t) + ' ' + sevBadge(c.sev) + '</div>' +
+              '<div class="s"><b>ثبوت:</b> ' + esc(c.detail) + '<br><b>' + esc(c.rec) + '</b></div></div>';
+          }).join('');
+        recordPractical('roadmap13-advtest');
+      }
+      return h2;
+    }
+    var done = advDone();
+    return safe + '<h3>🏆 نتیجہ</h3>' +
+      (done
+        ? '<div class="r10-done">🏆 <b>ایڈوانس ٹیسٹر مکمل!</b><br>تم نے جانچ کی، شدت دی، اور رپورٹ لکھی — یہی پیشہ ور کام ہے۔</div>'
+        : '<p>ابھی رپورٹ مکمل نہیں ہوئی — «جانچ» پر 4 چیک چلاؤ، پھر «رپورٹ» پر شدت چنو اور رپورٹ تیار کرو۔</p>') +
+      '<div class="r10-note">📌 <b>یاد رکھو:</b> اچھی رپورٹ میں ہر خامی کے ساتھ شدت، ثبوت اور سفارش ہوتی ہے — اور پھر دوبارہ جانچ (retest)۔</div>';
+  }
+
+  // ---- Open / close ----
+  var OPEN_MAP = {
+    'pentest-lesson': ['pentest', 'lesson'], 'pentest-permit': ['pentest', 'permit'], 'pentest': ['pentest', 'test'],
+    'wifi-lesson': ['wifi', 'lesson'], 'wifi': ['wifi', 'scan'], 'wifi-perms': ['wifi', 'perms'],
+    'exploit-lesson': ['exploit', 'lesson'], 'exploit': ['exploit', 'defend'], 'exploit-concepts': ['exploit', 'concepts'],
+    'advtest-lesson': ['advtest', 'lesson'], 'advtest': ['advtest', 'test'], 'advtest-report': ['advtest', 'report']
+  };
+  function open(name){
+    var m = OPEN_MAP[name]; if (!m) return false;
+    if (!isTeen()) return false; /* Stages 10–13 are 13+ only — defence in depth on top of the roadmap gate */
+    close();
+    ensureCss();
+    st = { lab: m[0], tab: m[1],
+      pentest: { permit: Object.assign({}, persist.permit), step: persist.pentestStep, done: false },
+      wifi: { scanned: persist.wifi.scanned, connected: persist.wifi.connected, perms: Object.assign({}, persist.wifi.perms), fb: '' },
+      exploit: { fixed: Object.assign({}, persist.exploit.fixed), open: null, fb: '' },
+      adv: { checked: Object.assign({}, persist.adv.checked), sev: Object.assign({}, persist.adv.sev), reported: persist.adv.reported, fb: '' } };
+    var L = LABS[st.lab];
+    var stageNo = st.lab === 'pentest' ? '10' : st.lab === 'wifi' ? '11' : st.lab === 'exploit' ? '12' : '13';
+    var ov = document.createElement('div');
+    ov.id = 'r10Overlay'; ov.className = 'r10-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.innerHTML =
+      '<div class="r10-box" id="r10Box">' +
+      '<div class="r10-head"><h2>' + esc(L.icon) + ' ' + esc(L.title) + '</h2>' +
+      '<button type="button" class="r10-btn ghost sm" data-r10="close">✖ بند کریں</button></div>' +
+      '<p style="color:#cfe6ff;margin:8px 0 0;line-height:1.7">مرحلہ ' + stageNo + ' کی لیب — سب کچھ فرضی، صرف سیکھنے کے لیے۔</p>' +
+      '<div class="r10-tabs" id="r10Tabs"></div>' +
+      '<div class="r10-panel" id="r10Body"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('r10-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    renderAll();
+    return true;
+  }
+  function onClick(e){
+    if (!st) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-r10]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-r10');
+    if (a === 'close'){ close(); return; }
+    if (a === 'tab'){ var tab = t.getAttribute('data-t'); switchTab(tab); return; } /* locked tabs stay openable so the lock note itself is visible */
+    if (a === 'permit-check'){
+      var pid = t.getAttribute('data-id');
+      st.pentest.permit[pid] = t.checked; persistFromSt();
+      renderAll(); return;
+    }
+    if (a === 'pentest-next'){
+      if (st.pentest.step < PENTEST_STEPS.length){ st.pentest.step++; persistFromSt(); if (pentestDone()) confetti(40); }
+      renderBody(); return;
+    }
+    if (a === 'wifi-scan'){ st.wifi.scanned = true; st.wifi.fb = ''; persistFromSt(); renderBody(); return; }
+    if (a === 'wifi-net'){
+      var net = WIFI_NETS.filter(function(n){ return n.id === t.getAttribute('data-id'); })[0];
+      if (!net) return;
+      st.wifi.connected = net.id; persistFromSt();
+      st.wifi.fb = net.safe ? '✅ ' + net.ssid + ' محفوظ ہے — جڑ گئے!' : '⚠️ ' + net.ssid + ' محفوظ نہیں! ' + net.note;
+      renderBody(); return;
+    }
+    if (a === 'wifi-perm'){
+      var perm = APP_PERMS.filter(function(p){ return p.id === t.getAttribute('data-id'); })[0];
+      if (!perm) return;
+      var v = t.getAttribute('data-v');
+      if (v === perm.right){ st.wifi.perms[perm.id] = v; st.wifi.fb = ''; persistFromSt(); if (wifiPermsDone() && wifiConnectedSafe()) confetti(40); }
+      else { st.wifi.fb = '❌ غلط — دوبارہ سوچو! ' + perm.t + ' کے لیے یہ جواب درست نہیں۔'; }
+      renderBody(); return;
+    }
+    if (a === 'exploit-open'){ var eid = t.getAttribute('data-id'); st.exploit.open = (st.exploit.open === eid) ? null : eid; st.exploit.fb = ''; renderBody(); return; }
+    if (a === 'exploit-fix'){
+      var ef = EXPLOIT_FLAWS.filter(function(f){ return f.id === t.getAttribute('data-id'); })[0];
+      if (!ef) return;
+      if (+t.getAttribute('data-i') === ef.right){ st.exploit.fixed[ef.id] = 1; st.exploit.fb = ''; st.exploit.open = null; persistFromSt(); if (exploitDone()) confetti(40); }
+      else { st.exploit.fb = '❌ غلط حل — دوبارہ سوچو!'; }
+      renderBody(); return;
+    }
+    if (a === 'adv-run'){
+      var ac = ADV_CHECKS.filter(function(c){ return c.id === t.getAttribute('data-id'); })[0];
+      if (!ac) return;
+      st.adv.checked[ac.id] = 1; persistFromSt();
+      renderBody(); return;
+    }
+    if (a === 'adv-sev'){
+      var ac2 = ADV_CHECKS.filter(function(c){ return c.id === t.getAttribute('data-id'); })[0];
+      if (!ac2) return;
+      var sv = t.getAttribute('data-v');
+      if (sv === ac2.sev){ st.adv.sev[ac2.id] = sv; st.adv.fb = ''; persistFromSt(); }
+      else { st.adv.fb = '❌ غلط شدت — دوبارہ سوچو! اس خامی کی شدت کچھ اور ہے۔'; }
+      renderBody(); return;
+    }
+    if (a === 'adv-report'){
+      if (!advSevDone()) return;
+      st.adv.reported = true; persistFromSt(); confetti(40);
+      renderBody(); return;
+    }
+  }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape') close();
+  }
+  function close(){
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.body.classList.remove('r10-open');
+    var ov = $('r10Overlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  window.RoadmapLabs10 = {
+    version: VERSION,
+    open: open,
+    close: close,
+    labs: function(){ return Object.keys(LABS); },
+    state: function(){
+      if (!st) return null;
+      return { lab: st.lab, tab: st.tab,
+        pentest: { permit: Object.keys(st.pentest.permit).filter(function(k){ return st.pentest.permit[k]; }), step: st.pentest.step, done: pentestDone() },
+        wifi: { scanned: st.wifi.scanned, connected: st.wifi.connected, safe: wifiConnectedSafe(), perms: Object.keys(st.wifi.perms), permsDone: wifiPermsDone(), done: wifiDone() },
+        exploit: { fixed: Object.keys(st.exploit.fixed), chance: attackerChance(), done: exploitDone() },
+        adv: { checked: Object.keys(st.adv.checked), sev: st.adv.sev, reported: st.adv.reported, done: advDone() } };
     }
   };
 })();
