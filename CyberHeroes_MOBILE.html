@@ -12495,6 +12495,7 @@ setInterval(() => {
   function S(){ return CHA.shell; }
   function L(u, e){ try { return CHA.shell.h.L(u, e); } catch(err){ return u; } }
   function esc(v){ try { return CHA.shell.h.esc(v); } catch(err){ return String(v == null ? '' : v); } }
+  function LA(u, e){ return String(L(u, e)).replace(/<[^>]*>/g, ''); } /* v9.1.1 FIX: L() always wraps text in <span> markup — esc(L()) escaped it so "<span>" showed literally on screen. LA() strips the tags for plain text. */
   function panel(ic, ur, en, body){ return CHA.v9panel ? CHA.v9panel(ic, ur, en, body) : '<div class="cha-screen"><div class="cha-panel"><div class="cha-panel-head">' + ic + '<h2>' + esc(ur) + '</h2></div>' + body + '</div></div>'; }
   function act(){ try { return CHA.progress.active(); } catch(err){ return null; } }
   function isTeen(a){ return !!a && +a.age >= 13; }
@@ -12624,7 +12625,7 @@ setInterval(() => {
     var rows = STAGES.map(function(st){
       var p = st.items ? stageProgress(st, a) : null;
       var prog = p ? '<small class="cha-dim">' + (p.complete ? '✓ ' + L('مکمل','Done') : p.done + ' / ' + p.total + ' ' + L('کھولے گئے','opened')) + '</small>' : '';
-      return '<li><span><b class="cha-ltr">' + st.n + '.</b> ' + st.ic + ' <b>' + esc(L(st.ur, st.en)) + '</b><br><small class="cha-dim">' + esc(L(st.desc[0], st.desc[1])) + '</small><br>' + prog +
+      return '<li><span><b class="cha-ltr">' + st.n + '.</b> ' + st.ic + ' <b>' + LA(st.ur, st.en) + '</b><br><small class="cha-dim">' + LA(st.desc[0], st.desc[1]) + '</small><br>' + prog +
         '<span class="cha-rm-chips">' + ageChip(st, a) + statusChip(st, a) + '</span></span>' +
         '<button type="button" class="cha-btn ' + (statusOf(st, a) === 'open' ? 'green' : 'ghost') + '" data-go="roadmap/' + st.n + '">' + (statusOf(st, a) === 'open' ? L('کھولیں','Open') : L('دیکھیں','Preview')) + '</button></li>';
     }).join('');
@@ -12642,7 +12643,7 @@ setInterval(() => {
     var a = act(), st = STAGES[n - 1];
     if (!st) return panel('🗺️', '16 مرحلے', '16 Stages', '<p class="cha-note">' + L('یہ مرحلہ نہیں ملا۔','Stage not found.') + '</p>');
     var teen = st.age === 'teen', locked = teen && !isTeen(a);
-    var head = '<p class="cha-note">' + esc(L(st.desc[0], st.desc[1])) + '</p><p>' + ageChip(st, a) + ' ' + statusChip(st, a) + '</p>';
+    var head = '<p class="cha-note">' + LA(st.desc[0], st.desc[1]) + '</p><p>' + ageChip(st, a) + ' ' + statusChip(st, a) + '</p>';
     if (!st.items){
       var learn = (st.learn || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
       var body = head + '<h3>📚 ' + L('اس مرحلے میں کیا سیکھیں گے؟','What will you learn in this stage?') + '</h3><ul>' + learn + '</ul>' +
