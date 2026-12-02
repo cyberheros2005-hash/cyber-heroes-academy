@@ -23,3 +23,5 @@ Bachon ke liye **offline** cybersecurity seekhne ki academy — gaming style mei
 ## Version
 
 v9.0.1 (2 December 2026). Original source code private repository mein mehfooz hai.
+
+*Noori, Mano aur Harmi ki motivation se — ye academy har bache ke liye hai.*
