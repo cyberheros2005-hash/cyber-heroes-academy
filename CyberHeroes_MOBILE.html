@@ -12502,12 +12502,12 @@ setInterval(() => {
     }
   };
 })();
-</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.5.0 Step 5, 2026-12-02).
-   Step 5 of the roadmap restructure — depth round: Stages 2–5 gain extra chain
-   items (new simulated labs in roadmap-stages2-5-depth.js: Routing, Firewall,
-   Hex, Troubleshooting, Kali tour, Scripting puzzles, Automation, CIA, Crypto,
-   CVE; plus a Packet Journey lesson inside packet-explorer.js). Stages 6–16
-   untouched. All 16 stages are playable — no stage remains "coming soon".
+</script><script data-inlined="roadmap.js">/* Cyber Heroes Academy — 16-Stage Roadmap (v9.6.0 Step 6, 2026-12-02).
+   Step 6 of the roadmap restructure — 6-month journey round: a 26-week plan
+   (journey-plan.js), quiz banks (journey-quizzes.js, 160 questions) and 4
+   capstone projects (journey-capstones.js) ride on the roadmap; the footer
+   links the journey and data-journey clicks open it. Stages 2–5 depth
+   (Step 5) untouched. All 16 stages are playable — no stage remains "coming soon".
    - Map screen: #/roadmap (16 stage cards in order, progress per stage).
    - Detail screen: #/roadmap/<n> (mission chain: lesson → mission → lab → quiz → badge).
    - Progress is honest: it counts chain items the child OPENED (localStorage ch_roadmap_v1),
@@ -12522,7 +12522,7 @@ setInterval(() => {
   "use strict";
   var CHA = window.CHA = window.CHA || {};
   if (CHA.roadmap) return;
-  var VERSION = 5;
+  var VERSION = 6;
   var KEY = 'ch_roadmap_v1';
 
   function S(){ return CHA.shell; }
@@ -12743,7 +12743,8 @@ setInterval(() => {
       '<p class="cha-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>' +
       '<div class="cha-stats"><span>▶ ' + L('شروع کیے گئے مرحلے','Stages started') + ': <b class="cha-ltr">' + started + ' / 16</b></span> · <span>🏅 ' + L('مکمل مرحلے','Stages finished') + ': <b class="cha-ltr">' + doneCount + '</b></span></div>' +
       '<ul class="cha-mlist cha-rm-list">' + rows + '</ul>' +
-      '<p class="cha-note">' + L('تمام 16 مرحلے تیار ہیں — ترتیب سے کھیلو، ہر مرحلے میں سبق، مشن، لیب، کوئز، بیج۔','All 16 stages are ready — play them in order: lesson, mission, lab, quiz, badge in every stage.') + '</p>';
+      '<p class="cha-note">' + L('تمام 16 مرحلے تیار ہیں — ترتیب سے کھیلو، ہر مرحلے میں سبق، مشن، لیب، کوئز، بیج۔','All 16 stages are ready — play them in order: lesson, mission, lab, quiz, badge in every stage.') + '</p>' +
+      '<div class="cha-actions" style="justify-content:flex-start"><button type="button" class="cha-btn gold" data-journey="1">🗓️ ' + L('6 مہینے کا سفر — ہفتہ وار منصوبہ','6-Month Journey — weekly plan') + '</button></div>';  /* v9.6.0 Step 6: Journey entry from the roadmap footer */
     return panel('🗺️', '16 مرحلے', '16 Stages', body);
   }
 
@@ -12798,6 +12799,7 @@ setInterval(() => {
       parent:function(n){ return n ? 'roadmap' : 'campus'; },
       render:function(n){ return n ? detailHtml(n) : mapHtml(); },
       click:function(t, d){
+        if (d.journey){ if (window.JourneyPlan) window.JourneyPlan.open(); return true; }  /* v9.6.0 Step 6: journey entry (campus card, roadmap footer, Parent Zone) */
         if (!d.rmitem) return;
         var parts = String(d.rmitem).split(':'), sn = +parts[0], ii = +parts[1];
         var st = STAGES[sn - 1]; if (!st || !st.items) return true;
@@ -15506,6 +15508,1466 @@ setInterval(() => {
     close: close,
     labs: function(){ return Object.keys(LABS); },
     state: state
+  };
+})();
+</script>
+<script data-inlined="journey-plan.js">/* Cyber Heroes Academy — 26-Week Journey Planner (v9.5.0 Step 6, 2026-12-02).
+   Step 6, Worker 1: journey-plan.js ONLY. 100% original code, zero dependencies,
+   zero network, no camera. One overlay screen (same shell pattern as the
+   RoadmapLabs overlays: CSS injected once, click delegation only, Escape +
+   hashchange close). 26 weeks mapped to the 16 roadmap stages; every mission
+   links to a REAL chain item from roadmap.js v5 (stageItems order) — never a
+   dead link. Weekly quiz + capstones call the sibling Step 6 files behind
+   guards, so this file works alone.
+   - Mission target format: {kind:'roadmap', stage:N, item:'<key>'} where the
+     key is stable across tracks ('fn:packet', 'go:lab', 'building:code', ...).
+     Opening a mission reuses the roadmap's OWN open logic: primary path calls
+     CHA.screens.roadmap.click(null, {rmitem:'N:i'}) with the track-filtered
+     index (same filter roadmap.js stageItems() uses), so the roadmap marks the
+     item visited too; fallback mirrors the roadmap click handler dispatch.
+   - Age rules mirror roadmap.js exactly (same isTeen() check): whole-week
+     lock for teen stages (7-14, 16); mixed stages (3, 4, 5, 6, 15) open for
+     all ages with their teen items locked one by one. A week is completable
+     when all its OPENABLE missions (visible + not teen-locked for this hero)
+     are opened — a locked mission never blocks a younger hero's badge.
+   - Progress persists per profile in localStorage under ch_journey_v1.
+   - Capstone ids aligned to worker 3's real ids (v9.6.0 coordinator alignment):
+     W23 'junior-defender', W24 'network-scout', W25 'security-tester', W26 'hero-project'.
+     JourneyCapstones contract lands; if it is absent (or refuses), the button
+     falls back to the real Stage 15 capstone lab.
+   Public API: window.JourneyPlan = { version, WEEKS, open, openWeek,
+   openMission, resolveMission, items, markWeekDone, getProgress, summaryLine,
+   close }. © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0. */
+(function(){
+  "use strict";
+  if (window.JourneyPlan) return;
+
+  var VERSION = 1;
+  var KEY = 'ch_journey_v1';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* L()/LA() copied from roadmap.js (v9.1.1): L() wraps text in <span> markup —
+     use it RAW in HTML, never esc(L(...)); LA() strips the tags for plain text. */
+  function L(u, e){ try { return window.CHA.shell.h.L(u, e); } catch(err){ return u; } }
+  function LA(u, e){ return String(L(u, e)).replace(/<[^>]*>/g, ''); }
+  function act(){ try { return window.CHA && CHA.progress ? CHA.progress.active() : null; } catch(e){ return null; } }
+  function isTeen(){ var a = act(); return !!a && +a.age >= 13; }
+  function shell(){ try { return window.CHA && CHA.shell ? CHA.shell : null; } catch(e){ return null; } }
+
+  /* ---------------- inventory: roadmap.js v5 STAGES items, in order ----------------
+     Mirrors roadmap.js stageItems() order EXACTLY (full, unfiltered). Fields:
+     k = stable mission key, kind, fn/go/b (+bHarmi), tracks (optional),
+     teen (optional, copied from roadmap.js item.teen). */
+  var ITEMS = {
+    1: [
+      { k:'building:foundations', kind:'building', b:'foundations', bHarmi:'little' },
+      { k:'go:lab', kind:'go', go:'lab' },
+      { k:'go:doctor', kind:'go', go:'doctor' },
+      { k:'go:acreview', kind:'go', go:'acreview' } ],
+    2: [
+      { k:'building:network', kind:'building', b:'network', tracks:['noori','mano'] },
+      { k:'fn:packet', kind:'fn', fn:'packet' },
+      { k:'go:netlab/6', kind:'go', go:'netlab/6' },
+      { k:'go:netlab/8', kind:'go', go:'netlab/8' },
+      { k:'go:acreview', kind:'go', go:'acreview' },
+      { k:'fn:route', kind:'fn', fn:'route' },
+      { k:'fn:firewall', kind:'fn', fn:'firewall' },
+      { k:'fn:hex', kind:'fn', fn:'hex' },
+      { k:'fn:troubleshoot', kind:'fn', fn:'troubleshoot' },
+      { k:'fn:packet-journey', kind:'fn', fn:'packet-journey' } ],
+    3: [
+      { k:'building:foundations', kind:'building', b:'foundations', bHarmi:'little' },
+      { k:'go:lab', kind:'go', go:'lab' },
+      { k:'go:associate', kind:'go', go:'associate', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview' },
+      { k:'fn:kali', kind:'fn', fn:'kali' } ],
+    4: [
+      { k:'building:code', kind:'building', b:'code', bHarmi:'little' },
+      { k:'building:code-bug', kind:'building', b:'code', bHarmi:'little' },
+      { k:'go:master/1', kind:'go', go:'master/1', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview' },
+      { k:'fn:script', kind:'fn', fn:'script' },
+      { k:'fn:automation', kind:'fn', fn:'automation' } ],
+    5: [
+      { k:'building:foundations', kind:'building', b:'foundations', bHarmi:'little' },
+      { k:'building:cyber', kind:'building', b:'cyber', bHarmi:'little' },
+      { k:'go:master/3', kind:'go', go:'master/3', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview' },
+      { k:'fn:cia', kind:'fn', fn:'cia' },
+      { k:'fn:crypto', kind:'fn', fn:'crypto' },
+      { k:'fn:cve', kind:'fn', fn:'cve' } ],
+    6: [
+      { k:'fn:osint-lesson', kind:'fn', fn:'osint-lesson' },
+      { k:'fn:osint', kind:'fn', fn:'osint' },
+      { k:'fn:osint-tools', kind:'fn', fn:'osint-tools', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview' } ],
+    7: [
+      { k:'fn:ports', kind:'fn', fn:'ports', teen:true },
+      { k:'fn:simscan', kind:'fn', fn:'simscan', teen:true },
+      { k:'go:master/4', kind:'go', go:'master/4', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    8: [
+      { k:'fn:vuln-lesson', kind:'fn', fn:'vuln-lesson', teen:true },
+      { k:'fn:vuln', kind:'fn', fn:'vuln', teen:true },
+      { k:'fn:vuln-fix', kind:'fn', fn:'vuln-fix', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    9: [
+      { k:'fn:webhunt-lesson', kind:'fn', fn:'webhunt-lesson', teen:true },
+      { k:'fn:webhunt', kind:'fn', fn:'webhunt', teen:true },
+      { k:'go:sqli', kind:'go', go:'sqli', teen:true },
+      { k:'go:adlab', kind:'go', go:'adlab', teen:true },
+      { k:'fn:webhunt-proxy', kind:'fn', fn:'webhunt-proxy', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    10: [
+      { k:'fn:pentest-lesson', kind:'fn', fn:'pentest-lesson', teen:true },
+      { k:'fn:pentest-permit', kind:'fn', fn:'pentest-permit', teen:true },
+      { k:'fn:pentest', kind:'fn', fn:'pentest', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    11: [
+      { k:'fn:wifi-lesson', kind:'fn', fn:'wifi-lesson', teen:true },
+      { k:'fn:wifi', kind:'fn', fn:'wifi', teen:true },
+      { k:'fn:wifi-perms', kind:'fn', fn:'wifi-perms', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    12: [
+      { k:'fn:exploit-lesson', kind:'fn', fn:'exploit-lesson', teen:true },
+      { k:'fn:exploit', kind:'fn', fn:'exploit', teen:true },
+      { k:'go:master/5', kind:'go', go:'master/5', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    13: [
+      { k:'fn:advtest-lesson', kind:'fn', fn:'advtest-lesson', teen:true },
+      { k:'fn:advtest', kind:'fn', fn:'advtest', teen:true },
+      { k:'fn:advtest-report', kind:'fn', fn:'advtest-report', teen:true },
+      { k:'go:master/3', kind:'go', go:'master/3', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    14: [
+      { k:'fn:report-lesson', kind:'fn', fn:'report-lesson', teen:true },
+      { k:'fn:report-write', kind:'fn', fn:'report-write', teen:true },
+      { k:'fn:report-evidence', kind:'fn', fn:'report-evidence', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ],
+    15: [
+      { k:'fn:capstone-lesson', kind:'fn', fn:'capstone-lesson' },
+      { k:'fn:capstone', kind:'fn', fn:'capstone', teen:true },
+      { k:'fn:capstone-report', kind:'fn', fn:'capstone-report', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview' } ],
+    16: [
+      { k:'fn:career-paths', kind:'fn', fn:'career-paths', teen:true },
+      { k:'fn:career-certs', kind:'fn', fn:'career-certs', teen:true },
+      { k:'fn:career-journey', kind:'fn', fn:'career-journey', teen:true },
+      { k:'go:acreview', kind:'go', go:'acreview', teen:true } ]
+  };
+  var STAGE_UR = { 1:'کمپیوٹر کی بنیادیں', 2:'نیٹ ورکنگ کی بنیادیں', 3:'لینکس اور ونڈوز',
+    4:'پروگرامنگ اور اسکرپٹنگ', 5:'سائبر سیکیورٹی کی بنیادیں', 6:'معلومات جمع کرنا',
+    7:'اسکیننگ اور گنتی', 8:'کمزوریوں کا جائزہ', 9:'ویب ایپلیکیشن ہیکنگ',
+    10:'سسٹم اور نیٹ ورک پین ٹیسٹنگ', 11:'وائرلیس اور موبائل سیکیورٹی',
+    12:'ایکسپلائٹیشن اور اس کے بعد', 13:'ایڈوانس سیکیورٹی ٹیسٹنگ',
+    14:'رپورٹنگ اور پیشہ ورانہ مشق', 15:'عملی لیبز اور پروجیکٹس', 16:'کیریئر اور سرٹیفکیٹس' };
+
+  /* ---------------- 26 weeks ----------------
+     teen:true = whole-week 13+ lock (roadmap teen stages 7-14, 16). Mixed stages
+     (3, 4, 5, 6, 15) stay open for all ages; their teen missions lock singly.
+     Daily missions: پیر-جمعہ. Several weeks also link the stage's own
+     'go:acreview' review quiz as one daily mission; the weekly quiz button
+     (JourneyQuizzes) is the week's revision quiz on top of that. */
+  var DAYS = ['پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ'];
+  function M(title, stage, item){ return { title:title, target:{ kind:'roadmap', stage:stage, item:item } }; }
+  var WEEKS = [
+    { n:1, stage:1, goal:'کمپیوٹر کے حصے پہچانو اور ٹرمینل کھولو', badge:'کمپیوٹر دوست', teen:false, capstone:null, missions:[
+      M('سبق: کمپیوٹر کے حصے', 1, 'building:foundations'),
+      M('لیب: ٹرمینل — پہلی کمانڈ', 1, 'go:lab'),
+      M('لیب: کمپیوٹر ڈاکٹر', 1, 'go:doctor'),
+      M('کوئز: آج کی دہرائی', 1, 'go:acreview'),
+      M('مشق: ٹرمینل دوبارہ — نئی کمانڈ', 1, 'go:lab') ] },
+    { n:2, stage:1, goal:'فائلیں ترتیب دو اور ڈاکٹر مشن دہراؤ', badge:'فائل ماسٹر', teen:false, capstone:null, missions:[
+      M('سبق دہراؤ: حصے بتاؤ', 1, 'building:foundations'),
+      M('لیب: کمپیوٹر ڈاکٹر — نیا مریض', 1, 'go:doctor'),
+      M('لیب: ٹرمینل مشق', 1, 'go:lab'),
+      M('کوئز: آج کی دہرائی', 1, 'go:acreview'),
+      M('سبق: کمپیوٹر کے حصے — آخری بار', 1, 'building:foundations') ] },
+    { n:3, stage:2, goal:'حصہ 1: IP اور پیکٹ سمجھو', badge:'نیٹ ورک دوست', teen:false, capstone:null, missions:[
+      M('سبق: IP اور نیٹ ورک', 2, 'building:network'),
+      M('لیب: پیکٹ ایکسپلورر', 2, 'fn:packet'),
+      M('سبق: TCP ہینڈ شیک', 2, 'go:netlab/6'),
+      M('سبق: TLS اور سرٹیفکیٹ', 2, 'go:netlab/8'),
+      M('کوئز: آج کی دہرائی', 2, 'go:acreview') ] },
+    { n:4, stage:2, goal:'حصہ 2: روٹنگ، فائر وال اور ہیکس سیکھو', badge:'پیکٹ رہنما', teen:false, capstone:null, missions:[
+      M('لیب: روٹنگ — پیکٹ کا راستہ', 2, 'fn:route'),
+      M('لیب: فائر وال — دروازہ کون کھولے؟', 2, 'fn:firewall'),
+      M('لیب: ہیکس پیکٹ — چھپا لفظ', 2, 'fn:hex'),
+      M('لیب: نیٹ ورک ٹھیک کرو', 2, 'fn:troubleshoot'),
+      M('سبق: پیکٹ کا سفر — ایک ایک سٹاپ', 2, 'fn:packet-journey') ] },
+    { n:5, stage:3, goal:'آپریٹنگ سسٹم اور ٹرمینل', badge:'لینکس دوست', teen:false, capstone:null, missions:[
+      M('سبق: آپریٹنگ سسٹم اور فائلیں', 3, 'building:foundations'),
+      M('لیب: ٹرمینل', 3, 'go:lab'),
+      M('لیب: کالی کا دورہ — فرضی ڈیسک ٹاپ', 3, 'fn:kali'),
+      M('کوئز: آج کی دہرائی', 3, 'go:acreview'),
+      M('لیب: لینکس کی بنیادیں (13+)', 3, 'go:associate') ] },
+    { n:6, stage:4, goal:'الگورتھم اور پہلی اسکرپٹ', badge:'کوڈ دوست', teen:false, capstone:null, missions:[
+      M('سبق: الگورتھم', 4, 'building:code'),
+      M('مشن: بگ پکڑو!', 4, 'building:code-bug'),
+      M('لیب: اسکرپٹنگ پہیلیاں', 4, 'fn:script'),
+      M('لیب: آٹومیشن — بورنگ کام خودکار کرو', 4, 'fn:automation'),
+      M('لیب: کوڈ ایڈیٹر (13+)', 4, 'go:master/1') ] },
+    { n:7, stage:5, goal:'محفوظ رہنا: CIA اور مضبوط پاس ورڈ', badge:'محافظ دوست', teen:false, capstone:null, missions:[
+      M('سبق: آن لائن حفاظت', 5, 'building:foundations'),
+      M('مشن: محفوظ رابطہ', 5, 'building:cyber'),
+      M('لیب: CIA — چھانٹو', 5, 'fn:cia'),
+      M('لیب: خفیہ کاری — تالا اور ہیش', 5, 'fn:crypto'),
+      M('لیب: سائبر سیکیورٹی لیب (13+)', 5, 'go:master/3') ] },
+    { n:8, stage:6, goal:'حصہ 1: عوامی بمقابلہ نجی — سراغ ڈھونڈو', badge:'جاسوس دوست', teen:false, capstone:null, missions:[
+      M('سبق: عوامی بمقابلہ نجی', 6, 'fn:osint-lesson'),
+      M('مشن: سراغ ڈھونڈو', 6, 'fn:osint'),
+      M('مشن: سراغ ڈھونڈو — باقی سراغ', 6, 'fn:osint'),
+      M('کوئز: آج کی دہرائی', 6, 'go:acreview'),
+      M('ٹولز کے تصورات (13+)', 6, 'fn:osint-tools') ] },
+    { n:9, stage:6, goal:'حصہ 2: OSINT دہرائی — ٹولز کے تصور', badge:'سراغ ماسٹر', teen:false, capstone:null, missions:[
+      M('سبق: عوامی بمقابلہ نجی — دہرائی', 6, 'fn:osint-lesson'),
+      M('مشن: سراغ ڈھونڈو — دوبارہ', 6, 'fn:osint'),
+      M('کوئز: آج کی دہرائی', 6, 'go:acreview'),
+      M('مشن: سراغ ڈھونڈو — آخری بار', 6, 'fn:osint'),
+      M('ٹولز کے تصورات (13+)', 6, 'fn:osint-tools') ] },
+    { n:10, stage:7, goal:'پورٹ اور فرضی اسکینر', badge:'اسکینر', teen:true, capstone:null, missions:[
+      M('سبق: پورٹ نقشہ', 7, 'fn:ports'),
+      M('لیب: فرضی اسکینر', 7, 'fn:simscan'),
+      M('لیب: nmap ٹرمینل', 7, 'go:master/4'),
+      M('کوئز: آج کی دہرائی', 7, 'go:acreview'),
+      M('لیب: فرضی اسکینر — دوبارہ', 7, 'fn:simscan') ] },
+    { n:11, stage:8, goal:'کمزوری ڈھونڈو اور ٹھیک کرو', badge:'مرمت کار', teen:true, capstone:null, missions:[
+      M('سبق: CVE اور CVSS', 8, 'fn:vuln-lesson'),
+      M('لیب: کمزوری اسکین', 8, 'fn:vuln'),
+      M('مشن: ٹھیک کرو', 8, 'fn:vuln-fix'),
+      M('کوئز: آج کی دہرائی', 8, 'go:acreview'),
+      M('لیب: کمزوری اسکین — دوبارہ', 8, 'fn:vuln') ] },
+    { n:12, stage:9, goal:'ویب خامیاں ڈھونڈو اور ٹھیک کرو', badge:'ویب محافظ', teen:true, capstone:null, missions:[
+      M('سبق: XSS / CSRF / SSRF', 9, 'fn:webhunt-lesson'),
+      M('لیب: خامی ڈھونڈو اور ٹھیک کرو', 9, 'fn:webhunt'),
+      M('لیب: SQL Injection', 9, 'go:sqli'),
+      M('لیب: حملہ اور دفاع', 9, 'go:adlab'),
+      M('لیب: پراکسی کا منظر', 9, 'fn:webhunt-proxy') ] },
+    { n:13, stage:10, goal:'حصہ 1: اجازت کا اصول اور فرضی پین ٹیسٹ', badge:'اجازت والا ٹیسٹر', teen:true, capstone:null, missions:[
+      M('سبق: اجازت کا اصول', 10, 'fn:pentest-lesson'),
+      M('مشن: اجازت نامہ', 10, 'fn:pentest-permit'),
+      M('لیب: فرضی پین ٹیسٹ', 10, 'fn:pentest'),
+      M('کوئز: آج کی دہرائی', 10, 'go:acreview'),
+      M('لیب: فرضی پین ٹیسٹ — دوبارہ', 10, 'fn:pentest') ] },
+    { n:14, stage:10, goal:'حصہ 2: پین ٹیسٹ دہرائی', badge:'پین ٹیسٹ دوست', teen:true, capstone:null, missions:[
+      M('سبق: اجازت کا اصول — دہرائی', 10, 'fn:pentest-lesson'),
+      M('لیب: فرضی پین ٹیسٹ', 10, 'fn:pentest'),
+      M('مشن: اجازت نامہ — دوبارہ پڑھو', 10, 'fn:pentest-permit'),
+      M('کوئز: آج کی دہرائی', 10, 'go:acreview'),
+      M('لیب: فرضی پین ٹیسٹ — آخری بار', 10, 'fn:pentest') ] },
+    { n:15, stage:11, goal:'Wi-Fi اور ایپ اجازتیں', badge:'وائرلیس محافظ', teen:true, capstone:null, missions:[
+      M('سبق: Wi-Fi اور WPA2/WPA3', 11, 'fn:wifi-lesson'),
+      M('لیب: Wi-Fi اسکین', 11, 'fn:wifi'),
+      M('مشن: ایپ کی اجازتیں', 11, 'fn:wifi-perms'),
+      M('کوئز: آج کی دہرائی', 11, 'go:acreview'),
+      M('لیب: Wi-Fi اسکین — دوبارہ', 11, 'fn:wifi') ] },
+    { n:16, stage:12, goal:'دفاع پہلے — کمزوری بند کرو', badge:'دفاعی ہیرو', teen:true, capstone:null, missions:[
+      M('سبق: ایکسپلائٹیشن کیا ہے؟', 12, 'fn:exploit-lesson'),
+      M('لیب: دفاع — پہلے ٹھیک کرو', 12, 'fn:exploit'),
+      M('لیب: پاس ورڈ لیب', 12, 'go:master/5'),
+      M('کوئز: آج کی دہرائی', 12, 'go:acreview'),
+      M('لیب: دفاع — دوبارہ', 12, 'fn:exploit') ] },
+    { n:17, stage:13, goal:'ایڈوانس جانچ اور رپورٹ', badge:'ایڈوانس ٹیسٹر', teen:true, capstone:null, missions:[
+      M('سبق: جانچ کا طریقہ', 13, 'fn:advtest-lesson'),
+      M('لیب: ایڈوانس ٹیسٹ', 13, 'fn:advtest'),
+      M('مشن: رپورٹ لکھو', 13, 'fn:advtest-report'),
+      M('لیب: سائبر سیکیورٹی لیب', 13, 'go:master/3'),
+      M('کوئز: آج کی دہرائی', 13, 'go:acreview') ] },
+    { n:18, stage:14, goal:'حصہ 1: رپورٹ لکھنا سیکھو', badge:'رپورٹ لکھاری', teen:true, capstone:null, missions:[
+      M('سبق: رپورٹ کیسے لکھیں', 14, 'fn:report-lesson'),
+      M('مشن: رپورٹ لکھو', 14, 'fn:report-write'),
+      M('لیب: ثبوت دستاویزی کرو', 14, 'fn:report-evidence'),
+      M('کوئز: آج کی دہرائی', 14, 'go:acreview'),
+      M('مشن: رپورٹ لکھو — دوبارہ', 14, 'fn:report-write') ] },
+    { n:19, stage:14, goal:'حصہ 2: اپنی رپورٹ بہتر کرو', badge:'پیشہ ور رپورٹر', teen:true, capstone:null, missions:[
+      M('سبق: رپورٹ کیسے لکھیں — دہرائی', 14, 'fn:report-lesson'),
+      M('لیب: ثبوت دستاویزی کرو — دوبارہ', 14, 'fn:report-evidence'),
+      M('مشن: رپورٹ لکھو — بہتر', 14, 'fn:report-write'),
+      M('کوئز: آج کی دہرائی', 14, 'go:acreview'),
+      M('لیب: ثبوت دستاویزی کرو — آخری بار', 14, 'fn:report-evidence') ] },
+    { n:20, stage:15, goal:'حصہ 1: اپنا پروجیکٹ — دکان محفوظ کرو', badge:'دکان محافظ', teen:false, capstone:null, missions:[
+      M('سبق: اپنا پروجیکٹ', 15, 'fn:capstone-lesson'),
+      M('مشن: دکان محفوظ کرو (13+)', 15, 'fn:capstone'),
+      M('سبق: اپنا پروجیکٹ — دوبارہ', 15, 'fn:capstone-lesson'),
+      M('کوئز: آج کی دہرائی', 15, 'go:acreview'),
+      M('مشن: دکان محفوظ کرو — دوبارہ (13+)', 15, 'fn:capstone') ] },
+    { n:21, stage:15, goal:'حصہ 2: آخری رپورٹ مکمل کرو', badge:'پروجیکٹ ہیرو', teen:false, capstone:null, missions:[
+      M('سبق: اپنا پروجیکٹ — دہرائی', 15, 'fn:capstone-lesson'),
+      M('لیب: آخری رپورٹ (13+)', 15, 'fn:capstone-report'),
+      M('کوئز: آج کی دہرائی', 15, 'go:acreview'),
+      M('مشن: دکان محفوظ کرو (13+)', 15, 'fn:capstone'),
+      M('لیب: آخری رپورٹ — دوبارہ (13+)', 15, 'fn:capstone-report') ] },
+    { n:22, stage:16, goal:'اپنا کیریئر راستہ چنو', badge:'مستقبل کا ہیرو', teen:true, capstone:null, missions:[
+      M('سبق: کیریئر کے راستے', 16, 'fn:career-paths'),
+      M('لیب: سرٹیفکیٹ گائیڈ', 16, 'fn:career-certs'),
+      M('مشن: میرا سفر', 16, 'fn:career-journey'),
+      M('کوئز: آج کی دہرائی', 16, 'go:acreview'),
+      M('سبق: کیریئر کے راستے — دوبارہ', 16, 'fn:career-paths') ] },
+    { n:23, stage:1, goal:'دہرائی: پہلے 5 مرحلے — ایک ایک جھلک', badge:'دہرائی ہیرو', teen:false, capstone:'junior-defender', missions:[
+      M('دہرائی: ٹرمینل (مرحلہ 1)', 1, 'go:lab'),
+      M('دہرائی: پیکٹ ایکسپلورر (مرحلہ 2)', 2, 'fn:packet'),
+      M('دہرائی: کالی کا دورہ (مرحلہ 3)', 3, 'fn:kali'),
+      M('دہرائی: اسکرپٹنگ پہیلیاں (مرحلہ 4)', 4, 'fn:script'),
+      M('دہرائی: CVE لیب (مرحلہ 5)', 5, 'fn:cve') ] },
+    { n:24, stage:6, goal:'دہرائی: جاسوسی سے ویب تک', badge:'دہرائی جاسوس', teen:false, capstone:'network-scout', missions:[
+      M('دہرائی: سراغ ڈھونڈو (مرحلہ 6)', 6, 'fn:osint'),
+      M('دہرائی: فرضی اسکینر (مرحلہ 7)', 7, 'fn:simscan'),
+      M('دہرائی: کمزوری اسکین (مرحلہ 8)', 8, 'fn:vuln'),
+      M('دہرائی: خامی ڈھونڈو (مرحلہ 9)', 9, 'fn:webhunt'),
+      M('دہرائی: حملہ اور دفاع (مرحلہ 9)', 9, 'go:adlab') ] },
+    { n:25, stage:10, goal:'دہرائی: پین ٹیسٹ سے ایڈوانس تک', badge:'دہرائی ٹیسٹر', teen:true, capstone:'security-tester', missions:[
+      M('دہرائی: فرضی پین ٹیسٹ (مرحلہ 10)', 10, 'fn:pentest'),
+      M('دہرائی: Wi-Fi اسکین (مرحلہ 11)', 11, 'fn:wifi'),
+      M('دہرائی: دفاع (مرحلہ 12)', 12, 'fn:exploit'),
+      M('دہرائی: ایڈوانس ٹیسٹ (مرحلہ 13)', 13, 'fn:advtest'),
+      M('دہرائی: رپورٹ لکھو (مرحلہ 13)', 13, 'fn:advtest-report') ] },
+    { n:26, stage:14, goal:'آخری دہرائی اور ہیرو امتحان', badge:'سائبر ہیرو', teen:true, capstone:'hero-project', missions:[
+      M('دہرائی: رپورٹ لکھو (مرحلہ 14)', 14, 'fn:report-write'),
+      M('دہرائی: دکان محفوظ کرو (مرحلہ 15)', 15, 'fn:capstone'),
+      M('دہرائی: کیریئر کے راستے (مرحلہ 16)', 16, 'fn:career-paths'),
+      M('دہرائی: ثبوت دستاویزی کرو (مرحلہ 14)', 14, 'fn:report-evidence'),
+      M('دہرائی: میرا سفر (مرحلہ 16)', 16, 'fn:career-journey') ] }
+  ];
+
+  /* ---------------- progress (localStorage ch_journey_v1, per profile) ---------------- */
+  function loadStore(){ try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : { v:1, by:{} }; } catch(err){ return { v:1, by:{} }; } }
+  function saveStore(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(err){} }
+  function profId(){ var a = act(); return a && a.id ? String(a.id) : '*'; }
+  function profState(){ var st = loadStore(); var id = profId(); if (!st.by[id]) st.by[id] = { weeks:{}, missions:{} }; return { st:st, ps:st.by[id] }; }
+  function isWeekDone(w){ return !!profState().ps.weeks[w.n]; }
+  function openedCount(w){ var ps = profState().ps, n = 0; for (var i = 0; i < w.missions.length; i++) if (ps.missions[w.n + ':' + i]) n++; return n; }
+  function markOpened(weekN, mi){ var s = profState(); s.ps.missions[weekN + ':' + mi] = 1; saveStore(s.st); }
+
+  /* ---------------- resolving a mission target ---------------- */
+  function findItem(stage, key){ var list = ITEMS[stage] || []; for (var i = 0; i < list.length; i++) if (list[i].k === key) return { item:list[i], idx:i }; return null; }
+  /* Same track filter roadmap.js stageItems() uses: only items with .tracks
+     are hidden, and only when the active hero has a track. */
+  function itemVisible(it){ var a = act(); if (!it.tracks || !a || !a.track) return true; return it.tracks.indexOf(a.track) !== -1; }
+  function filteredIndex(stage, fullIdx){ var list = ITEMS[stage] || [], n = -1; for (var i = 0; i <= fullIdx && i < list.length; i++){ if (itemVisible(list[i])) n++; } return n; }
+  function resolveMission(target){
+    if (!target || target.kind !== 'roadmap' || !target.stage || !target.item) return { ok:false, reason:'bad-target' };
+    var f = findItem(target.stage, target.item);
+    if (!f) return { ok:false, reason:'no-item' };
+    return { ok:true, stage:target.stage, key:target.item, item:f.item, fullIdx:f.idx,
+      filteredIdx:filteredIndex(target.stage, f.idx),
+      visible:itemVisible(f.item), locked:!!f.item.teen && !isTeen() };
+  }
+  function weekLocked(w){ return !!w.teen && !isTeen(); }
+  /* Missions that count toward completion: visible for this hero's track and
+     not teen-locked. A locked mission never blocks a younger hero's badge. */
+  function requiredIdx(w){ var out = []; if (weekLocked(w)) return out;
+    for (var i = 0; i < w.missions.length; i++){ var r = resolveMission(w.missions[i].target); if (r.ok && r.visible && !r.locked) out.push(i); }
+    return out; }
+  function canComplete(w){ var req = requiredIdx(w); if (!req.length) return false; var ps = profState().ps;
+    for (var i = 0; i < req.length; i++) if (!ps.missions[w.n + ':' + req[i]]) return false; return true; }
+  function markWeekDone(n){ var w = WEEKS[n - 1]; if (!w) return false; if (isWeekDone(w)) return true;
+    if (!canComplete(w)) return false; var s = profState(); s.ps.weeks[n] = 1; saveStore(s.st); render(); return true; }
+  function getProgress(){ var s = profState(), done = [], mo = 0;
+    WEEKS.forEach(function(w){ if (s.ps.weeks[w.n]) done.push(w.n); });
+    for (var k in s.ps.missions) if (s.ps.missions[k]) mo++;
+    return { weeksDone:done.length, total:26, missionsOpened:mo, missionsTotal:130, doneWeeks:done }; }
+  function summaryLine(){ var p = getProgress(); return 'Journey: ' + p.weeksDone + '/26 weeks done'; }
+
+  /* ---------------- opening a mission (roadmap's own logic first) ---------------- */
+  function buildingRoute(id, harmiId){ var list = []; try { list = (window.ACADEMY_DATA && window.ACADEMY_DATA.buildings) || []; } catch(err){}
+    var want = id; try { var a = act(); if (a && a.track === 'harmi' && harmiId) want = harmiId; } catch(err){}
+    for (var i = 0; i < list.length; i++){ if (list[i].id === want) return 'academy/' + (i + 1); }
+    return 'academy'; }
+  /* Fallback dispatch — mirrors the roadmap.js click handler branch for branch. */
+  function dispatchDirect(r){ var it = r.item, S = shell();
+    try {
+      if (it.kind === 'go'){ if (!S || !S.go) return false; var g = String(it.go).split('/');
+        if (g.length > 1) S.go(g[0], +g[1]); else S.go(g[0]); return true; }
+      if (it.kind === 'building'){ if (!S || !S.go) return false; var gp = buildingRoute(it.b, it.bHarmi).split('/');
+        if (gp.length > 1) S.go(gp[0], +gp[1]); else S.go(gp[0]); return true; }
+      if (it.kind === 'fn'){
+        if (window.RoadmapLabs && window.RoadmapLabs.open(it.fn)) return true;
+        if (window.RoadmapLabs10 && window.RoadmapLabs10.open(it.fn)) return true;
+        if (window.RoadmapLabs14 && window.RoadmapLabs14.open(it.fn)) return true;
+        if (window.RoadmapLabs25 && window.RoadmapLabs25.open(it.fn)) return true;
+        if (it.fn === 'packet-journey' && window.openPacketExplorer){ window.openPacketExplorer('journey'); return true; }
+        if (it.fn === 'packet' && window.openPacketExplorer){ window.openPacketExplorer(); return true; }
+        return false; }
+    } catch(e){ return false; }
+    return false; }
+  function dispatchViaRoadmap(r){
+    try { var reg = window.CHA && CHA.screens && CHA.screens.roadmap;
+      if (reg && typeof reg.click === 'function'){
+        if (reg.click(null, { rmitem:r.stage + ':' + r.filteredIdx }) === true) return true;
+      }
+    } catch(e){}
+    return dispatchDirect(r); }
+  function openMission(weekN, mi){ var w = WEEKS[weekN - 1]; if (!w) return false;
+    var m = w.missions[mi]; if (!m) return false;
+    if (weekLocked(w)) return false;
+    var r = resolveMission(m.target);
+    if (!r.ok || !r.visible || r.locked) return false;
+    if (!dispatchViaRoadmap(r)) return false;
+    markOpened(weekN, mi);
+    if (r.item.kind === 'fn') render(); else close(); /* go/building navigate away */
+    return true; }
+
+  /* ---------------- quiz + capstone (sibling Step 6 files, guarded) ---------------- */
+  var quizNote = '', capNote = '';
+  function openQuiz(weekN){
+    try { if (window.JourneyQuizzes && typeof window.JourneyQuizzes.openWeekly === 'function'){
+        if (window.JourneyQuizzes.openWeekly(weekN) === false){ quizNote = 'soon'; render(); return false; }
+        return true; } } catch(e){ quizNote = 'soon'; render(); return false; }
+    quizNote = 'soon'; render(); return false; }
+  function openCapstone(weekN){ var w = WEEKS[weekN - 1]; if (!w || !w.capstone) return false;
+    if (!isTeen()){ capNote = 'teen'; render(); return false; }
+    try { if (window.JourneyCapstones && typeof window.JourneyCapstones.open === 'function'){
+        if (window.JourneyCapstones.open(w.capstone) !== false) return true; } } catch(e){}
+    /* Fallback: the real Stage 15 capstone lab (always exists). */
+    var r = resolveMission({ kind:'roadmap', stage:15, item:'fn:capstone' });
+    if (r.ok && !r.locked && dispatchViaRoadmap(r)) return true;
+    capNote = 'soon'; render(); return false; }
+
+  /* ---------------- overlay shell (RoadmapLabs pattern) ---------------- */
+  var view = null; /* null = week list, {week:n} = week detail */
+  var listenersOn = false;
+  function ensureCss(){ if ($('jp-css')) return; var el = document.createElement('style'); el.id = 'jp-css';
+    el.textContent =
+      '.jp-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.jp-box{width:min(920px,100%);margin:0 auto}' +
+      '.jp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.jp-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.jp-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.jp-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.jp-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.jp-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.jp-btn.sm{padding:8px 14px;font-size:.95rem;min-height:40px}' +
+      '.jp-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.jp-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.jp-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.jp-lock{background:rgba(255,138,138,.10);border:1px solid rgba(255,138,138,.4);border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}' +
+      '.jp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.jp-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;line-height:1.8}' +
+      '.jp-card.done{border-color:#6fffd2}' +
+      '.jp-card .wk{font-weight:800;color:#ffd84d}' +
+      '.jp-card .ti{font-weight:800;margin:6px 0}' +
+      '.jp-card .gl{font-size:.95rem;opacity:.92}' +
+      '.jp-card .mt{font-size:.9rem;opacity:.85;margin-top:4px}' +
+      '.jp-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem;background:#22c55e;color:#06281a}' +
+      '.jp-lockchip{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem;background:#475569}' +
+      '.jp-missions{list-style:none;margin:0;padding:0;display:grid;gap:10px}' +
+      '.jp-missions li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}' +
+      '.jp-day{min-width:4.2rem;text-align:center;font-weight:800;color:#ffd84d}' +
+      '.jp-missions .tx{flex:1;min-width:0}' +
+      '.jp-missions .tx b{font-size:1rem}' +
+      '.jp-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:14px;font-size:1.12rem;font-weight:800;line-height:1.8}' +
+      '.jp-stats{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}' +
+      'body.jp-open #clean-byte-fab,body.jp-open #master-hub-fab,body.jp-open .hint-btn-clean,body.jp-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.jp-head h2{font-size:1.3rem}.jp-grid{grid-template-columns:1fr}.jp-missions li{flex-wrap:wrap}}' +
+      '@media (prefers-reduced-motion:reduce){.jp-btn:active{transform:none}}';
+    document.head.appendChild(el); }
+
+  function listHtml(){ var p = getProgress();
+    var cards = WEEKS.map(function(w){ var locked = weekLocked(w), done = isWeekDone(w);
+      var req = requiredIdx(w).length, opened = openedCount(w);
+      return '<div class="jp-card' + (done ? ' done' : '') + '">' +
+        '<div><span class="wk">' + LA('ہفتہ ', 'Week ') + w.n + '</span> · ' + LA(STAGE_UR[w.stage], 'Stage ' + w.stage) +
+        (locked ? ' <span class="jp-lockchip">🔒 13+</span>' : '') +
+        (done ? ' <span class="jp-badge">🏅 ' + esc(w.badge) + '</span>' : '') + '</div>' +
+        '<div class="ti">' + LA(STAGE_UR[w.stage], 'Stage ' + w.stage) + '</div>' +
+        '<div class="gl">' + esc(w.goal) + '</div>' +
+        '<div class="mt">' + LA('مرحلہ ', 'Stage ') + w.stage + ' · ' + opened + ' / ' + req + ' ' + LA('مشن کھلے', 'missions opened') + '</div>' +
+        (locked
+          ? '<button type="button" class="jp-btn ghost" aria-disabled="true">🔒 13+</button>'
+          : '<button type="button" class="jp-btn" data-jp="week" data-n="' + w.n + '">' + L(done ? 'دوبارہ دیکھیں' : 'کھولیں', done ? 'View again' : 'Open') + '</button>') +
+        '</div>'; }).join('');
+    return '<p class="jp-note">🗺️ ' + L('26 ہفتے — 6 مہینے کا سفر۔ ہر ہفتے 5 دن کے مشن (پیر تا جمعہ)، پھر ہفتے کا کوئز اور بیج۔ ترتیب سے کھیلو!', '26 weeks — a 6-month journey. Each week has 5 daily missions (Mon–Fri), then the weekly quiz and a badge. Play in order!') + '</p>' +
+      '<p class="jp-note">⚖️ ' + L('دفاع پہلے: 13+ والے ہفتے اور مشن چھوٹوں کے لیے بند ہیں — وہ بڑے ہو کر کھلیں گے۔', 'Defence first: 13+ weeks and missions stay locked for younger heroes — they open when they grow up.') + '</p>' +
+      '<div class="jp-stats"><span>▶ ' + L('مکمل ہفتے', 'Weeks done') + ': <b class="cha-ltr">' + p.weeksDone + ' / 26</b></span> · <span>🎯 ' + L('کھلے مشن', 'Missions opened') + ': <b class="cha-ltr">' + p.missionsOpened + ' / 130</b></span></div>' +
+      '<div class="jp-grid">' + cards + '</div>'; }
+
+  function weekHtml(n){ var w = WEEKS[n - 1]; if (!w) return '';
+    var req = requiredIdx(w), done = isWeekDone(w), can = canComplete(w);
+    var openedReq = req.filter(function(i){ return !!profState().ps.missions[w.n + ':' + i]; }).length;
+    var rows = w.missions.map(function(m, i){ var r = resolveMission(m.target);
+      var opened = !!profState().ps.missions[w.n + ':' + i];
+      var btn;
+      if (!r.ok) btn = '<button type="button" class="jp-btn ghost sm" aria-disabled="true">؟</button>';
+      else if (!r.visible) btn = '<button type="button" class="jp-btn ghost sm" aria-disabled="true">' + L('اس ٹریک کے لیے نہیں', 'Not for this track') + '</button>';
+      else if (r.locked) btn = '<button type="button" class="jp-btn ghost sm" aria-disabled="true">🔒 13+</button>';
+      else btn = '<button type="button" class="jp-btn green sm" data-jp="mission" data-w="' + w.n + '" data-m="' + i + '">' + L(opened ? 'دوبارہ' : 'کھولیں', opened ? 'Again' : 'Open') + '</button>';
+      return '<li><span class="jp-day">' + esc(DAYS[i]) + '</span><span class="tx"><b>' + esc(m.title) + '</b>' +
+        (opened ? ' <span class="jp-badge">✓</span>' : '') +
+        '<br><small class="cha-dim">' + LA('مرحلہ ', 'Stage ') + m.target.stage + '</small></span>' + btn + '</li>'; }).join('');
+    var quizBtn = '<button type="button" class="jp-btn" data-jp="quiz" data-w="' + w.n + '">📝 ' + L('ہفتے کا کوئز', 'Weekly quiz') + '</button>';
+    var capBtn = w.capstone
+      ? '<button type="button" class="jp-btn" data-jp="capstone" data-w="' + w.n + '">🏆 ' + L('کیپ سٹون پروجیکٹ', 'Capstone project') + '</button>' : '';
+    var doneBtn = done
+      ? '<div class="jp-done">🏅 <b>' + L('ہفتہ مکمل! شاباش!', 'Week complete! Well done!') + '</b><br>' + L('بیج ملا:', 'Badge earned:') + ' ' + esc(w.badge) + '</div>'
+      : '<button type="button" class="jp-btn green" data-jp="done" data-w="' + w.n + '"' + (can ? '' : ' disabled') + '>🏅 ' + L('ہفتہ مکمل — بیج لو', 'Finish week — claim badge') + '</button>' +
+        (can ? '' : '<p class="jp-note">🔒 ' + L('پہلے سارے مشن کھولو', 'Open all missions first') + ' (' + openedReq + ' / ' + req.length + ')</p>');
+    return '<p class="jp-note">' + esc(w.goal) + '</p>' +
+      '<p><span class="jp-badge">' + LA('مرحلہ ', 'Stage ') + w.stage + ': ' + LA(STAGE_UR[w.stage], 'Stage ' + w.stage) + '</span></p>' +
+      '<ol class="jp-missions">' + rows + '</ol>' +
+      '<div style="margin-top:12px">' + quizBtn + capBtn + '</div>' +
+      (quizNote === 'soon' ? '<p class="jp-note">📝 ' + L('ہفتے کا کوئز جلد آ رہا ہے — پہلے مشن مکمل کرو۔', 'The weekly quiz is coming soon — finish the missions first.') + '</p>' : '') +
+      (capNote === 'teen' ? '<p class="jp-lock">🔒 ' + L('کیپ سٹون پروجیکٹ 13 سال اور اوپر کے بچوں کے لیے ہے۔', 'The capstone project is for children aged 13 and up.') + '</p>' : '') +
+      (capNote === 'soon' ? '<p class="jp-note">🏆 ' + L('کیپ سٹون جلد آ رہا ہے۔', 'The capstone is coming soon.') + '</p>' : '') +
+      '<div style="margin-top:12px">' + doneBtn + '</div>' +
+      '<div style="margin-top:12px"><button type="button" class="jp-btn ghost" data-jp="back">🗺️ ' + L('واپس ہفتوں کی فہرست پر', 'Back to the week list') + '</button></div>'; }
+
+  function render(){ var ov = $('jpOverlay'); if (!ov) return;
+    ov.innerHTML = '<div class="jp-box">' +
+      '<div class="jp-head"><h2>🗺️ ' + LA('26 ہفتوں کا سفر', '26-Week Journey') + '</h2>' +
+      '<button type="button" class="jp-btn ghost sm" data-jp="close">✖ ' + L('بند کریں', 'Close') + '</button></div>' +
+      (view && view.week ? weekHtml(view.week) : listHtml()) + '</div>'; }
+  function onClick(e){ if (!view && !$('jpOverlay')) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-jp]') : null; if (!t) return;
+    var a = t.getAttribute('data-jp');
+    if (a === 'close'){ close(); return; }
+    if (a === 'back'){ view = null; quizNote = ''; capNote = ''; render(); return; }
+    if (a === 'week'){ var n = +t.getAttribute('data-n'); var w = WEEKS[n - 1];
+      if (w && !weekLocked(w)){ view = { week:n }; quizNote = ''; capNote = ''; render(); } return; }
+    if (a === 'mission'){ openMission(+t.getAttribute('data-w'), +t.getAttribute('data-m')); return; }
+    if (a === 'quiz'){ openQuiz(+t.getAttribute('data-w')); return; }
+    if (a === 'capstone'){ openCapstone(+t.getAttribute('data-w')); return; }
+    if (a === 'done'){ markWeekDone(+t.getAttribute('data-w')); return; } }
+  function onKeyDown(e){ if (e.key === 'Escape') close(); }
+  function onHashChange(){ close(); }
+  function open(){ ensureCss();
+    var ov = $('jpOverlay');
+    if (!ov){ ov = document.createElement('div'); ov.id = 'jpOverlay'; ov.className = 'jp-overlay';
+      ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+      document.body.appendChild(ov); document.body.classList.add('jp-open');
+      ov.addEventListener('click', onClick); }
+    if (!listenersOn){ document.addEventListener('keydown', onKeyDown, true);
+      window.addEventListener('hashchange', onHashChange); listenersOn = true; }
+    view = null; quizNote = ''; capNote = ''; render(); return true; }
+  function openWeek(n){ var w = WEEKS[n - 1]; if (!w || weekLocked(w)) return false;
+    open(); view = { week:n }; quizNote = ''; capNote = ''; render(); return true; }
+  function close(){ document.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('hashchange', onHashChange); listenersOn = false;
+    document.body.classList.remove('jp-open');
+    var ov = $('jpOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    view = null; }
+
+  /* ---------------- public API ---------------- */
+  window.JourneyPlan = {
+    version: VERSION,
+    WEEKS: WEEKS,
+    open: open,
+    openWeek: openWeek,
+    openMission: openMission,
+    resolveMission: resolveMission,
+    items: function(stage){ return (ITEMS[stage] || []).map(function(it){ return { k:it.k, kind:it.kind, teen:!!it.teen }; }); },
+    markWeekDone: markWeekDone,
+    getProgress: getProgress,
+    summaryLine: summaryLine,
+    close: close
+  };
+})();
+</script>
+<script data-inlined="journey-quizzes.js">/* Cyber Heroes Academy — Journey Quiz Banks (journey-quizzes.js) — Step 6 (26-week journey), 2026-12-02.
+   100% original code, zero dependencies, zero network, no camera.
+   - 160 multiple-choice questions (10 per stage × 16 stages), Urdu, 3 options each,
+     one correct, short explanation ("why") shown after every answer. Every question
+     is REAL content from the stage's topics as defined in the 16-stage roadmap doc
+     and roadmap.js (learn lists + depth labs). No invented facts, no external refs.
+   - Weekly revision quiz: openWeekly(week) shows 5 questions drawn deterministically
+     from that week's stages (same 5 every time for a given week — reproducible).
+   - Behaviour: one question at a time, progress "سوال 3/10", tap an option ->
+     correct/incorrect marked at once + explanation, then Next. End screen shows
+     the score with an encouraging Urdu message + "dobara khelo" button.
+   - Scores + best scores per stage / per week stored in localStorage under
+     ch_quiz_v1 (per profile id, like roadmap.js ch_roadmap_v1).
+   - 13+ gating: stages whose roadmap age is 'teen' (7–14, 16) are locked for
+     under-13 heroes — same rule as roadmap.js (age >= 13). Stage 15 is 'mixed'
+     (concepts open, full project 13+) so its quiz is open to all ages, matching
+     the roadmap. NOTE: the Step 6 brief said "Stages 10–16"; the roadmap itself
+     also gates 7–9, so this file follows the roadmap's own age data (7–14, 16).
+   - Overlay shell mirrors roadmap-stages2-5-depth.js: CSS injected once (unique
+     style id), click delegation only (no pointerdown handlers), Escape + hashchange
+     close.
+   Public API: window.JourneyQuizzes = { version, STAGES, openStage(stageId),
+   openWeekly(weekNumber), getBest(stageId), getWeeklyBest(weekNumber), close, state }.
+   © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+(function(){
+  "use strict";
+  if (window.JourneyQuizzes) return;
+  var VERSION = 1;
+  var KEY = 'ch_quiz_v1';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function L(u, e){ try { return window.CHA && CHA.shell && CHA.shell.h.L(u, e); } catch(err){ return u; } }
+  function LA(u, e){ return String(L(u, e)).replace(/<[^>]*>/g, ''); } /* v9.1.1: L() wraps text in <span> — LA() strips tags for plain text. */
+  function act(){ try { return CHA.progress.active(); } catch(err){ return null; } }
+  /* Same rule as roadmap.js isTeen(): age 13 or older. Unknown / no profile -> false (locked), like the roadmap. */
+  function isTeen(){ var a = act(); if (a) return +a.age >= 13;
+    try { var s = window.Roadmap && window.Roadmap.state(); if (s && s.profile) return +s.profile.age >= 13; } catch(err){}
+    return false; }
+  function pid(){ var a = act(); return (a && a.id) ? a.id : 'guest'; }
+  function confetti(n){ try { if (typeof window.burstConfetti === 'function') window.burstConfetti(n || 40); } catch(e){} }
+  function recordPractical(id, passed){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('quiz', id, { stage: 'quiz', passed: !!passed }); } catch(e){} }
+
+  /* ---------------- storage (per profile, like roadmap.js) ---------------- */
+  function load(){ try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : { v:1, by:{} }; } catch(err){ return { v:1, by:{} }; } }
+  function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(err){} }
+  function recordFinish(kind, id, score){
+    var s = load(), p = pid();
+    if (!s.by[p]) s.by[p] = { stage:{}, weekly:{} };
+    var bucket = kind === 'stage' ? s.by[p].stage : s.by[p].weekly;
+    var cur = bucket[id] || { best:0, last:0, tries:0 };
+    cur.last = score; cur.tries = (cur.tries || 0) + 1;
+    if (score > (cur.best || 0)) cur.best = score;
+    bucket[id] = cur; save(s);
+  }
+  function getBest(n){ var s = load(), b = s.by[pid()]; if (!b || !b.stage || !b.stage[n]) return null; return b.stage[n].best; }
+  function getWeeklyBest(w){ var s = load(), b = s.by[pid()]; if (!b || !b.weekly || !b.weekly[w]) return null; return b.weekly[w].best; }
+
+  /* ---------------- question banks: 10 per stage, 3 options, one correct, "why" ---------------- */
+  /* q = question, o = [option, option, option], r = index of correct option, w = explanation (shown after answering). */
+  var STAGES = {
+    1: { n:1, ic:'💻', ur:'کمپیوٹر کی بنیادیں', en:'Computer Fundamentals', teen:false, qs:[
+      { q:'کمپیوٹر کا "دماغ" کسے کہتے ہیں؟', o:['اسکرین','CPU','کیبورڈ'], r:1, w:'CPU کمپیوٹر کا دماغ ہے — وہ سوچتا ہے، فیصلے کرتا ہے اور کام چلاتا ہے۔' },
+      { q:'کمپیوٹر کے چار کام کون سے ہیں؟', o:['Input، Processing، Storage، Output','لکھنا، کھیلنا، سونا، کھانا','بجلی، تار، بٹن، روشنی'], r:0, w:'کمپیوٹر پہلے Input لیتا ہے، پھر Processing کرتا ہے، پھر Storage میں رکھتا ہے اور آخر میں Output دکھاتا ہے۔' },
+      { q:'RAM کس چیز کی طرح ہے؟', o:['الماری — جہاں چیزیں ہمیشہ رہتی ہیں','میز — جہاں کام رکھ کر کرتے ہیں','دروازہ — جہاں سے اندر آتے ہیں'], r:1, w:'RAM میز کی طرح ہے — جو کام ابھی ہو رہا ہے، وہ اس پر رکھا ہوتا ہے۔ بند کرتے ہی میز خالی ہو جاتی ہے۔' },
+      { q:'SSD کیا کرتا ہے؟', o:['چیزیں لمبے وقت تک یاد رکھتا ہے','اسکرین روشن کرتا ہے','آواز نکالتا ہے'], r:0, w:'SSD (اور ہارڈ ڈسک) چیزیں محفوظ رکھتے ہیں — فائلیں، تصویریں، کھیل — بند کرنے کے بعد بھی۔' },
+      { q:'کیبورڈ اور ماؤس کیا ہیں؟', o:['بجلی کے تار','Output کے آلات — کمپیوٹر دکھاتا ہے','Input کے آلات — کمپیوٹر کو بتاتے ہیں'], r:2, w:'کیبورڈ اور ماؤس سے ہم کمپیوٹر کو ہدایت دیتے ہیں — یہ Input ہے۔' },
+      { q:'اسکرین اور پرنٹر کیا ہیں؟', o:['Output کے آلات — کمپیوٹر نتیجہ دکھاتا ہے','Input کے آلات','بجلی کے تار'], r:0, w:'اسکرین نتیجہ دکھاتی ہے اور پرنٹر چھاپتا ہے — یہ Output ہے۔' },
+      { q:'فائلیں اور فولڈر کیوں بناتے ہیں؟', o:['کمپیوٹر تیز چلے','ترتیب سے رکھیں تاکہ چیز جلدی مل جائے','اسکرین خوبصورت لگے'], r:1, w:'فولڈر الماری کی درازوں کی طرح ہیں — ہر چیز اپنی جگہ ہو تو ڈھونڈنا آسان ہوتا ہے۔' },
+      { q:'سافٹ ویئر کیا ہے؟', o:['کمپیوٹر کے چھونے والے حصے','کمپیوٹر کے اندر چلنے والے پروگرام','بجلی کا بٹن'], r:1, w:'سافٹ ویئر وہ پروگرام ہیں جو کمپیوٹر چلاتا ہے — جیسے کھیل، براؤزر، لکھنے والا پروگرام۔' },
+      { q:'ہارڈ ویئر کیا ہے؟', o:['کمپیوٹر کے پروگرام','انٹرنیٹ کی تار','کمپیوٹر کے چھونے والے حصے — کیبورڈ، اسکرین، CPU'], r:2, w:'ہارڈ ویئر وہ حصے ہیں جنہیں ہاتھ سے چھو سکتے ہیں — کیبورڈ، ماؤس، اسکرین۔' },
+      { q:'ٹرمینل میں کیا کرتے ہیں؟', o:['کمانڈ لکھ کر کمپیوٹر سے بات کرتے ہیں','تصویریں بناتے ہیں','کھیل ڈاؤن لوڈ کرتے ہیں'], r:0, w:'ٹرمینل میں ہم لفظوں (کمانڈ) سے کمپیوٹر کو ہدایت دیتے ہیں — جیسے ls سے فائلیں دیکھنا۔' }
+    ]},
+    2: { n:2, ic:'🌐', ur:'نیٹ ورکنگ کی بنیادیں', en:'Networking Fundamentals', teen:false, qs:[
+      { q:'IP پتہ کیا ہے؟', o:['ہر کمپیوٹر کا گھر کا پتہ','ویب سائٹ کا نام','پاس ورڈ'], r:0, w:'ہر کمپیوٹر کا اپنا IP پتہ ہوتا ہے — جیسے ہر گھر کا اپنا پتہ۔ اسی سے پیکٹ صحیح جگہ پہنچتا ہے۔' },
+      { q:'DNS کیا ہے؟', o:['کمپیوٹر کا دماغ','انٹرنیٹ کی فون بک — نام کو IP میں بدلتا ہے','فائر وال کا دروازہ'], r:1, w:'DNS نام (جیسے example.com) کو IP پتے میں بدلتا ہے — بالکل فون بک کی طرح۔' },
+      { q:'TCP ہینڈ شیک کے تین قدم کون سے ہیں؟', o:['ہیلو، الوداع، شکریہ','SYN، SYN-ACK، ACK','ایک، دو، تین'], r:1, w:'TCP پہلے ہیلو کہتا ہے (SYN)، پھر جواب آتا ہے (SYN-ACK)، پھر تصدیق (ACK) — تب بات شروع ہوتی ہے۔' },
+      { q:'روٹر کیا کرتا ہے؟', o:['ایک گھر کے اندر پیکٹ بانٹتا ہے','ایک نیٹ ورک سے دوسرے نیٹ ورک تک پیکٹ بھیجتا ہے','پیکٹ کو روکتا ہے'], r:1, w:'روٹر ڈاکخانے کی طرح ہے — پیکٹ کو ایک نیٹ ورک سے دوسرے نیٹ ورک تک پہنچاتا ہے۔' },
+      { q:'سوئچ کیا کرتا ہے؟', o:['انٹرنیٹ بند کرتا ہے','پاس ورڈ بناتا ہے','ایک ہی نیٹ ورک کے اندر صحیح کمپیوٹر تک پیکٹ پہنچاتا ہے'], r:2, w:'سوئچ ڈاکیے کی طرح ہے — ایک ہی گھر/اسکول کے اندر پیکٹ صحیح کمپیوٹر تک پہنچاتا ہے۔' },
+      { q:'فائر وال کیا ہے؟', o:['دروازے کا چوکیدار — غلط چیز کو روکتا ہے','کمپیوٹر کا دماغ','ویب سائٹ کا نام'], r:0, w:'فائر وال ہر آنے جانے والی چیز کو دیکھتا ہے — محفوظ کو اندر آنے دیتا ہے، مشکوک کو روک دیتا ہے۔' },
+      { q:'براؤزر میں تالا (🔒) کیا بتاتا ہے؟', o:['ویب سائٹ بند ہے','رابطہ خفیہ اور محفوظ ہے (HTTPS)','پاس ورڈ غلط ہے'], r:1, w:'تالا بتاتا ہے کہ رابطہ TLS سے خفیہ ہے — تمہاری بات کوئی اور نہیں پڑھ سکتا۔' },
+      { q:'پیکٹ کیا ہے؟', o:['کمپیوٹر کا حصہ','ڈیٹا کا چھوٹا ٹکڑا جو پتے کے ساتھ سفر کرتا ہے','ایک کھیل'], r:1, w:'ڈیٹا چھوٹے چھوٹے پیکٹوں میں ٹوٹ کر سفر کرتا ہے — ہر پیکٹ پر منزل کا پتہ لکھا ہوتا ہے۔' },
+      { q:'IP پتے کا آخری نمبر کتنا ہو سکتا ہے؟', o:['999 تک','0 سے 255 تک','1000 تک'], r:1, w:'IP کا ہر حصہ 0–255 ہوتا ہے — 192.168.1.999 غلط ہے، کیونکہ 999 ممکن ہی نہیں۔' },
+      { q:'ہیکس نمبر 42 کا مطلب کون سا حرف ہے؟', o:['A','Z','B'], r:2, w:'ہیکس میں ہر حرف کا نمبر ہوتا ہے — 42 کا مطلب B ہے۔ اسی طرح 49 = I اور 4C = L۔' }
+    ]},
+    3: { n:3, ic:'🐧', ur:'لینکس اور ونڈوز', en:'Linux & Windows Mastery', teen:false, qs:[
+      { q:'آپریٹنگ سسٹم کیا ہے؟', o:['کمپیوٹر چلانے والا نظام — جیسے Windows یا Linux','ایک کھیل','انٹرنیٹ کی تار'], r:0, w:'آپریٹنگ سسٹم کمپیوٹر کا نظام ہے — وہی فیصلہ کرتا ہے کہ کون سا پروگرام کب چلے گا۔' },
+      { q:'ٹرمینل میں ls کمانڈ کیا کرتی ہے؟', o:['فائلیں حذف کرتی ہے','فائلوں کی فہرست دکھاتی ہے','کمپیوٹر بند کرتی ہے'], r:1, w:'ls کا مطلب ہے "فہرست دکھاؤ" — اس فولڈر میں کون سی فائلیں ہیں، یہ بتاتی ہے۔' },
+      { q:'cd کمانڈ کیا کرتی ہے؟', o:['فولڈر بدلتی ہے','کمپیوٹر بند کرتی ہے','پاس ورڈ بدلتی ہے'], r:0, w:'cd کا مطلب ہے "فولڈر بدلو" — جیسے ایک کمرے سے دوسرے کمرے میں جانا۔' },
+      { q:'کالی لینکس کیا ہے؟', o:['ایک کھیل','سیکیورٹی ماہرین کا ٹول باکس — صرف تصور سیکھو','بچوں کا کارٹون'], r:1, w:'کالی لینکس میں سیکیورٹی چیک کرنے کے بہت سے اوزار ہوتے ہیں — ہم صرف اس کا تصور سیکھتے ہیں، اصلی نہیں چلاتے۔' },
+      { q:'PowerShell میں Get-Date کیا کرتی ہے؟', o:['فائلیں حذف کرتی ہے','کمپیوٹر بند کرتی ہے','آج کی تاریخ اور وقت دکھاتی ہے'], r:2, w:'Get-Date کا مطلب ہے "تاریخ لو" — آج کی تاریخ اور وقت ملتا ہے۔' },
+      { q:'فائلوں پر اجازتیں (permissions) کیوں ہوتی ہیں؟', o:['ہر کوئی ہر فائل نہ کھول سکے','فائلیں خوبصورت لگیں','کمپیوٹر تیز چلے'], r:0, w:'اجازتیں بتاتی ہیں کہ کون سی فائل کون کھول سکتا ہے — جیسے ڈائری پر تالا۔' },
+      { q:'لاگ (log) کیا ہے؟', o:['کمپیوٹر کی ڈائری — کس نے، کب، کیا کیا','ایک کھیل','پاس ورڈ کی فہرست'], r:0, w:'لاگ میں ہر کام لکھا ہوتا ہے — کب کیا ہوا، کس نے کیا۔ خرابی ڈھونڈنے میں یہ بہت کام آتا ہے۔' },
+      { q:'Ubuntu اور Debian کیا ہیں؟', o:['Windows کے کھیل','Linux کی قسمیں','انٹرنیٹ براؤزر'], r:1, w:'Ubuntu اور Debian لینکس کی مشہور قسمیں ہیں — دونوں مفت اور کھلے نظام ہیں۔' },
+      { q:'کالی کے اوزار کب استعمال کر سکتے ہیں؟', o:['کسی کا بھی نیٹ ورک چیک کرنے کے لیے','صرف اپنی یا اجازت والی مشین پر','کبھی بھی، کوئی فرق نہیں'], r:1, w:'اوزار صرف اپنی یا اجازت والی مشین پر — دوسروں کا نظام بغیر اجازت چیک کرنا غلط ہے۔' },
+      { q:'Windows میں ایڈمنسٹریٹر کون ہوتا ہے؟', o:['جس کے پاس سب سے پرانا کمپیوٹر ہو','جسے سب کچھ بدلنے کی اجازت ہو','جس نے سب سے زیادہ کھیل کھیلے ہوں'], r:1, w:'ایڈمنسٹریٹر کو سب کچھ بدلنے کی اجازت ہوتی ہے — اسی لیے اس کا پاس ورڈ بہت محفوظ رکھو۔' }
+    ]},
+    4: { n:4, ic:'🧑‍💻', ur:'پروگرامنگ اور اسکرپٹنگ', en:'Programming & Scripting', teen:false, qs:[
+      { q:'الگورتھم کیا ہے؟', o:['کام کو چھوٹے قدموں میں توڑنا','کمپیوٹر کا کھیل','ایک پاس ورڈ'], r:0, w:'الگورتھم کسی کام کے چھوٹے چھوٹے قدم ہوتے ہیں — جیسے چائے بنانے کے قدم۔' },
+      { q:'کوڈ میں "بگ" کیا ہے؟', o:['ایک کیڑا جو کمپیوٹر میں رہتا ہے','غلطی — جس سے کوڈ ٹھیک نہیں چلتا','ایک نیا کھیل'], r:1, w:'بگ کوڈ میں غلطی ہوتی ہے — اسے ڈھونڈ کر ٹھیک کرنا پروگرامر کا کام ہے۔' },
+      { q:'echo "salam" چلانے پر کیا دکھے گا؟', o:['hello','salam','غلطی'], r:1, w:'echo کا مطلب ہے "کہو" — یہ salam لکھ دے گا۔' },
+      { q:'SQL میں SELECT کیا کرتا ہے؟', o:['فہرست سے چیز چنتا ہے','فائلیں حذف کرتا ہے','کمپیوٹر بند کرتا ہے'], r:0, w:'SELECT کا مطلب ہے "چنو" — جیسے SELECT name سے صرف نام والی کالم ملتی ہے۔' },
+      { q:'Regex کیا کرتا ہے؟', o:['تصویریں بناتا ہے','نمونے (pattern) سے لفظ ڈھونڈتا ہے','کھیل کھیلتا ہے'], r:1, w:'Regex نمونے سے ڈھونڈتا ہے — جیسے billi[0-9]+ صرف billi123 کو پکڑے گا، billi کو نہیں۔' },
+      { q:'لوپ (loop) کیا ہے؟', o:['ایک کام بار بار کرنا','کمپیوٹر بند کرنا','فائل حذف کرنا'], r:0, w:'لوپ ایک کام بار بار کرتا ہے — جیسے 10 بار "شاباش" بولنا، ایک ہی ہدایت سے۔' },
+      { q:'if/else کیا ہے؟', o:['کمپیوٹر کو سونا','اگر ایسا ہو تو یہ کرو، ورنہ وہ کرو','پاس ورڈ بدلنا'], r:1, w:'if/else فیصلہ کرتا ہے — جیسے اگر بارش ہو تو چھتری لو، ورنہ نہیں۔' },
+      { q:'اسکرپٹ کیا ہے؟', o:['ایک کہانی','ہدایات کی فہرست جو کمپیوٹر خود چلاتا ہے','ایک تصویر'], r:1, w:'اسکرپٹ ہدایات کی فہرست ہوتی ہے — کمپیوٹر اسے ایک ایک کر کے خود چلاتا ہے۔' },
+      { q:'Python میں print کیا کرتا ہے؟', o:['فائل حذف کرتا ہے','اسکرین پر لکھتا ہے','کمپیوٹر بند کرتا ہے'], r:1, w:'print اسکرین پر لکھتا ہے — جیسے print("Salam, Duniya!") سے سلام نظر آتا ہے۔' },
+      { q:'آٹومیشن سے کیا فائدہ ہوتا ہے؟', o:['کمپیوٹر سست ہو جاتا ہے','بار بار والا کام کمپیوٹر خود کر دے — وقت بچتا ہے','فائلیں غائب ہو جاتی ہیں'], r:1, w:'آٹومیشن میں اصول ایک بار لکھو — پھر کمپیوٹر 100 فائلوں کا نام ایک سیکنڈ میں بدل دے گا۔' }
+    ]},
+    5: { n:5, ic:'🛡️', ur:'سائبر سیکیورٹی کی بنیادیں', en:'Cybersecurity Fundamentals', teen:false, qs:[
+      { q:'CIA میں C کا مطلب کیا ہے؟', o:['رازداری (Confidentiality) — نجی چیز نجی رہے','رفتار','رنگ'], r:0, w:'رازداری کا مطلب ہے نجی چیز صرف وہی دیکھے جسے اجازت ہے — جیسے ڈائری اور پاس ورڈ۔' },
+      { q:'CIA میں I کا مطلب کیا ہے؟', o:['انٹرنیٹ','درستگی (Integrity) — چیز بدلی نہ جائے','تصویر'], r:1, w:'درستگی کا مطلب ہے چیز وہی رہے جو تھی — کوئی اسے چپکے سے بدل نہ دے، جیسے ہوم ورک کے جواب۔' },
+      { q:'CIA میں A کا مطلب کیا ہے؟', o:['آواز','آسمان','دستیابی (Availability) — چیز موجود رہے جب چاہیے'], r:2, w:'دستیابی کا مطلب ہے چیز موجود رہے جب چاہیے — جیسے اسکول کی ویب سائٹ کھلے، انٹرنیٹ چلے۔' },
+      { q:'مضبوط پاس ورڈ کیسا ہوتا ہے؟', o:['چھوٹا اور آسان — جیسے 1234','لمبا، مختلف، اور ہر جگہ الگ','سب جگہ ایک جیسا'], r:1, w:'مضبوط پاس ورڈ لمبا اور مختلف ہوتا ہے، ہر اکاؤنٹ کا الگ — اور اسے کسی دوست کو بھی مت بتاؤ۔' },
+      { q:'فشنگ (phishing) کیا ہے؟', o:['مچھلی پکڑنا','جعلی پیغام سے معلومات چرانے کا دھوکا','ایک کھیل'], r:1, w:'فشنگ میں جعلی پیغام بھیج کر تمہیں دھوکا دیا جاتا ہے — جیسے "انعام جیتا، لنک دباؤ!"' },
+      { q:'جعلی پیغام کی نشانی کون سی ہے؟', o:['جلدی کا دباؤ اور انعام کا لالچ','اچھی اردو','دوست کا نام'], r:0, w:'جعلی پیغام میں جلدی کا دباؤ ہوتا ہے، انعام کا لالچ ہوتا ہے، یا عجیب لنک — شک ہو تو ماما بابا کو دکھاؤ۔' },
+      { q:'خفیہ کاری (encryption) کیا ہے؟', o:['پیغام حذف کرنا','پیغام کو تالا لگانا — صرف چابی والا پڑھ سکے','پیغام بڑا کرنا'], r:1, w:'خفیہ کاری پیغام کو تالا لگا دیتی ہے — چابی کے بغیر وہ بے معنی حروف لگتا ہے۔' },
+      { q:'ہیش (hash) کیا ہے؟', o:['چیز کا انگلی کا نشان — ایک ہی چیز کا نشان ہمیشہ ایک جیسا','پاس ورڈ کی کاپی','ایک کھیل'], r:0, w:'ہیش کسی چیز کا چھوٹا سا نشان ہوتا ہے — ذرا سی تبدیلی سے نشان بدل جاتا ہے، اسی سے پتہ چلتا ہے کہ چیز بدلی یا نہیں۔' },
+      { q:'CVE کیا ہے؟', o:['کمزوریوں کی عوامی فہرست کا نمبر','ایک کھیل کا نام','پاس ورڈ کی قسم'], r:0, w:'جب کسی پروگرام میں کمزوری ملتی ہے تو اسے CVE نمبر ملتا ہے — تاکہ سب اسی نام سے اس کی بات کریں۔' },
+      { q:'CVSS درجہ 9.1 کا مطلب کیا ہے؟', o:['کم — فکر کی بات نہیں','درمیانی','نازک — بہت خطرناک'], r:2, w:'CVSS 0–10 ہوتا ہے: 9–10 نازک، 7–8.9 زیادہ، 4–6.9 درمیانی، 0–3.9 کم۔ 9.1 بہت خطرناک ہے — پیچ فوراً لگاؤ۔' }
+    ]},
+    6: { n:6, ic:'🔍', ur:'معلومات جمع کرنا', en:'Reconnaissance & Information Gathering', teen:false, qs:[
+      { q:'OSINT کیا ہے؟', o:['عوامی معلومات سے سیکھنا','کسی کا پاس ورڈ چرانا','کسی کا فون چھیننا'], r:0, w:'OSINT کا مطلب ہے عوامی معلومات — جو سب کے سامنے ہے — اس سے سیکھنا۔' },
+      { q:'عوامی معلومات کی مثال کون سی ہے؟', o:['کسی کا گھر کا پتہ','اسکول کی ویب سائٹ پر لکھا پتہ','کسی کا پاس ورڈ'], r:1, w:'اسکول کی ویب سائٹ، کتاب، خبر — جو سب دیکھ سکتے ہیں، وہ عوامی ہے۔' },
+      { q:'نجی معلومات کی مثال کون سی ہے؟', o:['اسکول کا نام','کتاب کا نام','کسی کا پاس ورڈ یا گھر کا پتہ'], r:2, w:'پاس ورڈ، گھر کا پتہ، ذاتی باتیں — یہ نجی ہیں، انہیں کبھی ڈھونڈو یا بانٹو مت۔' },
+      { q:'کسی کی جانچ سے پہلے کیا ضروری ہے؟', o:['اجازت — بغیر اجازت جانچ غلط ہے','تیز انٹرنیٹ','نیا کمپیوٹر'], r:0, w:'ہر جانچ کے لیے اجازت ضروری ہے — بغیر اجازت کسی کی معلومات ڈھونڈنا غلط ہے۔' },
+      { q:'WHOIS کیا بتاتا ہے؟', o:['کسی کا پاس ورڈ','ویب سائٹ کے مالک کی عوامی معلومات','کسی کا فون نمبر'], r:1, w:'WHOIS ویب سائٹ کے مالک کی عوامی معلومات بتاتا ہے — جو سب کے لیے کھلی ہیں۔' },
+      { q:'میٹا ڈیٹا کیا ہے؟', o:['فائل کا نام','فائل کے اندر چھپی معلومات — کب، کہاں بنی','فائل کا رنگ'], r:1, w:'میٹا ڈیٹا فائل کے اندر چھپا ہوتا ہے — جیسے تصویر کب اور کہاں لی گئی۔' },
+      { q:'Google Dorking کیا ہے؟', o:['تلاش میں خاص الفاظ سے عوامی معلومات ڈھونڈنا','گوگل کو ہیک کرنا','گوگل کا پاس ورڈ چرانا'], r:0, w:'Google Dorking میں خاص الفاظ لکھ کر عوامی معلومات ڈھونڈی جاتی ہیں — صرف عوامی، صرف اجازت سے۔' },
+      { q:'سب ڈومین کیا ہے؟', o:['ویب سائٹ کا پاس ورڈ','ویب سائٹ کا چھوٹا حصہ — جیسے mail.example.com','ویب سائٹ کا مالک'], r:1, w:'سب ڈومین ویب سائٹ کا حصہ ہوتا ہے — جیسے mail.example.com میں mail سب ڈومین ہے۔' },
+      { q:'کسی کی نجی معلومات ڈھونڈنا کیسا ہے؟', o:['ٹھیک ہے، سب کرتے ہیں','غلط — صرف عوامی معلومات، صرف اجازت سے','مزے کی بات ہے'], r:1, w:'نجی معلومات ڈھونڈنا غلط ہے — OSINT صرف عوامی معلومات کے لیے ہے، اور ہمیشہ اجازت سے۔' },
+      { q:'OSINT اوزار (Maltego / theHarvester) کس کے لیے ہیں؟', o:['چھوٹے بچوں کے کھیل کے لیے','کسی کا بھی ڈیٹا چرانے کے لیے','13+ — صرف تصور اور فرضی لیب'], r:2, w:'یہ اوزار 13+ کے لیے ہیں اور صرف تصور — اصلی معلومات پر کبھی استعمال نہیں کرتے۔' }
+    ]},
+    7: { n:7, ic:'📡', ur:'اسکیننگ اور گنتی', en:'Scanning & Enumeration', teen:true, qs:[
+      { q:'Nmap کیا ہے؟', o:['نیٹ ورک اسکین کرنے کا اوزار (صرف تصور)','ایک کھیل','ویب سائٹ بنانے کا اوزار'], r:0, w:'Nmap بتاتا ہے کہ نیٹ ورک میں کیا کھلا ہے — ہم صرف اس کا تصور سیکھتے ہیں، فرضی لیب میں۔' },
+      { q:'پورٹ کیا ہے؟', o:['کمپیوٹر کا دماغ','کمپیوٹر کا دروازہ — ہر خدمت کا اپنا نمبر','ایک فائل'], r:1, w:'پورٹ کمپیوٹر کا دروازہ ہوتا ہے — ہر خدمت (جیسے ویب سائٹ) کا اپنا پورٹ نمبر ہوتا ہے۔' },
+      { q:'پورٹ 443 کس کام آتا ہے؟', o:['کھیل کھیلنے','محفوظ ویب سائٹ (HTTPS)','فائل حذف کرنے'], r:1, w:'پورٹ 443 محفوظ ویب سائٹ کے لیے ہے — جس پر تالا (🔒) نظر آتا ہے۔' },
+      { q:'پورٹ 80 کس کام آتا ہے؟', o:['عام ویب سائٹ (HTTP)','محفوظ ویب سائٹ','ای میل بھیجنے'], r:0, w:'پورٹ 80 عام ویب سائٹ (HTTP) کے لیے ہے — اس پر تالا نہیں ہوتا، اس لیے کم محفوظ ہے۔' },
+      { q:'سروس اینومریشن کیا ہے؟', o:['پورٹ بند کرنا','کھلے پورٹ پر کون سی خدمت چل رہی ہے، جاننا','کمپیوٹر خریدنا'], r:1, w:'سروس اینومریشن سے پتہ چلتا ہے کہ کھلے پورٹ پر کون سی خدمت چل رہی ہے — جیسے ویب سرور یا ای میل۔' },
+      { q:'OS ڈیٹیکشن کیا ہے؟', o:['کمپیوٹر کا رنگ پہچاننا','کمپیوٹر پر کون سا نظام (Windows/Linux) چل رہا ہے، پہچاننا','کمپیوٹر کی قیمت جاننا'], r:1, w:'OS ڈیٹیکشن سے پتہ چلتا ہے کہ سامنے والے کمپیوٹر پر کون سا نظام چل رہا ہے۔' },
+      { q:'دوسروں کا نیٹ ورک اسکین کرنا کیسا ہے؟', o:['ٹھیک ہے، کوئی فرق نہیں','منع ہے — صرف اپنی یا اجازت والی مشین','صرف رات کو ٹھیک ہے'], r:1, w:'دوسروں کا نیٹ ورک اسکین کرنا منع ہے — اسکین صرف اپنی یا اجازت والی مشین پر، فرضی لیب میں۔' },
+      { q:'Nessus اور OpenVAS کیا ہیں؟', o:['کھیل','کمزوری اسکین کرنے والے اوزار (صرف تصور)','براؤزر'], r:1, w:'Nessus اور OpenVAS کمزوریاں اسکین کرنے والے اوزار ہیں — ہم صرف ان کا تصور سیکھتے ہیں۔' },
+      { q:'اسکین سے پہلے کیا ضروری ہے؟', o:['تیز انٹرنیٹ','اجازت','نیا کمپیوٹر'], r:1, w:'اسکین سے پہلے اجازت ضروری ہے — بغیر اجازت اسکین کرنا غلط اور غیر قانونی ہے۔' },
+      { q:'نیٹ ورک میپ کیا ہے؟', o:['کمپیوٹر کی تصویر','نیٹ ورک میں کون کیا ہے، اس کا نقشہ','انٹرنیٹ کی تار'], r:1, w:'نیٹ ورک میپ دکھاتا ہے کہ نیٹ ورک میں کون سے کمپیوٹر ہیں اور وہ کیسے جڑے ہیں۔' }
+    ]},
+    8: { n:8, ic:'🩹', ur:'کمزوریوں کا جائزہ', en:'Vulnerability Assessment', teen:true, qs:[
+      { q:'CVE کیا ہے؟', o:['کمزوری کا عوامی نمبر','ایک کھیل','پاس ورڈ کی قسم'], r:0, w:'CVE کمزوری کا عوامی نمبر ہے — جیسے CVE-2026-0001 — تاکہ سب اسی نام سے اس کی بات کریں۔' },
+      { q:'CVSS درجہ کتنے تک ہوتا ہے؟', o:['0 سے 100 تک','0 سے 10 تک','1 سے 5 تک'], r:1, w:'CVSS 0–10 ہوتا ہے — جتنا زیادہ، اتنی خطرناک کمزوری۔' },
+      { q:'CVSS 9–10 کا مطلب کیا ہے؟', o:['کم','نازک — بہت خطرناک','درمیانی'], r:1, w:'9–10 کا مطلب نازک ہے — ایسی کمزوری فوراً ٹھیک کرنی چاہیے۔' },
+      { q:'غلط سیٹنگ (misconfiguration) کی مثال کیا ہے؟', o:['مضبوط پاس ورڈ','غلطی سے کھلا دروازہ — جیسے کھلی کھڑکی','اپڈیٹ لگا ہوا سافٹ ویئر'], r:1, w:'غلط سیٹنگ ایسی غلطی ہے جس سے دروازہ کھلا رہ جاتا ہے — جیسے ایڈمن صفحہ بغیر لاگ اِن کے کھل جائے۔' },
+      { q:'پیچ (patch) کیا ہے؟', o:['ایک کھیل','کمزوری کا علاج — اپڈیٹ','ایک فائل کا نام'], r:1, w:'پیچ اپڈیٹ ہوتا ہے جو کمزوری بند کرتا ہے — نازک کمزوری کا پیچ فوراً لگاؤ۔' },
+      { q:'خطرے کے حساب سے ترتیب کیوں ضروری ہے؟', o:['پہلے سب سے خطرناک کمزوری ٹھیک کرو','سب ایک ساتھ ٹھیک ہو جاتی ہیں','ترتیب سے کوئی فرق نہیں'], r:0, w:'پہلے نازک کمزوری ٹھیک کرو، پھر کم خطرناک — وقت کم ہو تو سب سے خطرناک پہلے۔' },
+      { q:'فالس پوزیٹو کیا ہے؟', o:['اصل کمزوری','اسکینر نے کمزوری بتائی مگر وہاں کوئی کمزوری نہیں','پیچ لگا ہوا'], r:1, w:'فالس پوزیٹو کا مطلب ہے اسکینر نے غلطی سے کمزوری بتائی — اسے ہاتھ سے جانچ کر تصدیق کرو۔' },
+      { q:'ٹھیک کرنے کی سفارش (remediation) کیا ہے؟', o:['کمزوری چھپانا','کمزوری کیسے بند کریں، یہ بتانا','کمزوری بانٹنا'], r:1, w:'سفارش بتاتی ہے کہ کمزوری کیسے ٹھیک کریں — جیسے ورژن 2.1 پر اپڈیٹ کرو۔' },
+      { q:'پرانا سافٹ ویئر کیوں خطرناک ہے؟', o:['وہ سست چلتا ہے','اس میں کمزوریاں ہوتی ہیں جن کا پیچ نہیں لگا','وہ خوبصورت نہیں'], r:1, w:'پرانے سافٹ ویئر میں پرانی کمزوریاں ہوتی ہیں — اپڈیٹ نہ لگے تو حملہ آور انہیں جانتا ہے۔' },
+      { q:'کمزوری ملے تو پہلا کام کیا ہے؟', o:['اسے چھپا لو','مالک کو بتاؤ اور پیچ لگاؤ','اسے دوستوں کو بتاؤ'], r:1, w:'کمزوری ملے تو فوراً مالک کو بتاؤ — چھپانا یا استعمال کرنا غلط ہے۔' }
+    ]},
+    9: { n:9, ic:'🌐', ur:'ویب ایپلیکیشن ہیکنگ', en:'Web Application Hacking', teen:true, qs:[
+      { q:'SQL Injection کیا ہے؟', o:['فارم میں غلط کمانڈ لکھ کر ڈیٹا چرانے کی کوشش','کھیل میں دھوکا','پاس ورڈ بھول جانا'], r:0, w:'SQL Injection میں حملہ آور فارم میں کمانڈ لکھ کر ڈیٹا بیس سے معلومات نکالنے کی کوشش کرتا ہے — صرف فرضی لیب میں سیکھو۔' },
+      { q:'XSS کیا ہے؟', o:['ویب سائٹ بند کرنا','ویب صفحے میں غلط کوڈ ڈالنا','ویب سائٹ تیز کرنا'], r:1, w:'XSS میں حملہ آور ویب صفحے میں اپنا کوڈ ڈال دیتا ہے — جو دوسروں کے براؤزر میں چلتا ہے۔' },
+      { q:'CSRF کیا ہے؟', o:['تمہارے نام سے غلط کام کروانا','ویب سائٹ کا رنگ بدلنا','پاس ورڈ بدلنا'], r:0, w:'CSRF میں حملہ آور تمہارے لاگ اِن ہونے کا فائدہ اٹھا کر تمہارے نام سے کام کرواتا ہے۔' },
+      { q:'SSRF کیا ہے؟', o:['سرور بند کرنا','سرور کو دھوکا دے کر اندرونی چیز منگوانا','سرور تیز کرنا'], r:1, w:'SSRF میں حملہ آور سرور کو دھوکا دے کر اندرونی نظام کی چیزیں منگواتا ہے — جو باہر سے نہیں ملنی چاہئیں۔' },
+      { q:'ٹوٹا ہوا رسائی کنٹرول کیا ہے؟', o:['پاس ورڈ بھول جانا','کوئی ایسا صفحہ کھول لے جس کی اسے اجازت نہیں','ویب سائٹ بند ہونا'], r:1, w:'ٹوٹا ہوا رسائی کنٹرول کا مطلب ہے کوئی عام صارف ایڈمن والا صفحہ کھول لے — جیسے لاگ اِن کے بغیر ایڈمن صفحہ۔' },
+      { q:'HTTP درخواست اور جواب کیا ہیں؟', o:['براؤزر مانگتا ہے، سرور دیتا ہے','سرور مانگتا ہے، براؤزر دیتا ہے','دونوں بند رہتے ہیں'], r:0, w:'براؤزر سرور سے صفحہ مانگتا ہے (درخواست) اور سرور صفحہ بھیجتا ہے (جواب) — یہی ویب ہے۔' },
+      { q:'Burp اور ZAP کیا ہیں؟', o:['کھیل','براؤزر','پراکسی اوزار — درخواست دیکھنے کے لیے (صرف تصور)'], r:2, w:'Burp اور ZAP پراکسی اوزار ہیں — وہ براؤزر اور سرور کے درمیان درخواست دکھاتے ہیں۔ صرف تصور سیکھو۔' },
+      { q:'فائل اپ لوڈ کی کمزوری کیا ہے؟', o:['بڑی تصویر اپ لوڈ کرنا','خطرناک فائل اپ لوڈ کر کے سرور پر چلانا','فائل حذف کرنا'], r:1, w:'اگر ویب سائٹ ہر فائل قبول کر لے تو حملہ آور خطرناک فائل اپ لوڈ کر سکتا ہے — اسی لیے صرف محفوظ فائلیں قبول کرو۔' },
+      { q:'ڈائریکٹری ٹریولسل کیا ہے؟', o:['فولڈر بنانا','فولڈر سے باہر نکل کر دوسری فائلیں پڑھنا','فولڈر حذف کرنا'], r:1, w:'ڈائریکٹری ٹریولسل میں حملہ آور فولڈر سے باہر نکل کر وہ فائلیں پڑھتا ہے جو اسے نہیں ملنی چاہئیں۔' },
+      { q:'ویب سائٹ کی جانچ کہاں کرنی چاہیے؟', o:['کسی بھی سائٹ پر','صرف فرضی لیب میں — اصلی سائٹ پر بغیر اجازت کبھی نہیں','صرف رات کو'], r:1, w:'ویب جانچ صرف فرضی لیب میں — اصلی سائٹ پر بغیر اجازت جانچ کرنا غلط اور غیر قانونی ہے۔' }
+    ]},
+    10: { n:10, ic:'🎯', ur:'سسٹم اور نیٹ ورک پین ٹیسٹنگ', en:'System & Network Penetration Testing', teen:true, qs:[
+      { q:'پین ٹیسٹ سے پہلے سب سے پہلا کام کیا ہے؟', o:['تحریری اجازت لینا','اسکین چلانا','پاس ورڈ آزمانا'], r:0, w:'پین ٹیسٹ سے پہلے تحریری اجازت (permission letter) ضروری ہے — بغیر اجازت جانچ جرم ہے۔' },
+      { q:'اجازت نامے میں کیا لکھا ہوتا ہے؟', o:['پاس ورڈ','کیا جانچ سکتے ہیں اور کیا نہیں','کھیل کے اصول'], r:1, w:'اجازت نامے میں لکھا ہوتا ہے کہ کیا جانچ سکتے ہیں، کیا نہیں، اور کب تک — اس سے باہر کچھ مت کرو۔' },
+      { q:'پین ٹیسٹ کے 4 قدم کون سے ہیں؟', o:['معلومات، اسکین، نتائج، رپورٹ','کھیلو، جیتو، ہارو، سو جاؤ','لکھو، پڑھو، دیکھو، سنو'], r:0, w:'پین ٹیسٹ کے قدم ہیں: معلومات جمع کرو، اسکین کرو، نتائج دیکھو، رپورٹ لکھو۔' },
+      { q:'پاس ورڈ آڈٹ کیا ہے؟', o:['پاس ورڈ چرانا','پاس ورڈ کتنے مضبوط ہیں، جانچنا (صرف تصور)','پاس ورڈ بانٹنا'], r:1, w:'پاس ورڈ آڈٹ میں جانچا جاتا ہے کہ پاس ورڈ کتنے مضبوط ہیں — صرف اجازت سے، صرف تصور۔' },
+      { q:'Metasploit کیا ہے؟', o:['ایک کھیل','جانچ کا ٹول باکس (صرف تصور)','ایک براؤزر'], r:1, w:'Metasploit پیشہ ور لوگوں کا جانچ کا ٹول باکس ہے — ہم صرف اس کا تعارف سیکھتے ہیں۔' },
+      { q:'بغیر اجازت جانچ کرنا کیسا ہے؟', o:['غلط اور غیر قانونی','ٹھیک ہے','صرف چھوٹی جانچ ٹھیک ہے'], r:0, w:'بغیر اجازت جانچ غلط اور غیر قانونی ہے — چاہے جانچ چھوٹی ہی کیوں نہ ہو۔' },
+      { q:'جانچ کس مشین پر کرنی چاہیے؟', o:['کسی کی بھی مشین پر','صرف اپنی یا اجازت والی مشین پر','صرف اسکول کی مشین پر'], r:1, w:'جانچ صرف اپنی یا اجازت والی مشین پر — دوسروں کی مشین کبھی مت چھوؤ۔' },
+      { q:'جانچ کے بعد کیا کرنا چاہیے؟', o:['کچھ مت بتاؤ','رپورٹ لکھو — کیا ملا، کیسے ٹھیک کریں','نتائج دوستوں کو بتاؤ'], r:1, w:'جانچ کے بعد رپورٹ لکھو — کیا کمزوری ملی، کتنی خطرناک ہے، اور کیسے ٹھیک کریں۔' },
+      { q:'پرولیج ایسکلیشن کا تصور کیا ہے؟', o:['پاس ورڈ بھول جانا','کم اجازت سے زیادہ اجازت پانا — صرف فرضی لیب میں سمجھنا','کمپیوٹر بند کرنا'], r:1, w:'پرولیج ایسکلیشن کا مطلب ہے کم اجازت سے زیادہ اجازت پانا — ہم صرف اس کا تصور سیکھتے ہیں، دفاع کے لیے۔' },
+      { q:'پین ٹیسٹر کا سب سے بڑا اصول کیا ہے؟', o:['کمزوری چھپا لو','دفاع پہلے — کمزوری مالک کو بتاؤ، استعمال مت کرو','کمزوری استعمال کرو'], r:1, w:'پین ٹیسٹر کمزوری ڈھونڈ کر مالک کو بتاتا ہے تاکہ وہ ٹھیک ہو — کمزوری استعمال کرنا غلط ہے۔' }
+    ]},
+    11: { n:11, ic:'📶', ur:'وائرلیس اور موبائل سیکیورٹی', en:'Wireless & Mobile Security', teen:true, qs:[
+      { q:'WPA2 اور WPA3 کیا ہیں؟', o:['Wi-Fi کی حفاظت کے طریقے','Wi-Fi کے کھیل','Wi-Fi کے رنگ'], r:0, w:'WPA2 اور WPA3 Wi-Fi کو تالا لگاتے ہیں — WPA3 نیا اور زیادہ محفوظ ہے۔' },
+      { q:'مضبوط Wi-Fi پاس ورڈ کیوں ضروری ہے؟', o:['Wi-Fi تیز چلے','کمزور پاس ورڈ سے کوئی بھی اندر آ جائے','Wi-Fi خوبصورت لگے'], r:1, w:'کمزور Wi-Fi پاس ورڈ سے کوئی بھی تمہارے نیٹ ورک میں آ سکتا ہے — لمبا اور مختلف پاس ورڈ رکھو۔' },
+      { q:'کھلا Wi-Fi (بغیر پاس ورڈ) کیسا ہوتا ہے؟', o:['محفوظ','خطرناک — کوئی بھی تمہاری بات دیکھ سکتا ہے','تیز'], r:1, w:'کھلے Wi-Fi پر تمہاری بات خفیہ نہیں ہوتی — اس پر اہم کام (جیسے بینک) کبھی مت کرو۔' },
+      { q:'Bluetooth کی احتیاط کیا ہے؟', o:['ہر ڈیوائس سے جوڑ لو','انجان ڈیوائس سے مت جوڑو','Bluetooth ہمیشہ کھلا رکھو'], r:1, w:'انجان Bluetooth ڈیوائس سے مت جوڑو — اور ضرورت نہ ہو تو Bluetooth بند رکھو۔' },
+      { q:'ایپ کی اجازتیں کیوں دیکھنی چاہئیں؟', o:['ایپ تیز چلے','کچھ ایپیں ضرورت سے زیادہ مانگتی ہیں','ایپ خوبصورت لگے'], r:1, w:'کچھ ایپیں ضرورت سے زیادہ اجازتیں مانگتی ہیں — ہر اجازت سوچ کر دو۔' },
+      { q:'کون سی اجازت مشکوک ہے؟', o:['کیمرہ ایپ کا کیمرہ مانگنا','ٹارچ ایپ کا رابطے (contacts) مانگنا','نقشہ ایپ کا مقام مانگنا'], r:1, w:'ٹارچ کو رابطوں کی ضرورت نہیں — ایسی اجازت مشکوک ہے، مت دو۔' },
+      { q:'Aircrack-ng کیا ہے؟', o:['وائرلیس جانچ کا اوزار (صرف تصور)','ایک کھیل','ایک براؤزر'], r:0, w:'Aircrack-ng وائرلیس جانچ کا اوزار ہے — ہم صرف اس کا نام اور تصور سیکھتے ہیں۔' },
+      { q:'موبائل ٹیسٹنگ کہاں کرنی چاہیے؟', o:['کسی کے بھی فون پر','صرف فرضی لیب میں','صرف اپنے فون پر بغیر سوچے'], r:1, w:'موبائل ٹیسٹنگ صرف فرضی لیب میں — کسی کے اصلی فون پر کبھی نہیں۔' },
+      { q:'Wi-Fi کا نام (SSID) کیا ہے؟', o:['Wi-Fi کا پاس ورڈ','نیٹ ورک کا نام جو نظر آتا ہے','Wi-Fi کی رفتار'], r:1, w:'SSID Wi-Fi نیٹ ورک کا نام ہے — جو تمہیں فہرست میں نظر آتا ہے۔' },
+      { q:'اپنا Wi-Fi محفوظ کیسے رکھیں؟', o:['پاس ورڈ سب کو بتا دو','مضبوط پاس ورڈ + WPA3','Wi-Fi کا نام چھپا لو، پاس ورڈ نہ رکھو'], r:1, w:'مضبوط پاس ورڈ اور WPA3 لگاؤ — اور پاس ورڈ صرف ماما بابا کو بتاؤ۔' }
+    ]},
+    12: { n:12, ic:'💥', ur:'ایکسپلائٹیشن اور اس کے بعد', en:'Exploitation & Post-Exploitation', teen:true, qs:[
+      { q:'ایکسپلائٹ کیا ہے؟', o:['کمزوری کو استعمال کرنے کا طریقہ — صرف سمجھنے کے لیے','ایک کھیل','ایک فائل'], r:0, w:'ایکسپلائٹ کمزوری کو استعمال کرنے کا طریقہ ہے — ہم اسے صرف سمجھتے ہیں، تاکہ دفاع کر سکیں۔' },
+      { q:'PoC کیا ہے؟', o:['ایک کھیل','ثبوت — کمزوری واقعی ہے، یہ دکھانا','ایک پاس ورڈ'], r:1, w:'PoC (ثبوت) دکھاتا ہے کہ کمزوری واقعی موجود ہے — بغیر ثبوت کے کوئی یقین نہیں کرے گا۔' },
+      { q:'کمزوری ملے تو پہلے کیا کرنا چاہیے؟', o:['اسے استعمال کرو','دفاع — پہلے ٹھیک کرو، حملہ آور سے پہلے','اسے چھپا لو'], r:1, w:'کمزوری ملے تو پہلے دفاع کرو — اسے بند کرو، اس سے پہلے کہ کوئی حملہ آور اسے استعمال کرے۔' },
+      { q:'صفائی اور بحالی کیا ہے؟', o:['فائلیں حذف کر دو','جانچ کے بعد سب کچھ ویسا چھوڑو جیسا تھا','کمپیوٹر بند کر دو'], r:1, w:'جانچ کے بعد سب کچھ ویسا چھوڑو جیسا تھا — کوئی تبدیلی، کوئی گندگی باقی نہ رہے۔' },
+      { q:'شواہد کیوں محفوظ رکھتے ہیں؟', o:['یادگار کے لیے','تاکہ سچ ثابت ہو سکے','دوستوں کو دکھانے کے لیے'], r:1, w:'شواہد محفوظ رکھو — وہی ثابت کرتے ہیں کہ کیا ہوا، کب ہوا، اور کس نے کیا۔' },
+      { q:'لیٹرل موومنٹ کا تصور کیا ہے؟', o:['کمپیوٹر بند کرنا','ایک کمپیوٹر سے دوسرے تک جانا — صرف فرضی لیب میں سمجھنا','فائل کاپی کرنا'], r:1, w:'لیٹرل موومنٹ کا مطلب ہے ایک کمپیوٹر سے دوسرے تک پھیلنا — ہم صرف اس کا تصور سیکھتے ہیں۔' },
+      { q:'پرسسٹنس کا پتہ کیسے چلتا ہے؟', o:['کمپیوٹر بند کر دو','جانچو کہ حملہ آور واپس تو نہیں آ سکتا','انٹرنیٹ بند کر دو'], r:1, w:'پرسسٹنس کا مطلب ہے حملہ آور کا واپس آنے کا راستہ — جانچو کہ کوئی چھپا راستہ باقی تو نہیں۔' },
+      { q:'جانچ کے بعد رپورٹ کیوں لکھتے ہیں؟', o:['دوستوں کو دکھانے کے لیے','نمبر لینے کے لیے','مالک جانے کہ کیا ملا اور کیسے ٹھیک کریں'], r:2, w:'رپورٹ مالک کو بتاتی ہے کہ کیا کمزوری ملی اور اسے کیسے ٹھیک کریں — بغیر رپورٹ کے جانچ ادھوری ہے۔' },
+      { q:'اصلی نظام پر ایکسپلائٹ چلانا کیسا ہے؟', o:['ٹھیک ہے اگر کوئی نہ دیکھے','کبھی نہیں — صرف فرضی لیب میں','صرف رات کو'], r:1, w:'اصلی نظام پر ایکسپلائٹ کبھی مت چلاؤ — صرف فرضی لیب میں، صرف سیکھنے کے لیے۔' },
+      { q:'ایکسپلائٹیشن سیکھنے کا مقصد کیا ہے؟', o:['دوسروں کو نقصان پہنچانا','دفاع — کمزوری سمجھ کر بند کرنا','مشہور ہونا'], r:1, w:'ہم ایکسپلائٹیشن اس لیے سیکھتے ہیں تاکہ کمزوری سمجھ کر اسے بند کر سکیں — دفاع پہلے۔' }
+    ]},
+    13: { n:13, ic:'🧠', ur:'ایڈوانس سیکیورٹی ٹیسٹنگ', en:'Advanced Security Testing', teen:true, qs:[
+      { q:'کلاؤڈ سیکیورٹی کیا ہے؟', o:['انٹرنیٹ پر رکھی چیزوں کی حفاظت','بادل دیکھنا','بارش سے بچنا'], r:0, w:'کلاؤڈ کا مطلب ہے چیزیں انٹرنیٹ پر محفوظ ہیں — ان کی حفاظت بھی اتنی ہی ضروری ہے جتنی اپنے کمپیوٹر کی۔' },
+      { q:'API ٹیسٹنگ کیا ہے؟', o:['ایپ کا رنگ دیکھنا','ایپ اور سرور کے درمیان بات چیت کی جانچ','ایپ حذف کرنا'], r:1, w:'API ٹیسٹنگ میں جانچا جاتا ہے کہ ایپ اور سرور کی بات چیت محفوظ ہے یا نہیں۔' },
+      { q:'API کیا ہے؟', o:['ایک کھیل','ویٹر جیسی — ایپ سرور سے ڈیٹا منگواتی ہے','ایک پاس ورڈ'], r:1, w:'API ویٹر کی طرح ہے — ایپ کہتی ہے "مجھے ڈیٹا چاہیے" اور API سرور کی باورچی خانے سے لا کر دیتی ہے۔' },
+      { q:'سورس کوڈ جائزہ کیا ہے؟', o:['کوڈ پڑھ کر کمزوری ڈھونڈنا','کوڈ حذف کرنا','کوڈ چھپانا'], r:0, w:'سورس کوڈ جائزے میں کوڈ پڑھ کر کمزوریاں ڈھونڈی جاتی ہیں — جیسے کتاب پڑھ کر غلطی پکڑنا۔' },
+      { q:'کنٹینر سیکیورٹی کیا ہے؟', o:['ڈبہ بند کرنا','کنٹینر (ڈبہ) میں چلنے والی ایپ کی حفاظت','ڈبہ کھولنا'], r:1, w:'کنٹینر ایک ڈبہ ہے جس میں ایپ چلتی ہے — اس ڈبے کی حفاظت بھی ضروری ہے۔' },
+      { q:'AD پین ٹیسٹنگ کا تصور کیا ہے؟', o:['ایک کھیل','بڑے دفتر کے نیٹ ورک کی جانچ (صرف تصور)','ایک براؤزر'], r:1, w:'AD (Active Directory) بڑے دفتر کا نظام ہے — اس کی جانچ صرف 13+ اور صرف تصور میں سیکھتے ہیں۔' },
+      { q:'ریورس انجینئرنگ کا تصور کیا ہے؟', o:['چیز بنانا','بنی ہوئی چیز کو کھول کر سمجھنا','چیز توڑنا'], r:1, w:'ریورس انجینئرنگ میں بنی ہوئی چیز کو کھول کر سمجھا جاتا ہے کہ وہ کیسے کام کرتی ہے۔' },
+      { q:'محفوظ سیٹنگ آڈٹ کیا ہے؟', o:['سیٹنگیں بدلنا','سیٹنگیں صحیح ہیں یا نہیں، جانچنا','سیٹنگیں حذف کرنا'], r:1, w:'محفوظ سیٹنگ آڈٹ میں جانچا جاتا ہے کہ سیٹنگیں محفوظ ہیں یا کوئی دروازہ کھلا رہ گیا۔' },
+      { q:'بائنری تجزیہ کیا ہے؟', o:['کتاب پڑھنا','چلنے والے پروگرام کی جانچ (صرف تصور)','کھیل کھیلنا'], r:1, w:'بائنری تجزیہ میں چلنے والے پروگرام کو جانچا جاتا ہے — صرف 13+ اور صرف تصور۔' },
+      { q:'ایڈوانس جانچ کس کے لیے ہے؟', o:['چھوٹے بچوں کے لیے','کسی کے بھی نظام پر','13+ اور صرف فرضی لیب میں'], r:2, w:'ایڈوانس جانچ 13+ کے لیے ہے اور صرف فرضی لیب میں — اصلی نظام پر کبھی نہیں۔' }
+    ]},
+    14: { n:14, ic:'📝', ur:'رپورٹنگ اور پیشہ ورانہ مشق', en:'Reporting & Professional Practice', teen:true, qs:[
+      { q:'رپورٹ کیوں لکھتے ہیں؟', o:['جو ملا، صاف بتاؤ تاکہ مالک ٹھیک کر سکے','دوستوں کو دکھانے کے لیے','نمبر لینے کے لیے'], r:0, w:'رپورٹ مالک کو صاف بتاتی ہے کہ کیا کمزوری ملی اور اسے کیسے ٹھیک کریں — بغیر رپورٹ کے جانچ کا کوئی فائدہ نہیں۔' },
+      { q:'رپورٹ میں سب سے پہلے کیا لکھتے ہیں؟', o:['پاس ورڈ','خلاصہ (executive summary) — مختصر بات','کھیل کے اصول'], r:1, w:'خلاصہ سب سے پہلے آتا ہے — مختصر بات، تاکہ بڑے فوراً سمجھ جائیں کہ کیا ملا۔' },
+      { q:'ثبوت دستاویزی کیوں ضروری ہے؟', o:['رپورٹ لمبی لگے','ہر خامی کے ساتھ ثبوت — ورنہ یقین نہیں آئے گا','دوست خوش ہوں'], r:1, w:'ہر خامی کے ساتھ ثبوت جوڑو — اسکرین شاٹ، لاگ — ورنہ کوئی یقین نہیں کرے گا۔' },
+      { q:'کمزوری کی درجہ بندی کیسے کرتے ہیں؟', o:['اچھا، برا','نازک، زیادہ، درمیانی، کم','لمبا، چھوٹا'], r:1, w:'کمزوری کو درجہ دو: نازک (سب سے خطرناک)، زیادہ، درمیانی، کم — تاکہ پہلے خطرناک ٹھیک ہو۔' },
+      { q:'ٹھیک کرنے کی سفارش کیا ہے؟', o:['خامی چھپا لو','ہر خامی کے ساتھ علاج بتاؤ','خامی بانٹ دو'], r:1, w:'ہر خامی کے ساتھ علاج بتاؤ — جیسے "ورژن 2.1 پر اپڈیٹ کرو"۔' },
+      { q:'دوبارہ جانچ (retest) کیا ہے؟', o:['رپورٹ دوبارہ لکھنا','پیچ لگانے کے بعد پھر چیک کرو کہ کمزوری بند ہوئی یا نہیں','کمپیوٹر دوبارہ خریدنا'], r:1, w:'دوبارہ جانچ میں پیچ لگانے کے بعد پھر چیک کرتے ہیں کہ کمزوری واقعی بند ہوئی یا نہیں۔' },
+      { q:'دائرہ (scope) کیا ہے؟', o:['جانچ کی قیمت','کیا جانچنا ہے، کیا نہیں — پہلے سے طے','جانچ کا وقت'], r:1, w:'دائرہ پہلے سے طے ہوتا ہے — کیا جانچنا ہے، کیا نہیں۔ دائرے سے باہر کچھ مت چھوؤ۔' },
+      { q:'رولز آف انگیجمنٹ کیا ہیں؟', o:['کھیل کے اصول','جانچ کے اصول — کیا جائز ہے، کیا نہیں','اسکول کے اصول'], r:1, w:'رولز آف انگیجمنٹ جانچ کے اصول ہیں — کیا جائز ہے، کیا نہیں، اور کب رکنا ہے۔' },
+      { q:'تکنیکی رپورٹ کس کے لیے ہوتی ہے؟', o:['بچوں کے لیے','ماہرین کے لیے — تفصیل سے','دوستوں کے لیے'], r:1, w:'تکنیکی رپورٹ ماہرین کے لیے ہوتی ہے — اس میں تفصیل ہوتی ہے کہ کمزوری کہاں اور کیسے ملی۔' },
+      { q:'اچھی رپورٹ کیسی ہوتی ہے؟', o:['لمبی اور مشکل','صاف، سچی، ثبوت کے ساتھ','چھوٹی اور خالی'], r:1, w:'اچھی رپورٹ صاف، سچی اور ثبوت کے ساتھ ہوتی ہے — جو پڑھے، وہی سمجھ جائے کہ کیا کرنا ہے۔' }
+    ]},
+    15: { n:15, ic:'🧪', ur:'عملی لیبز اور پروجیکٹس', en:'Practical Labs & Projects', teen:false, qs:[
+      { q:'اپنی لیب کیسے بنائیں؟', o:['فرضی لیب — کمپیوٹر کے اندر، اصلی نیٹ ورک پر نہیں','کسی کے نیٹ ورک پر','انٹرنیٹ سے ڈاؤن لوڈ کر کے'], r:0, w:'اپنی لیب فرضی بناؤ — کمپیوٹر کے اندر — اصلی نیٹ ورک یا دوسروں کے نظام پر کبھی نہیں۔' },
+      { q:'اسکیننگ کی مشق کہاں کرنی چاہیے؟', o:['کسی کے بھی نیٹ ورک پر','صرف فرضی (in-app) اسکینر سے','انٹرنیٹ پر'], r:1, w:'اسکیننگ کی مشق صرف فرضی اسکینر سے — اکیڈمی کے اندر — اصلی نیٹ ورک پر کبھی نہیں۔' },
+      { q:'ویب آڈٹ کس ایپ پر کرنا چاہیے؟', o:['کسی کی بھی اصلی سائٹ پر','فرضی ایپ — جیسے فرضی دکان','بینک کی سائٹ پر'], r:1, w:'ویب آڈٹ فرضی ایپ پر — جیسے اکیڈمی کی فرضی دکان — اصلی سائٹ پر صرف اجازت سے۔' },
+      { q:'اصلی ویب سائٹ کا آڈٹ کب کر سکتے ہیں؟', o:['کسی بھی سائٹ پر','صرف اپنی یا اجازت والی سائٹ پر','صرف مشہور سائٹ پر'], r:1, w:'اصلی سائٹ کا آڈٹ صرف اپنی یا اجازت والی سائٹ پر — بغیر اجازت کبھی نہیں۔' },
+      { q:'TryHackMe / Hack The Box اکیڈمی میں کیوں نہیں؟', o:['وہ مہنگے ہیں','انٹرنیٹ چاہیے — اکیڈمی مکمل آف لائن ہے','وہ خراب ہیں'], r:1, w:'ان پلیٹ فارموں کو انٹرنیٹ چاہیے — اکیڈمی مکمل آف لائن ہے، اس لیے ان کے فرضی ورژن اکیڈمی کے اندر بنائے گئے ہیں۔' },
+      { q:'پروجیکٹ کی آخری رپورٹ میں کیا لکھتے ہیں؟', o:['صرف اپنا نام','جو ملا، ثبوت، اور سفارش','صرف نمبر'], r:1, w:'آخری رپورٹ میں لکھو: کیا کمزوری ملی، اس کا ثبوت، اور اسے کیسے ٹھیک کریں۔' },
+      { q:'ورچوئل لیب کیا ہے؟', o:['اصلی لیب','کمپیوٹر کے اندر بنائی گئی فرضی لیب','اسکول کی لیب'], r:1, w:'ورچوئل لیب کمپیوٹر کے اندر بنتی ہے — اصلی کمپیوٹر خریدے بغیر، فرضی مشینوں پر مشق کرو۔' },
+      { q:'لینکس سیکیورٹی آڈٹ کی مشق کہاں؟', o:['کسی کے سرور پر','فرضی لینکس پر — اکیڈمی کے اندر','انٹرنیٹ پر'], r:1, w:'لینکس آڈٹ کی مشق فرضی لینکس پر — اکیڈمی کے اندر، محفوظ طریقے سے۔' },
+      { q:'پروجیکٹ مکمل ہونے پر کیا کرنا چاہیے؟', o:['کچھ مت کرو','رپورٹ لکھو اور دوبارہ جانچ کرو','پروجیکٹ حذف کر دو'], r:1, w:'پروجیکٹ مکمل ہو تو رپورٹ لکھو اور دوبارہ جانچ کرو — کہ سب کچھ ٹھیک ہوا یا نہیں۔' },
+      { q:'فرضی دکان محفوظ کرنے کے قدم کون سے ہیں؟', o:['دکان بند کر دو','کمزوری ڈھونڈو، ٹھیک کرو، رپورٹ لکھو','کچھ مت کرو'], r:1, w:'فرضی دکان کے قدم: کمزوریاں ڈھونڈو، انہیں ٹھیک کرو، پھر رپورٹ لکھو — یہی پورا پروجیکٹ ہے۔' }
+    ]},
+    16: { n:16, ic:'🎓', ur:'کیریئر اور سرٹیفکیٹس', en:'Career & Certifications', teen:true, qs:[
+      { q:'Security+ کیا ہے؟', o:['سیکیورٹی کا مشہور سرٹیفکیٹ (تعارف)','ایک کھیل','ایک پاس ورڈ'], r:0, w:'Security+ سیکیورٹی کا مشہور سرٹیفکیٹ ہے — اکیڈمی میں صرف اس کا تعارف ہے، امتحان کا مواد نہیں۔' },
+      { q:'eJPT کیا ہے؟', o:['ایک کھیل','جونیئر پین ٹیسٹنگ کا سرٹیفکیٹ','ایک براؤزر'], r:1, w:'eJPT جونیئر پین ٹیسٹنگ کا سرٹیفکیٹ ہے — نئے لوگوں کے لیے اچھا پہلا قدم۔' },
+      { q:'OSCP کیا ہے؟', o:['آسان سرٹیفکیٹ','مشکل اور مشہور پین ٹیسٹ سرٹیفکیٹ','کھیل کا نام'], r:1, w:'OSCP مشکل اور مشہور پین ٹیسٹ سرٹیفکیٹ ہے — اس کے لیے بہت مشق چاہیے۔' },
+      { q:'CEH کیا ہے؟', o:['ایک کھیل','سرٹیفائیڈ ایتھیکل ہیکر','ایک پاس ورڈ'], r:1, w:'CEH کا مطلب ہے سرٹیفائیڈ ایتھیکل ہیکر — اخلاقی ہیکنگ کا سرٹیفکیٹ۔' },
+      { q:'پینٹریشن ٹیسٹر کیا کرتا ہے؟', o:['لوگوں کو نقصان پہنچاتا ہے','اجازت سے کمزوریاں ڈھونڈتا ہے','پاس ورڈ چراتا ہے'], r:1, w:'پینٹریشن ٹیسٹر اجازت سے نظام کی کمزوریاں ڈھونڈتا ہے — تاکہ مالک انہیں ٹھیک کر سکے۔' },
+      { q:'ریڈ ٹیم کیا ہے؟', o:['کھیل کی ٹیم','حملہ آور کی طرح سوچ کر جانچنے والی ٹیم','اسکول کی ٹیم'], r:1, w:'ریڈ ٹیم حملہ آور کی طرح سوچ کر جانچتی ہے — تاکہ دفاع مضبوط ہو۔' },
+      { q:'AppSec انجینئر کیا کرتا ہے؟', o:['ایپ بناتا ہے','ایپلیکیشن کی حفاظت کا ماہر','ایپ حذف کرتا ہے'], r:1, w:'AppSec انجینئر ایپلیکیشن کو محفوظ بناتا ہے — کمزوریاں ڈھونڈ کر بند کرتا ہے۔' },
+      { q:'سرٹیفکیٹ سے پہلے کیا سیکھنا چاہیے؟', o:['کچھ نہیں','بنیادیں — 16 مرحلے ترتیب سے','صرف کھیل'], r:1, w:'سرٹیفکیٹ سے پہلے بنیادیں سیکھو — 16 مرحلے ترتیب سے کھیلو، پھر سرٹیفکیٹ کی طرف بڑھو۔' },
+      { q:'کیریئر کی رہنمائی کہاں ملے گی؟', o:['صرف انٹرنیٹ پر','Parent Zone میں والدین کے لیے بھی','کہیں نہیں'], r:1, w:'کیریئر کی رہنمائی Parent Zone میں والدین کے لیے بھی ہے — ماما بابا کے ساتھ مل کر راستہ چنو۔' },
+      { q:'کیا امتحان کا مواد اکیڈمی میں ہے؟', o:['ہاں، پورا امتحان','نہیں — صرف رہنمائی اور تعارف','صرف جواب'], r:1, w:'اکیڈمی میں امتحان کا مواد نہیں — صرف رہنمائی اور تعارف ہے کہ کون سا راستہ کس کے لیے ہے۔' }
+    ]}
+  };
+
+  /* ---------------- week -> stages mapping (fixed, same as the journey plan) ---------------- */
+  var WEEK_STAGES = { 1:[1], 2:[1], 3:[2], 4:[2], 5:[3], 6:[4], 7:[5], 8:[6], 9:[6],
+    10:[7], 11:[8], 12:[9], 13:[10], 14:[10], 15:[11], 16:[12], 17:[13], 18:[14], 19:[14],
+    20:[15], 21:[15], 22:[16], 23:'all', 24:'all', 25:'all', 26:'all' };
+  var PAIRED_WEEKS = { 1:1, 2:1, 3:2, 4:2, 8:6, 9:6, 13:10, 14:10, 18:14, 19:14, 20:15, 21:15 };
+  var OPEN_STAGES = [1, 2, 3, 4, 5, 6, 15]; /* stages open to under-13 heroes (roadmap age all/mixed) */
+
+  /* Deterministic weekly draw: same 5 questions every time for a given week.
+     Paired weeks (e.g. 1–2): odd week = questions 1–5, even week = 6–10.
+     Single weeks: odd week = even-indexed questions, even week = odd-indexed.
+     Revision weeks (23–26): 5 questions spread across stages, index varies by week. */
+  function weeklyPick(w, teen){
+    var ss = WEEK_STAGES[w]; if (!ss) return null;
+    var out = [], j, s, q;
+    if (ss === 'all'){
+      var pool = teen ? [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16] : OPEN_STAGES;
+      for (j = 0; j < 5; j++){
+        s = pool[((w - 23) * 5 + j) % pool.length];
+        q = (w * 7 + j * 3) % 10;
+        out.push({ stage: s, qi: q });
+      }
+      return out;
+    }
+    var n = ss[0];
+    if (PAIRED_WEEKS[w]){
+      var base = (w % 2 === 1) ? 0 : 5;
+      for (j = 0; j < 5; j++) out.push({ stage: n, qi: base + j });
+    } else {
+      var start = (w % 2 === 1) ? 0 : 1;
+      for (j = 0; j < 5; j++) out.push({ stage: n, qi: (start + j * 2) % 10 });
+    }
+    return out;
+  }
+
+  /* ---------------- CSS (injected once) ---------------- */
+  function ensureCss(){
+    if ($('jq-css')) return;
+    var css = document.createElement('style'); css.id = 'jq-css';
+    css.textContent =
+      '.jq-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +
+      '.jq-box{width:min(680px,100%);margin:0 auto}' +
+      '.jq-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.jq-head h2{margin:0;font-size:1.5rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.jq-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.jq-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.jq-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.jq-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.jq-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.jq-body{margin-top:12px;line-height:1.9}' +
+      '.jq-prog{font-weight:800;color:#ffd84d;margin-bottom:6px}' +
+      '.jq-meter{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 12px}' +
+      '.jq-meter>i{display:block;height:100%;border-radius:6px;background:#ffd84d}' +
+      '.jq-q{font-size:1.15rem;font-weight:800;margin:6px 0 12px}' +
+      '.jq-opt{display:block;width:100%;text-align:right;margin:6px 0;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer;line-height:1.7}' +
+      '.jq-opt:hover,.jq-opt:focus{border-color:#ffd84d}' +
+      '.jq-opt.right{background:#1b5e20;border-color:#6fffd2}' +
+      '.jq-opt.wrong{background:#5d1b1b;border-color:#ff8a8a}' +
+      '.jq-opt:disabled{cursor:default;opacity:1}' +
+      '.jq-why{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:12px 0;line-height:1.9}' +
+      '.jq-why.right{background:rgba(111,255,210,.10);border-color:rgba(111,255,210,.4)}' +
+      '.jq-why.wrong{background:rgba(255,138,138,.10);border-color:rgba(255,138,138,.4)}' +
+      '.jq-done{margin-top:12px;text-align:center;background:rgba(34,197,94,.2);border:2px solid #4ade80;border-radius:16px;padding:16px;font-size:1.12rem;font-weight:800;line-height:1.9}' +
+      '.jq-note{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.jq-lock{text-align:center;padding:24px 12px;line-height:2}' +
+      '.jq-lock .big{font-size:3rem;line-height:1}' +
+      '.jq-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}' +
+      'body.jq-open #clean-byte-fab,body.jq-open #master-hub-fab,body.jq-open .hint-btn-clean,body.jq-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.jq-head h2{font-size:1.25rem}.jq-q{font-size:1.05rem}}' +
+      '@media (prefers-reduced-motion:reduce){.jq-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  /* ---------------- quiz session ---------------- */
+  var st = null; /* { mode:'stage'|'weekly', stage, week, title, qs:[{stage,qi}], idx, score, picked, finished, locked } */
+
+  function scoreMsg(score, total){
+    var pct = total ? score / total : 0;
+    if (pct >= 1) return '🏆 کمال ہے! پورے نمبر — تم اس مرحلے کے ہیرو ہو!';
+    if (pct >= 0.8) return '🌟 زبردست! بس تھوڑا سا اور — تم تقریباً ماہر ہو!';
+    if (pct >= 0.6) return '👍 اچھا کام! کچھ سوال دہرا لو — تم سیکھ رہے ہو!';
+    if (pct >= 0.4) return '💪 کوشش جاری رکھو! سبق دوبارہ پڑھو اور پھر کھیلو۔';
+    return '🌱 کوئی بات نہیں! سیکھنا ہی جیت ہے — سبق پڑھو اور دوبارہ کھیلو۔';
+  }
+  function curQ(){ var p = st.qs[st.idx]; return STAGES[p.stage].qs[p.qi]; }
+
+  function renderQuestion(){
+    var body = $('jqBody'); if (!body || !st) return;
+    var total = st.qs.length, q = curQ();
+    var pct = Math.round((st.idx / total) * 100);
+    var h = '<div class="jq-prog">' + L('سوال','Question') + ' ' + (st.idx + 1) + ' / ' + total + '</div>' +
+      '<div class="jq-meter" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="jq-q">' + esc(q.q) + '</div>';
+    if (st.picked == null){
+      h += q.o.map(function(o, i){
+        return '<button type="button" class="jq-opt" data-jq="opt" data-i="' + i + '">' + esc(o) + '</button>';
+      }).join('');
+    } else {
+      var right = st.picked === q.r;
+      h += q.o.map(function(o, i){
+        var cls = '';
+        if (i === q.r) cls = ' right';
+        else if (i === st.picked) cls = ' wrong';
+        var mark = i === q.r ? ' ✅' : (i === st.picked ? ' ❌' : '');
+        return '<button type="button" class="jq-opt' + cls + '" disabled>' + esc(o) + mark + '</button>';
+      }).join('');
+      h += '<div class="jq-why ' + (right ? 'right' : 'wrong') + '">' + (right ? '✅ ' : '❌ ') + esc(q.w) + '</div>';
+      h += '<div class="jq-actions"><button type="button" class="jq-btn green" data-jq="next">' + (st.idx + 1 >= total ? L('نتیجہ دیکھیں','See the result') : L('اگلا سوال','Next question')) + ' ➜</button></div>';
+    }
+    body.innerHTML = h;
+  }
+  function renderResult(){
+    var body = $('jqBody'); if (!body || !st) return;
+    var total = st.qs.length, score = st.score;
+    var best = st.mode === 'stage' ? getBest(st.stage) : getWeeklyBest(st.week);
+    var h = '<div class="jq-done">' + esc(scoreMsg(score, total)) + '<br>' +
+      L('تمہارا اسکور','Your score') + ': <b class="cha-ltr" style="direction:ltr;unicode-bidi:isolate">' + score + ' / ' + total + '</b>' +
+      (best != null ? '<br><small>' + L('بہترین اسکور','Best score') + ': <b style="direction:ltr;unicode-bidi:isolate">' + best + ' / ' + total + '</b></small>' : '') +
+      '</div>' +
+      '<div class="jq-actions">' +
+      '<button type="button" class="jq-btn green" data-jq="again">🔁 ' + L('دوبارہ کھیلو','Play again') + '</button>' +
+      '<button type="button" class="jq-btn ghost" data-jq="close">⬅ ' + L('واپس','Back') + '</button>' +
+      '</div>';
+    body.innerHTML = h;
+  }
+  function renderLock(title, msg){
+    var body = $('jqBody'); if (!body) return;
+    /* v9.6.0 FIX: title/msg arrive as L() output (wrapped in <span>) — strip the
+       tags before esc(), else literal "<span>" shows on screen (v9.1.1 rule). */
+    var t = String(title == null ? '' : title).replace(/<[^>]*>/g, ''), m = String(msg == null ? '' : msg).replace(/<[^>]*>/g, '');
+    body.innerHTML = '<div class="jq-lock"><div class="big">🔒</div><h3>' + esc(t) + '</h3><p>' + esc(m) + '</p></div>' +
+      '<div class="jq-actions"><button type="button" class="jq-btn ghost" data-jq="close">⬅ ' + L('واپس','Back') + '</button></div>';
+  }
+  function setTitle(t){ var h = $('jqTitle'); if (h) h.textContent = t; }
+
+  function openOverlay(){
+    var old = $('jqOverlay'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var ov = document.createElement('div');
+    ov.id = 'jqOverlay'; ov.className = 'jq-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<div class="jq-box">' +
+      '<div class="jq-head"><h2 id="jqTitle"></h2>' +
+      '<button type="button" class="jq-btn ghost" data-jq="close" aria-label="بند کریں">✕ ' + L('بند کریں','Close') + '</button></div>' +
+      '<div class="jq-body" id="jqBody"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('jq-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('hashchange', onHashChange);
+    ov.scrollTop = 0;
+  }
+  function onHashChange(){ close(); }
+  function onKeyDown(e){ if (!st) return; if (e.key === 'Escape') close(); }
+  function close(){
+    var ov = $('jqOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    document.body.classList.remove('jq-open');
+    document.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('hashchange', onHashChange);
+    st = null;
+  }
+  function finish(){
+    st.finished = true;
+    var total = st.qs.length;
+    recordFinish(st.mode, st.mode === 'stage' ? st.stage : st.week, st.score);
+    recordPractical(st.mode === 'stage' ? 'stage-' + st.stage : 'week-' + st.week, st.score >= Math.ceil(total * 0.6));
+    if (st.score === total) confetti(60);
+    renderResult();
+  }
+  function onClick(e){
+    if (!st) return;
+    var el = e.target && e.target.closest ? e.target.closest('[data-jq]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-jq');
+    if (a === 'close'){ close(); return; }
+    if (st.locked) return;
+    if (a === 'opt'){
+      if (st.picked != null || st.finished) return;
+      var i = parseInt(el.getAttribute('data-i'), 10);
+      st.picked = i;
+      if (i === curQ().r) st.score++;
+      renderQuestion();
+      return;
+    }
+    if (a === 'next'){
+      if (st.picked == null || st.finished) return;
+      st.picked = null;
+      st.idx++;
+      if (st.idx >= st.qs.length) finish(); else renderQuestion();
+      return;
+    }
+    if (a === 'again'){
+      st.idx = 0; st.score = 0; st.picked = null; st.finished = false;
+      renderQuestion();
+      return;
+    }
+  }
+
+  /* ---------------- public API ---------------- */
+  function openStage(n){
+    n = +n;
+    var s = STAGES[n]; if (!s) return false;
+    if (s.teen && !isTeen()){
+      st = { mode:'stage', stage:n, week:null, title:'', qs:[], idx:0, score:0, picked:null, finished:false, locked:true };
+      ensureCss(); openOverlay();
+      setTitle('🔒 ' + s.ic + ' ' + s.ur);
+      renderLock(LA('یہ کوئز 13+ کے لیے ہے','This quiz is for ages 13+'),
+        LA('یہ مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This stage is for children aged 13 and up. It opens after parent confirmation and Level 12.'));
+      return false;
+    }
+    var qs = [];
+    for (var i = 0; i < 10; i++) qs.push({ stage: n, qi: i });
+    st = { mode:'stage', stage:n, week:null, title:'', qs:qs, idx:0, score:0, picked:null, finished:false, locked:false };
+    ensureCss(); openOverlay();
+    setTitle('❓ ' + s.ic + ' ' + s.ur + ' — ' + LA('کوئز','Quiz'));
+    renderQuestion();
+    return true;
+  }
+  function openWeekly(w){
+    w = +w;
+    if (!WEEK_STAGES[w]) return false;
+    var teen = isTeen();
+    var ss = WEEK_STAGES[w];
+    if (ss !== 'all'){
+      var s = STAGES[ss[0]];
+      if (s.teen && !teen){
+        st = { mode:'weekly', stage:ss[0], week:w, title:'', qs:[], idx:0, score:0, picked:null, finished:false, locked:true };
+        ensureCss(); openOverlay();
+        setTitle('🔒 ' + LA('ہفتہ','Week') + ' ' + w + ' — ' + s.ur);  /* v9.6.0 FIX: was L() — setTitle uses textContent, so <span> tags showed literally */
+        renderLock(LA('یہ دہرائی 13+ کے لیے ہے','This revision is for ages 13+'),
+          LA('اس ہفتے کا مرحلہ 13 سال اور اوپر کے بچوں کے لیے ہے۔ والدین کی تصدیق اور لیول 12 کے بعد کھلے گا۔','This week\u2019s stage is for children aged 13 and up. It opens after parent confirmation and Level 12.'));
+        return false;
+      }
+    }
+    var qs = weeklyPick(w, teen);
+    if (!qs || !qs.length) return false;
+    st = { mode:'weekly', stage:null, week:w, title:'', qs:qs, idx:0, score:0, picked:null, finished:false, locked:false };
+    ensureCss(); openOverlay();
+    setTitle('🔁 ' + L('ہفتہ','Week') + ' ' + w + ' — ' + LA('دہرائی کوئز','Revision quiz'));
+    renderQuestion();
+    return true;
+  }
+  function state(){
+    return {
+      version: VERSION,
+      open: !!st,
+      locked: !!(st && st.locked),
+      mode: st ? st.mode : null,
+      stage: st ? st.stage : null,
+      week: st ? st.week : null,
+      index: st ? st.idx : null,
+      total: st ? st.qs.length : null,
+      score: st ? st.score : null,
+      answered: !!(st && st.picked != null),
+      finished: !!(st && st.finished),
+      best: st && st.mode === 'stage' ? getBest(st.stage) : (st && st.mode === 'weekly' ? getWeeklyBest(st.week) : null)
+    };
+  }
+
+  window.JourneyQuizzes = {
+    version: VERSION,
+    STAGES: STAGES,
+    openStage: openStage,
+    openWeekly: openWeekly,
+    getBest: getBest,
+    getWeeklyBest: getWeeklyBest,
+    close: close,
+    state: state
+  };
+})();
+</script>
+<script data-inlined="journey-capstones.js">/* Cyber Heroes Academy — © 2026 Attique Ahmed / Cyber Heroes Academy. License: CC BY-NC-ND 4.0 (free to share with credit; no commercial use; no modified copies). See LICENSE.txt. */
+// ===== JOURNEY CAPSTONES v1 (journey-capstones.js) — v9.6.0 Step 6, 2026-12-02 =====
+// 4 guided capstone projects for the 16-stage roadmap journey. 100% original
+// code, zero dependencies, zero network, no camera. EVERY step REUSES a real
+// lab/mission that already exists — no lab is rebuilt here, no fake lab is
+// invented. A step is "done" when the child OPENS its real lab/mission (the
+// same honest "opened" model as roadmap.js) — never claimed as completion.
+//   (1) junior-defender — Stages 1–5 "Junior Defender" (all ages).
+//   (2) network-scout — Stages 6–9 "Network Scout" (all ages; its 13+ tool
+//       steps stay locked for under-13 heroes and do not block their finish).
+//   (3) security-tester — Stages 10–13 "Security Tester" (13+ only).
+//   (4) hero-project — Stages 14–16 "Hero Project" (13+ only).
+// Each capstone ends with an in-app hero certificate (no download, no share,
+// no external link): hero name, capstone title, date, Urdu congratulation.
+// Progress lives in localStorage under ch_capstone_v1, per profile.
+// Overlay shell mirrors the RoadmapLabs overlays: CSS injected once, click
+// delegation only (no pointerdown handlers), Escape + hashchange close.
+// Public API: window.JourneyCapstones = { version, CAPSTONES, open(id), list() }.
+// Step dispatch mirrors roadmap.js exactly: kind 'go' -> CHA.shell.go(),
+// kind 'building' -> buildingRoute() -> go(), kind 'fn' -> RoadmapLabs /
+// RoadmapLabs10 / RoadmapLabs14 / RoadmapLabs25 / openPacketExplorer().
+(function(){
+  "use strict";
+  if (window.JourneyCapstones) return;
+
+  var VERSION = 1;
+  var KEY = 'ch_capstone_v1';
+  var st = null; // { view: { mode:'list' } | { mode:'detail', id } | { mode:'cert', id }, note:'' }
+
+  function S(){ return window.CHA && window.CHA.shell; }
+  function L(u, e){ try { return window.CHA.shell.h.L(u, e); } catch(err){ return u; } }
+  function esc(v){ try { return window.CHA.shell.h.esc(v); } catch(err){ return String(v == null ? '' : v); } }
+  function LA(u, e){ return String(L(u, e)).replace(/<[^>]*>/g, ''); } /* v9.1.1 rule: L() wraps text in <span> — strip tags for plain text. Never esc(L(...)). */
+  function act(){ try { return window.CHA && window.CHA.progress ? window.CHA.progress.active() : null; } catch(err){ return null; } }
+  function isTeen(a){ return !!a && +a.age >= 13; }
+  function heroName(a){
+    if (!a) return null;
+    var n = a.nameUr || a.name || null;
+    return n ? String(n) : null;
+  }
+  function $(id){ return document.getElementById(id); }
+  function recordPractical(id){ try { if (window.CyberLearning && window.CyberLearning.recordPractical) window.CyberLearning.recordPractical('capstone', id, { stage: 'capstone', passed: true }); } catch(e){} }
+
+  /* ---------------- capstone data (every step links to a REAL lab/mission) ---------------- */
+  /* step kinds mirror roadmap.js item kinds: 'building' (academy building id),
+     'go' (shell route like 'lab' or 'netlab/8'), 'fn' (lab open name).
+     step.teen marks a 13+ step: locked for under-13 heroes, and required only
+     when the active hero is 13+. */
+  var CAPSTONES = [
+    { id:'junior-defender', ic:'🛡️', ur:'جونیئر ڈیفنڈر', en:'Junior Defender', stages:'1–5', teen:false,
+      desc:['کمپیوٹر، نیٹ ورک اور حفاظت کی بنیادیں — اپنا پہلا دفاعی منصوبہ مکمل کرو۔','Computer, network and safety basics — finish your first defence project.'],
+      steps:[
+        { ic:'📖', ur:'سبق: کمپیوٹر کے حصے', note:'اکیڈمی — فاؤنڈیشن ہال (مرحلہ 1)', kind:'building', b:'foundations', bHarmi:'little' },
+        { ic:'🖥️', ur:'لیب: ٹرمینل', note:'کمانڈ لکھ کر کمپیوٹر سے بات کریں (مرحلہ 1)', kind:'go', go:'lab' },
+        { ic:'📦', ur:'لیب: پیکٹ ایکسپلورر', note:'پیکٹ کیسے سفر کرتا ہے — دیکھیں اور چلائیں (مرحلہ 2)', kind:'fn', fn:'packet' },
+        { ic:'🔐', ur:'سبق: TLS اور سرٹیفکیٹ', note:'تالا (🔒) کیسے پہچانیں؟ (مرحلہ 2)', kind:'go', go:'netlab/8' },
+        { ic:'🔺', ur:'لیب: CIA — چھانٹو', note:'رازداری، درستگی، دستیابی (مرحلہ 5)', kind:'fn', fn:'cia' },
+        { ic:'🔐', ur:'لیب: خفیہ کاری — تالا اور ہیش', note:'سائفر کھولو، ہیش دیکھو (مرحلہ 5)', kind:'fn', fn:'crypto' },
+        { ic:'🔁', ur:'کوئز: آج کی دہرائی', note:'جو سیکھا، اسے دہرائیں (مراحل 1–5)', kind:'go', go:'acreview' } ] },
+    { id:'network-scout', ic:'🔍', ur:'نیٹ ورک اسکاؤٹ', en:'Network Scout', stages:'6–9', teen:false,
+      desc:['معلومات اور نیٹ ورک کی کھوج — عوامی بمقابلہ نجی، راستے، فائر وال۔','Recon and network scouting — public vs private, routes, firewalls.'],
+      steps:[
+        { ic:'📖', ur:'سبق: عوامی بمقابلہ نجی', note:'جاسوس لیب — سبق (مرحلہ 6)', kind:'fn', fn:'osint-lesson' },
+        { ic:'🔍', ur:'مشن: سراغ ڈھونڈو', note:'فرضی پروفائل میں 4 سراغ (مرحلہ 6)', kind:'fn', fn:'osint' },
+        { ic:'🧭', ur:'لیب: روٹنگ — پیکٹ کا راستہ', note:'روٹر/سوئچ سے منزل تک پہنچاؤ (مرحلہ 2 کی گہرائی)', kind:'fn', fn:'route' },
+        { ic:'🧱', ur:'لیب: فائر وال — دروازہ کون کھولے؟', note:'اندر آنے دو یا روک دو (مرحلہ 2 کی گہرائی)', kind:'fn', fn:'firewall' },
+        { ic:'🔢', ur:'لیب: ہیکس پیکٹ — چھپا لفظ', note:'ہیکس نمبر پڑھو، لفظ ڈھونڈو (مرحلہ 2 کی گہرائی)', kind:'fn', fn:'hex' },
+        { ic:'📡', ur:'لیب: فرضی اسکینر', note:'فرضی نیٹ ورک اسکین کرو (مرحلہ 7) — 13+', kind:'fn', fn:'simscan', teen:true },
+        { ic:'🕷️', ur:'لیب: خامی ڈھونڈو اور ٹھیک کرو', note:'فرضی لائبریری صفحہ (مرحلہ 9) — 13+', kind:'fn', fn:'webhunt', teen:true } ] },
+    { id:'security-tester', ic:'🎯', ur:'سیکیورٹی ٹیسٹر', en:'Security Tester', stages:'10–13', teen:true,
+      desc:['اجازت سے جانچ — پین ٹیسٹ، وائرلیس، دفاع، ایڈوانس ٹیسٹ۔ صرف 13+۔','Testing with permission — pentest, wireless, defence, advanced testing. 13+ only.'],
+      steps:[
+        { ic:'📖', ur:'سبق: اجازت کا اصول', note:'پین ٹیسٹ لیب — سبق (مرحلہ 10)', kind:'fn', fn:'pentest-lesson' },
+        { ic:'📝', ur:'مشن: اجازت نامہ', note:'تحریری اجازت پڑھو اور سمجھو (مرحلہ 10)', kind:'fn', fn:'pentest-permit' },
+        { ic:'🎯', ur:'لیب: فرضی پین ٹیسٹ', note:'4 قدم — معلومات، اسکین، نتائج، رپورٹ (مرحلہ 10)', kind:'fn', fn:'pentest' },
+        { ic:'📶', ur:'لیب: Wi-Fi اسکین', note:'فرضی نیٹ ورک اسکین کرو (مرحلہ 11)', kind:'fn', fn:'wifi' },
+        { ic:'🛡️', ur:'لیب: دفاع — پہلے ٹھیک کرو', note:'حملہ آور سے پہلے کمزوری بند کرو (مرحلہ 12)', kind:'fn', fn:'exploit' },
+        { ic:'🧠', ur:'لیب: ایڈوانس ٹیسٹ', note:'فرضی ایپ کی 4 جانچیں (مرحلہ 13)', kind:'fn', fn:'advtest' },
+        { ic:'📝', ur:'مشن: رپورٹ لکھو', note:'شدت چنو اور رپورٹ تیار کرو (مرحلہ 13)', kind:'fn', fn:'advtest-report' } ] },
+    { id:'hero-project', ic:'🏆', ur:'ہیرو پروجیکٹ', en:'Hero Project', stages:'14–16', teen:true,
+      desc:['اپنا پروجیکٹ: رپورٹ لکھو، دکان محفوظ کرو، اپنا کیریئر راستہ چنو۔ صرف 13+۔','Your own project: write the report, secure the shop, choose your career path. 13+ only.'],
+      steps:[
+        { ic:'📖', ur:'سبق: رپورٹ کیسے لکھیں', note:'رپورٹ لیب — سبق (مرحلہ 14)', kind:'fn', fn:'report-lesson' },
+        { ic:'📝', ur:'مشن: رپورٹ لکھو', note:'خلاصہ، ترتیب، سفارش — رپورٹ تیار کرو (مرحلہ 14)', kind:'fn', fn:'report-write' },
+        { ic:'🔍', ur:'لیب: ثبوت دستاویزی کرو', note:'ہر خامی کے ساتھ صحیح ثبوت جوڑو (مرحلہ 14)', kind:'fn', fn:'report-evidence' },
+        { ic:'📖', ur:'سبق: اپنا پروجیکٹ', note:'فرضی دکان محفوظ کرو — سبق (مرحلہ 15)', kind:'fn', fn:'capstone-lesson' },
+        { ic:'🧪', ur:'مشن: دکان محفوظ کرو', note:'5 کمزوریاں ڈھونڈو اور ٹھیک کرو (مرحلہ 15)', kind:'fn', fn:'capstone' },
+        { ic:'📝', ur:'لیب: آخری رپورٹ', note:'پروجیکٹ کی مکمل رپورٹ لکھو (مرحلہ 15)', kind:'fn', fn:'capstone-report' },
+        { ic:'🗺️', ur:'مشن: میرا سفر', note:'اپنی ترقی دیکھو + والدین کے لیے رہنمائی (مرحلہ 16)', kind:'fn', fn:'career-journey' } ] }
+  ];
+  function capById(id){ for (var i = 0; i < CAPSTONES.length; i++) if (CAPSTONES[i].id === id) return CAPSTONES[i]; return null; }
+
+  /* ---------------- progress (honest: counts steps OPENED, not labs finished) ---------------- */
+  function store(){ try { var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : { v:1, by:{} }; } catch(err){ return { v:1, by:{} }; } }
+  function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(err){} }
+  function profKey(a){ return a && a.id ? String(a.id) : 'guest'; }
+  function profState(a){ var s = store(), k = profKey(a); if (!s.by[k]) s.by[k] = { visited:{}, done:{} }; return s.by[k]; }
+  function requiredSteps(cap, a){ var teen = isTeen(a); return cap.steps.filter(function(s2){ return !s2.teen || teen; }); }
+  function capProgress(cap, a){
+    var ps = profState(a), req = requiredSteps(cap, a), done = 0;
+    req.forEach(function(s2){ if (ps.visited[cap.id + ':' + cap.steps.indexOf(s2)]) done++; });
+    return { done:done, total:req.length, complete: req.length > 0 && done >= req.length, certified: !!ps.done[cap.id] };
+  }
+  function markVisited(cap, a, idx){
+    var s = store(), k = profKey(a);
+    if (!s.by[k]) s.by[k] = { visited:{}, done:{} };
+    s.by[k].visited[cap.id + ':' + idx] = 1;
+    save(s); /* save FIRST: capProgress() re-reads the store, so the just-opened step must already be in it */
+    var p = capProgress(cap, a);
+    if (p.complete && !s.by[k].done[cap.id]){ s.by[k].done[cap.id] = new Date().toISOString(); recordPractical('capstone-' + cap.id); save(s); }
+  }
+
+  /* ---------------- step dispatch (mirrors roadmap.js click handler) ---------------- */
+  function buildingRoute(id, harmiId){
+    var list = []; try { list = (window.ACADEMY_DATA && window.ACADEMY_DATA.buildings) || []; } catch(err){}
+    var want = id; try { var a = act(); if (a && a.track === 'harmi' && harmiId) want = harmiId; } catch(err){}
+    for (var i = 0; i < list.length; i++){ if (list[i].id === want) return 'academy/' + (i + 1); }
+    return 'academy';
+  }
+  function dispatchStep(step){
+    try {
+      if (step.kind === 'go'){
+        var g = String(step.go).split('/');
+        if (g.length > 1) S().go(g[0], +g[1]); else S().go(g[0]);
+        return true;
+      }
+      if (step.kind === 'building'){
+        var r = buildingRoute(step.b, step.bHarmi), gp = r.split('/');
+        if (gp.length > 1) S().go(gp[0], +gp[1]); else S().go(gp[0]);
+        return true;
+      }
+      if (step.kind === 'fn'){
+        var fn = step.fn;
+        if (window.RoadmapLabs && window.RoadmapLabs.open(fn)) return true;
+        if (window.RoadmapLabs10 && window.RoadmapLabs10.open(fn)) return true;
+        if (window.RoadmapLabs14 && window.RoadmapLabs14.open(fn)) return true;
+        if (window.RoadmapLabs25 && window.RoadmapLabs25.open(fn)) return true;
+        if (fn === 'packet-journey' && window.openPacketExplorer){ window.openPacketExplorer('journey'); return true; }
+        if (fn === 'packet' && window.openPacketExplorer){ window.openPacketExplorer(); return true; }
+        return false;
+      }
+    } catch(err){ return false; }
+    return false;
+  }
+
+  /* ---------------- CSS (injected once) ---------------- */
+  function ensureCss(){
+    if ($('jc-css')) return;
+    var css = document.createElement('style'); css.id = 'jc-css';
+    css.textContent =
+      '.jc-overlay{position:fixed;inset:0;z-index:2147483100;background:linear-gradient(180deg,#101736,#071022);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:12px;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}' +  /* v9.6.0 FIX: was 2147483000 — 100 below the journey overlay, so a capstone opened from the journey rendered UNDER it and its buttons were unclickable (clicks hit the journey's missions instead) */
+      '.jc-box{width:min(920px,100%);margin:0 auto}' +
+      '.jc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+      '.jc-head h2{margin:0;font-size:1.55rem;color:#ffd84d;text-shadow:0 2px 0 rgba(0,0,0,.3)}' +
+      '.jc-btn{background:#ffd84d;color:#2a1a00;border:0;border-radius:12px;padding:12px 18px;font:800 1.02rem/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;margin:4px;box-shadow:0 4px 0 #b98a00;min-height:44px}' +
+      '.jc-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}' +
+      '.jc-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.45);box-shadow:none}' +
+      '.jc-btn.green{background:#22c55e;color:#06281a;box-shadow:0 4px 0 #15803d}' +
+      '.jc-btn:disabled{opacity:.45;cursor:not-allowed}' +
+      '.jc-note{background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.jc-safe{background:rgba(111,255,210,.10);border:1px solid rgba(111,255,210,.4);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9}' +
+      '.jc-lock{background:rgba(255,138,138,.10);border:1px solid rgba(255,138,138,.4);border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}' +
+      '.jc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}' +
+      '.jc-card{background:#1a0e3c;border:2px solid rgba(69,224,255,.35);border-radius:16px;padding:14px;text-align:right;color:#fff;font:inherit;cursor:pointer;min-height:110px;line-height:1.8;width:100%}' +
+      '.jc-card:hover,.jc-card:focus{border-color:#ffd84d}' +
+      '.jc-card.done{border-color:#6fffd2}' +
+      '.jc-card.locked{opacity:.75;cursor:default}' +
+      '.jc-card .ic{font-size:2rem;line-height:1.2}' +
+      '.jc-card .t{font-weight:800;margin:6px 0}' +
+      '.jc-card .s{font-size:.9rem;opacity:.9}' +
+      '.jc-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.9rem}' +
+      '.jc-badge.ok{background:#22c55e;color:#06281a}.jc-badge.lock{background:#475569}.jc-badge.play{background:#45e0ff;color:#0a0620}' +
+      '.jc-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin:8px 0 2px}.jc-bar>i{display:block;height:100%;border-radius:6px;background:#ffd84d}' +
+      '.jc-chain{list-style:none;margin:0;padding:0;display:grid;gap:10px}' +
+      '.jc-chain li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}' +
+      '.jc-chain .ic{font-size:1.7rem;line-height:1}' +
+      '.jc-chain .tx{flex:1;min-width:0}' +
+      '.jc-chain .tx b{font-size:1rem}' +
+      '.jc-chain .tx small{display:block;margin-top:2px}' +
+      '.jc-cert{margin-top:12px;text-align:center;background:linear-gradient(180deg,#2b1a5e,#1a0e3c);border:2px solid #ffd84d;border-radius:20px;padding:22px 16px;line-height:2}' +
+      '.jc-cert h3{margin:0 0 6px;color:#ffd84d;font-size:1.5rem}' +
+      '.jc-cert .nm{font-size:1.35rem;font-weight:800;color:#6fffd2}' +
+      '.jc-cert .ttl{font-size:1.15rem;font-weight:800}' +
+      'body.jc-open #clean-byte-fab,body.jc-open #master-hub-fab,body.jc-open .hint-btn-clean,body.jc-open #bb-hint-btn{opacity:0!important;pointer-events:none!important}' +
+      '@media (max-width:600px){.jc-head h2{font-size:1.3rem}.jc-grid{grid-template-columns:1fr}.jc-chain li{flex-wrap:wrap}}' +
+      '@media (prefers-reduced-motion:reduce){.jc-btn:active{transform:none}}';
+    document.head.appendChild(css);
+  }
+
+  /* ---------------- rendering ---------------- */
+  function labOverlayOpen(){
+    return !!($('r69Overlay') || $('r10Overlay') || $('r14Overlay') || $('r25Overlay') || $('peOverlay'));
+  }
+  function fmtDate(iso){
+    try { var d = iso ? new Date(iso) : new Date(); var s = d.toLocaleDateString('ur-PK', { day:'numeric', month:'long', year:'numeric' }); return s || d.toLocaleDateString(); }
+    catch(err){ try { return new Date(iso || Date.now()).toLocaleDateString(); } catch(e2){ return ''; } }
+  }
+  function renderList(){
+    var a = act(), teen = isTeen(a);
+    var h = '<p class="jc-note">🏆 ' + L('چار بڑے منصوبے — ہر منصوبہ کئی مرحلوں کا سفر ہے۔ ہر قدم ایک اصلی لیب یا مشن کھولتا ہے۔','Four big projects — each one a journey of several stages. Every step opens a real lab or mission.') + '</p>';
+    h += '<p class="jc-note">⚖️ ' + L('دفاع پہلے: حملہ صرف سیکھنے کے لیے، صرف اجازت سے — 13+ اور صرف فرضی لیب میں۔','Defence first: attacking only to learn, only with permission — 13+ and only in a simulated lab.') + '</p>';
+    h += '<div class="jc-grid">' + CAPSTONES.map(function(cap){
+      var p = capProgress(cap, a), locked = cap.teen && !teen;
+      var badge = locked ? '<span class="jc-badge lock">🔒 13+</span>'
+        : p.complete ? '<span class="jc-badge ok">✓ مکمل</span>'
+        : '<span class="jc-badge play">▶ کھیلو</span>';
+      var pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      return '<button type="button" class="jc-card' + (p.complete ? ' done' : '') + (locked ? ' locked' : '') + '" data-jc="open-cap" data-id="' + cap.id + '">' +
+        '<div class="ic">' + cap.ic + '</div>' +
+        '<div class="t">' + esc(cap.ur) + ' ' + badge + '</div>' +
+        '<div class="s">' + LA(cap.desc[0], cap.desc[1]) + '</div>' +
+        '<div class="s">📚 ' + L('مراحل','Stages') + ' <span style="direction:ltr">' + cap.stages + '</span> · ' + p.done + ' / ' + p.total + ' ' + L('قدم کھولے گئے','steps opened') + '</div>' +
+        '<div class="jc-bar"><i style="width:' + pct + '%"></i></div>' +
+        (locked ? '<div class="s">🔒 ' + L('یہ منصوبہ 13 سال اور اوپر کے ہیروز کے لیے ہے۔','This project is for heroes aged 13 and up.') + '</div>' : '') +
+        '</button>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function renderDetail(cap){
+    var a = act(), teen = isTeen(a), ps = profState(a), p = capProgress(cap, a);
+    var pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+    var h = '<p class="jc-note">' + LA(cap.desc[0], cap.desc[1]) + '</p>' +
+      '<p><span class="jc-badge play">📚 ' + L('مراحل','Stages') + ' <span style="direction:ltr">' + cap.stages + '</span></span> ' +
+      (cap.teen ? '<span class="jc-badge lock">🔒 13+</span>' : '<span class="jc-badge ok">سب کیلئے</span>') + '</p>' +
+      '<div class="jc-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>' +
+      '<p><small>' + p.done + ' / ' + p.total + ' ' + L('قدم کھولے گئے','steps opened') + '</small></p>';
+    if (st.note) h += '<p class="jc-note">' + esc(st.note) + '</p>';
+    if (p.complete){
+      h += '<p class="jc-safe">🏅 <b>' + L('منصوبہ مکمل! شاباش!','Project complete! Well done!') + '</b> ' + L('آپ نے اس منصوبے کے سارے قدم کھول لیے۔','You opened every step of this project.') + '</p>' +
+        '<div style="text-align:center;margin:6px 0"><button type="button" class="jc-btn green" data-jc="show-cert" data-id="' + cap.id + '">🏅 ' + L('اپنا سرٹیفکیٹ دیکھو','See your certificate') + '</button></div>';
+    }
+    h += '<ol class="jc-chain">' + cap.steps.map(function(s2, i){
+      var visited = !!ps.visited[cap.id + ':' + i];
+      var teenStep = !!s2.teen && !teen;
+      var required = !s2.teen || teen;
+      var btn, badge = visited ? ' <span class="jc-badge ok">✓</span>' : '';
+      if (teenStep) btn = '<button type="button" class="jc-btn ghost" aria-disabled="true">🔒 13+</button>';
+      else btn = '<button type="button" class="jc-btn green" data-jc="open-step" data-cap="' + cap.id + '" data-i="' + i + '">' + (visited ? L('دوبارہ','Again') : L('کھولیں','Open')) + '</button>';
+      var note = teenStep ? L('13+ کے لیے — بڑے ہو کر کھولو گے (تمہارے منصوبے میں شمار نہیں ہوتا)','For 13+ — you will open it when you are older (it does not count in your project)') : esc(s2.note || '');
+      return '<li><span class="ic" aria-hidden="true">' + s2.ic + '</span><span class="tx"><b>' + esc(s2.ur) + '</b>' + badge +
+        (required ? '' : ' <span class="jc-badge lock">13+</span>') +
+        '<small>' + note + '</small></span>' + btn + '</li>';
+    }).join('') + '</ol>' +
+    '<p class="jc-note">' + L('ہر قدم کھولنے پر منصوبہ مکمل ہوتا ہے — قدم ایک اصلی لیب یا مشن کھولتا ہے، کوئی نقل نہیں۔','Opening every step finishes the project — each step opens a real lab or mission, nothing fake.') + '</p>' +
+    '<div style="text-align:center;padding:8px 0"><button type="button" class="jc-btn ghost" data-jc="back-list">⬅ ' + L('واپس — منصوبے','Back — projects') + '</button></div>';
+    return h;
+  }
+  function renderCert(cap){
+    var a = act(), ps = profState(a), p = capProgress(cap, a);
+    var name = heroName(a) || LA('ہیرو', 'Hero');
+    var dateStr = fmtDate(ps.done[cap.id]);
+    var h = '<div class="jc-cert">' +
+      '<div style="font-size:2.6rem;line-height:1">🏅</div>' +
+      '<h3>' + L('ہیرو سرٹیفکیٹ','Hero Certificate') + '</h3>' +
+      '<p>' + L('یہ سرٹیفکیٹ دیا جاتا ہے','This certificate is awarded to') + '</p>' +
+      '<p class="nm">' + esc(name) + '</p>' +
+      '<p class="ttl">' + esc(cap.ur) + ' — ' + L('مراحل','Stages') + ' <span style="direction:ltr">' + cap.stages + '</span></p>' +
+      '<p>' + esc(dateStr) + '</p>' +
+      '<p>🎉 ' + L('مبارک ہو، ہیرو! تم نے اپنا بڑا منصوبہ مکمل کر لیا — سیکھا، کھیلا، اور دفاع کرنا جانا۔ اگلا منصوبہ تمہارا انتظار کر رہا ہے!','Congratulations, hero! You finished your big project — you learned, played, and learned to defend. Your next project is waiting for you!') + '</p>' +
+      '<p><small>' + L('یہ سرٹیفکیٹ صرف ایپ کے اندر ہے — ڈاؤن لوڈ یا شیئر نہیں ہوتا۔','This certificate lives only inside the app — no download or sharing.') + '</small></p>' +
+      '</div>' +
+      '<div style="text-align:center;padding:12px 0 8px"><button type="button" class="jc-btn" data-jc="back-detail" data-id="' + cap.id + '">⬅ ' + L('واپس','Back') + '</button></div>';
+    return h;
+  }
+  function render(){
+    var host = $('jcBody'); if (!host || !st) return;
+    var title = $('jcTitle');
+    var v = st.view;
+    if (v.mode === 'detail'){
+      var cap = capById(v.id); if (!cap){ st.view = { mode:'list' }; render(); return; }
+      if (title) title.textContent = cap.ic + ' ' + LA(cap.ur, cap.en);
+      host.innerHTML = renderDetail(cap);
+    } else if (v.mode === 'cert'){
+      var cap2 = capById(v.id); if (!cap2){ st.view = { mode:'list' }; render(); return; }
+      if (title) title.textContent = '🏅 ' + LA('ہیرو سرٹیفکیٹ', 'Hero Certificate');
+      host.innerHTML = renderCert(cap2);
+    } else {
+      if (title) title.textContent = '🏆 ' + LA('بڑے منصوبے — کیپ اسٹون', 'Big Projects — Capstones');
+      host.innerHTML = renderList();
+    }
+  }
+
+  /* ---------------- open / close / events ---------------- */
+  function openOverlay(){
+    var old = $('jcOverlay'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var ov = document.createElement('div');
+    ov.id = 'jcOverlay'; ov.className = 'jc-overlay'; ov.setAttribute('dir', 'rtl'); ov.setAttribute('lang', 'ur');
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML =
+      '<div class="jc-box">' +
+      '<div class="jc-head"><h2 id="jcTitle"></h2>' +
+      '<button type="button" class="jc-btn ghost" data-jc="close">✖ ' + L('بند کریں', 'Close') + '</button></div>' +
+      '<div id="jcBody"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.classList.add('jc-open');
+    ov.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('hashchange', onHashChange);
+    render();
+    ov.scrollTop = 0;
+  }
+  function onHashChange(){ close(); }
+  function onKeyDown(e){
+    if (!st) return;
+    if (e.key === 'Escape'){
+      if (labOverlayOpen()) return; /* a real lab is open above us — let its own Escape close it first */
+      close();
+    }
+  }
+  function close(){
+    document.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('hashchange', onHashChange);
+    document.body.classList.remove('jc-open');
+    var ov = $('jcOverlay'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    st = null;
+  }
+  function onClick(e){
+    if (!st) return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-jc]') : null;
+    if (!t) return;
+    var a = t.getAttribute('data-jc');
+    if (a === 'close'){ close(); return; }
+    if (a === 'back-list'){ st.view = { mode:'list' }; st.note = ''; render(); return; }
+    if (a === 'back-detail'){ st.view = { mode:'detail', id: t.getAttribute('data-id') }; st.note = ''; render(); return; }
+    if (a === 'open-cap'){
+      var cap = capById(t.getAttribute('data-id')); if (!cap) return;
+      if (cap.teen && !isTeen(act())) return; /* locked capstone: never open */
+      st.view = { mode:'detail', id: cap.id }; st.note = ''; render(); return;
+    }
+    if (a === 'show-cert'){
+      var cap2 = capById(t.getAttribute('data-id')); if (!cap2) return;
+      st.view = { mode:'cert', id: cap2.id }; render(); return;
+    }
+    if (a === 'open-step'){
+      var cap3 = capById(t.getAttribute('data-cap')); if (!cap3) return;
+      var idx = +t.getAttribute('data-i'), step = cap3.steps[idx]; if (!step) return;
+      if (step.teen && !isTeen(act())) return; /* locked step: never open */
+      if (cap3.teen && !isTeen(act())) return; /* locked capstone: never open */
+      var ok = dispatchStep(step);
+      if (!ok){ st.note = LA('یہ لیب ابھی نہیں کھلی — دوبارہ کوشش کرو۔', 'This lab did not open — please try again.'); render(); return; }
+      markVisited(cap3, act(), idx);
+      st.note = '';
+      var p = capProgress(cap3, act());
+      if (p.complete){ st.view = { mode:'cert', id: cap3.id }; }
+      render();
+      return;
+    }
+  }
+  function open(id){
+    if (id){
+      var cap = capById(id); if (!cap) return false;
+      if (cap.teen && !isTeen(act())) return false; /* 13+ capstone locked for young heroes */
+      close();
+      st = { view: { mode:'detail', id: id }, note:'' };
+    } else {
+      close();
+      st = { view: { mode:'list' }, note:'' };
+    }
+    ensureCss();
+    openOverlay();
+    return true;
+  }
+  window.JourneyCapstones = {
+    version: VERSION,
+    CAPSTONES: CAPSTONES,
+    open: open,
+    close: close,
+    list: function(){
+      var a = act(), teen = isTeen(a);
+      return CAPSTONES.map(function(cap){
+        var p = capProgress(cap, a);
+        return { id: cap.id, ur: cap.ur, en: cap.en, stages: cap.stages, teen: !!cap.teen,
+          locked: cap.teen && !teen, done: p.done, total: p.total, complete: p.complete, certified: p.certified };
+      });
+    },
+    state: function(){
+      if (!st) return null;
+      return { view: st.view, store: store() };
+    }
   };
 })();
 </script>
@@ -28673,6 +30135,7 @@ html.hpb-open,html.hpb-open body{overflow:hidden}
       var profs = P().profiles(), band = G && G.band ? G.band() : null, ov = !!(G && G.overridden && G.overridden()), a = act();
       var body = '<div class="cha-parent2">' +
         '<section><h3>👨‍👩‍👧 ' + L('بچوں کی پیش رفت','Children\'s progress') + ' <span class="cha-ltr cha-dim">(' + profs.length + ')</span></h3><div class="cha-pcards">' + (profs.map(childCard).join('') || '<p class="cha-note">' + L('ابھی کوئی ہیرو نہیں۔','No heroes yet.') + '</p>') + '</div></section>' +
+        (window.JourneyPlan ? '<section><h3>🗓️ ' + L('6 مہینے کا سفر','6-Month Journey') + '</h3><p class="cha-note">' + esc(window.JourneyPlan.summaryLine()) + '</p><button type="button" class="cha-btn" data-journey="1">🗓️ ' + L('سفر کھولیں','Open journey') + '</button></section>' : '') +  /* v9.6.0 Step 6: journey progress summary for parents */
         '<section><h3>🚀 ' + L('13+ گیٹ (فعال ہیرو','13+ gate (active hero') + (a ? ': <bdi>' + esc(a.name) + '</bdi>' : '') + ')</h3><p class="cha-note">' + L('موجودہ: ','Current: ') + '<b>' + (band && G.bandLabel ? G.bandLabel(band) : L('مقرر نہیں','not set')) + '</b> · ' + L('ماسٹر رسائی: ','Master access: ') + '<b data-master="' + !!(G && G.masterAllowed && G.masterAllowed()) + '">' + (G && G.masterAllowed && G.masterAllowed() ? L('ہاں','Yes') : L('نہیں','No')) + '</b></p>' +
           '<div class="cha-seg" role="group" aria-label="Age band">' + (G && G.bands ? G.bands.map(function(b){ return '<button data-band="' + b.id + '" aria-pressed="' + (band === b.id) + '">' + b.icon + ' ' + b.label + '</button>'; }).join('') : '') + '</div>' +
           '<div class="cha-row"><span>' + L('والدین کی خصوصی اجازت (اوور رائیڈ)','Parent override') + ': <b data-override="' + ov + '">' + (ov ? L('چالو','On') : L('بند','Off')) + '</b></span><button class="cha-btn sm ' + (ov ? 'ghost' : 'gold') + '" data-pin="override">' + (ov ? L('اجازت واپس لیں','Remove override') : L('اجازت دیں (PIN دوبارہ)','Grant (PIN again)')) + '</button></div>' +
@@ -30479,13 +31942,13 @@ window.PAI_BOOKS = [{"id": "pai-01", "title": "کتاب 1: کمپیوٹر کی �
         '<button class="cha-galaxy-cta" data-go="map" aria-label="' + LA('گلیکسی ورلڈ میپ','Galaxy World Map') + '"><span class="orb" aria-hidden="true">🌌</span><span class="t"><b>' + L('گلیکسی ورلڈ میپ','Galaxy World Map') + '</b><small>' + L('12 دنیائیں منتظر ہیں!','12 worlds are waiting!') + '</small></span><span class="go" aria-hidden="true">➜</span></button></div>';
       /* v9 2026-11-24: phones show only part of the panning campus, so every building is also a button here (owner: buttons missing on phone) */
       /* v9.0.8: Packet Explorer card — openly on the main campus grid (owner: every child must find it at once) */
-      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.concat([{ id:'packet', ur:'پیکٹ ایکسپلورر', en:'Packet Explorer', c:'#0ea5e9' }, { id:'roadmap', ur:'16 مرحلے', en:'16 Stages', c:'#f59e0b' }]).map(function(d){  /* v9.1.0 Step 1: Roadmap card — 16 stages (owner: academy rebuilt per the roadmap) */
-          var at = d.id === 'packet' ? 'data-labpacket="1"' : d.id === 'roadmap' ? 'data-go="roadmap"' : d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
-          var im = d.id === 'packet' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">📦</span>' : d.id === 'roadmap' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">🗺️</span>' : Paint.img(IMG[d.id], 'qimg');
+      var quick = '<div class="cha-pquick" role="list" aria-label="' + LA('تمام عمارتیں','All buildings') + '">' + dests.concat([{ id:'packet', ur:'پیکٹ ایکسپلورر', en:'Packet Explorer', c:'#0ea5e9' }, { id:'roadmap', ur:'16 مرحلے', en:'16 Stages', c:'#f59e0b' }, { id:'journey', ur:'6 مہینے کا سفر', en:'6-Month Journey', c:'#10b981' }]).map(function(d){  /* v9.1.0 Step 1: Roadmap card — 16 stages (owner: academy rebuilt per the roadmap) */  /* v9.6.0 Step 6: Journey card — 26-week plan (owner: 6-month journey) */
+          var at = d.id === 'journey' ? 'data-journey="1"' : d.id === 'packet' ? 'data-labpacket="1"' : d.id === 'roadmap' ? 'data-go="roadmap"' : d.id === 'galaxy' ? 'data-go="map"' : d.id === 'advanced' ? 'data-go="advanced"' : 'data-dest="' + d.id + '"';
+          var im = d.id === 'journey' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">🗓️</span>' : d.id === 'packet' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">📦</span>' : d.id === 'roadmap' ? '<span class="qimg" style="font-size:2.6rem;line-height:1" aria-hidden="true">🗺️</span>' : Paint.img(IMG[d.id], 'qimg');
           return '<button class="cha-pq' + (d.id === 'advanced' && !wingOpen ? ' lockd' : '') + '" role="listitem" ' + at + ' style="--c:' + (d.c || '#7c3aed') + '">' + im +
             '<span>' + (d.id === 'advanced' && !wingOpen ? '🔒 ' : '') + L(d.ur, d.en) + '</span></button>'; }).join('') + '</div>';
       setTimeout(centreCampus, 30);
-      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-dim" style="font-size:.75rem">v9.5.0</span><span class="cha-spacer" style="flex:1"></span>' +  /* v9.5.1: visible version marker — verifiers must be able to tell which copy is running */
+      return '<div class="cha-screen cha-campus-screen cha-pcampus-screen"><div class="cha-panel"><div class="cha-panel-head">' + A.icon.home + '<h2>' + L('3D اکیڈمی کیمپس','3D Academy Campus') + '</h2><span class="cha-dim" style="font-size:.75rem">v9.6.0</span><span class="cha-spacer" style="flex:1"></span>' +  /* v9.6.0: visible version marker — verifiers must be able to tell which copy is running */
           '<!-- v9 2026-11-24: 3D/2D toggle removed (owner: no 2D anywhere) --></div>' +
         (list ? listHtml() : scene + quick) +
         '<div class="cha-actions"><button class="cha-btn ghost" data-go="profile">' + A.icon.back + L('ہیرو پروفائل','Hero Profile') + '</button><button class="cha-btn ghost" data-go="about">ℹ️ ' + L('ہمارے بارے میں','About Us') + '</button></div></div></div>';
